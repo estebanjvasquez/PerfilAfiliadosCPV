@@ -4,6 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CiraSearchLogResource\Pages;
 use App\Models\Cira\CiraSearchLog;
+use App\Models\User;
+use App\Services\CiraEvaluation\CiraEvaluationService;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -45,6 +47,19 @@ class CiraSearchLogResource extends Resource
 
     /** Una búsqueda que tarda más que esto se marca como lenta (ms). */
     public const SLOW_MS = 15000;
+
+    /** Permiso del rol «administrador_perfil» (migración 2026_12_07_120000). */
+    public const PERMISSION = 'view_cira_search_panel';
+
+    /** Acceso al panel de búsquedas: el rol privilegiado o quien tenga el permiso del panel, leído en cada petición. */
+    public static function canUsePanel(?User $user): bool
+    {
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        return CiraEvaluationService::isPanelUser($user) || $user->checkPermissionTo(self::PERMISSION);
+    }
 
     public static function canCreate(): bool
     {

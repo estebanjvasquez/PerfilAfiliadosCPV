@@ -3,24 +3,24 @@
 namespace App\Policies;
 
 use App\Models\User;
-use App\Services\CiraEvaluation\CiraEvaluationService;
+use App\Filament\Resources\CiraSearchLogResource;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Panel de búsquedas de CIRA (2026-12-07): solo lectura y solo para el rol privilegiado, igual que el módulo de
- * evaluación (CiraEvaluationPanelPolicy). El registro lo escribe el flujo de CIRA; desde el panel no se crea, edita ni
+ * Panel de búsquedas de CIRA (2026-12-07): solo lectura, para el rol privilegiado y para el rol «administrador_perfil»
+ * (permiso view_cira_search_panel). El registro lo escribe el flujo de CIRA; desde el panel no se crea, edita ni
  * borra nada.
  */
 class CiraSearchLogPanelPolicy
 {
     public function viewAny(User $user): bool
     {
-        return CiraEvaluationService::isPanelUser($user);
+        return CiraSearchLogResource::canUsePanel($user);
     }
 
     public function view(User $user, Model $record): bool
     {
-        return CiraEvaluationService::isPanelUser($user);
+        return CiraSearchLogResource::canUsePanel($user);
     }
 
     public function create(User $user): bool

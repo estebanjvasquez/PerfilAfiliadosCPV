@@ -35,7 +35,7 @@ class CiraSearchBehaviorPage extends Page
 
     public static function canAccess(): bool
     {
-        return CiraEvaluationService::isPanelUser(Auth::user());
+        return CiraSearchLogResource::canUsePanel(Auth::user());
     }
 
     public function boot(): void

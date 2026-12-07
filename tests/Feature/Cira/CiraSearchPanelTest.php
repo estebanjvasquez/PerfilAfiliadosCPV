@@ -139,6 +139,27 @@ class CiraSearchPanelTest extends TestCase
     }
 
     #[Test]
+    public function the_profile_admin_role_opens_the_search_panel_but_not_the_evaluation_module(): void
+    {
+        $role = Role::query()->where('name', 'administrador_perfil')->where('guard_name', 'web')->first();
+        $this->assertNotNull($role, 'la migración crea el rol administrador_perfil');
+        $this->assertSame(['view_cira_search_panel'], $role->permissions->pluck('name')->all());
+
+        $profileAdmin = User::factory()->create();
+        $profileAdmin->assignRole($role);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Livewire::actingAs($profileAdmin)->test(ListCiraSearchLogs::class)->loadTable()
+            ->assertCanSeeTableRecords([$this->withResults, $this->noResults]);
+        Livewire::actingAs($profileAdmin)->test(ViewCiraSearchLog::class, ['record' => $this->withResults->getKey()])->assertSuccessful();
+        Livewire::actingAs($profileAdmin)->test(CiraSearchBehaviorPage::class)->assertSuccessful();
+
+        $this->assertFalse($profileAdmin->can('viewAny', \App\Models\Cira\CiraEvaluation::class));
+        $this->assertFalse($profileAdmin->can('update', $this->withResults));
+        Livewire::actingAs($profileAdmin)->test(\App\Filament\Resources\CiraEvaluationResource\Pages\ListCiraEvaluations::class)->assertForbidden();
+    }
+
+    #[Test]
     public function other_users_cannot_open_the_panel_and_nobody_can_write_through_it(): void
     {
         Livewire::actingAs($this->outsider)->test(ListCiraSearchLogs::class)->assertForbidden();
