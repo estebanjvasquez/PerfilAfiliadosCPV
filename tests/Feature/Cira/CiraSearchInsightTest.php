@@ -159,7 +159,7 @@ class CiraSearchInsightTest extends TestCase
     public function the_profile_admin_can_analyze_from_the_panel_and_outsiders_cannot(): void
     {
         $role = Role::query()->where('name', 'administrador_perfil')->where('guard_name', 'web')->firstOrFail();
-        $this->assertEqualsCanonicalizing(['view_cira_search_panel', 'analyze_cira_search_ai'], $role->permissions->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['view_cira_search_panel', 'analyze_cira_search_ai', 'review_cira_ai_proposals'], $role->permissions->pluck('name')->all());
         $profileAdmin = User::factory()->create();
         $profileAdmin->assignRole($role);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -174,6 +174,47 @@ class CiraSearchInsightTest extends TestCase
         $outsider = User::factory()->create();
         $this->expectException(AuthorizationException::class);
         app(SearchInsightService::class)->run($this->log, $outsider);
+    }
+    #[Test]
+    public function the_profile_admin_approves_and_rejects_proposals_without_changing_anything_else(): void
+    {
+        $insight = CiraSearchInsight::create(['search_log_id' => $this->log->id, 'status' => 'completed', 'cause' => 'termino_faltante',
+            'summary' => 'ZZZQUEUE resumen', 'confidence' => 'alta', 'proposals' => [
+                ['tipo' => 'alias', 'empresa_id' => null, 'termino' => 'ZZZQUEUE octg', 'categoria_id' => 1, 'categoria' => 'ZZZQUEUE Tubulares', 'evidencia' => 'e1'],
+                ['tipo' => 'desvincular', 'empresa_id' => $this->companyB, 'termino' => null, 'categoria_id' => null, 'categoria' => null, 'evidencia' => 'e2'],
+            ]]);
+        $role = Role::query()->where('name', 'administrador_perfil')->where('guard_name', 'web')->firstOrFail();
+        $profileAdmin = User::factory()->create();
+        $profileAdmin->assignRole($role);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $before = [DB::connection('pgsql')->table('empresa_taxonomy_category')->count(), DB::table('empresa_sector_service')->count()];
+
+        Livewire::actingAs($profileAdmin)->test(\App\Filament\Pages\CiraProposalQueuePage::class)
+            ->assertSuccessful()
+            ->assertSee('ZZZQUEUE octg')
+            ->assertSee('ZZZQUEUE Tubulares')
+            ->assertSee('ZZZINSIGHT EMPRESA BETA')
+            ->set('notas.'.$insight->id.':0', 'ZZZQUEUE nota de aprobación')
+            ->call('approve', $insight->id, 0)
+            ->call('reject', $insight->id, 1)
+            ->assertDontSee('ZZZQUEUE octg')
+            ->set('estado', 'aprobada')
+            ->assertSee('ZZZQUEUE octg')
+            ->assertSee('ZZZQUEUE nota de aprobación')
+            ->call('exportApproved')->assertFileDownloaded('cira-propuestas-aprobadas-'.now()->format('Ymd').'.csv')
+            ->set('estado', 'rechazada')
+            ->assertSee('ZZZINSIGHT EMPRESA BETA')
+            ->call('undo', $insight->id, 1)
+            ->set('estado', 'pendientes')
+            ->assertSee('ZZZINSIGHT EMPRESA BETA')
+            ->set('estado', 'inventado')
+            ->assertSet('estado', 'pendientes');
+
+        $this->assertSame(1, \App\Models\Cira\CiraInsightDecision::query()->where('insight_id', $insight->id)->count());
+        $this->assertSame('aprobada', \App\Models\Cira\CiraInsightDecision::query()->where('insight_id', $insight->id)->value('decision'));
+        $this->assertSame($before, [DB::connection('pgsql')->table('empresa_taxonomy_category')->count(), DB::table('empresa_sector_service')->count()]);
+
+        Livewire::actingAs(User::factory()->create())->test(\App\Filament\Pages\CiraProposalQueuePage::class)->assertForbidden();
     }
 }
 
