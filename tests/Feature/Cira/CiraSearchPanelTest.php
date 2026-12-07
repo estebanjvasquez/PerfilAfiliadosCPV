@@ -92,10 +92,12 @@ class CiraSearchPanelTest extends TestCase
     #[Test]
     public function the_privileged_role_sees_and_filters_the_searches(): void
     {
-        Livewire::actingAs($this->admin)->test(ListCiraSearchLogs::class)->loadTable()
+        $c = Livewire::actingAs($this->admin)->test(ListCiraSearchLogs::class)->loadTable()
             ->assertCanSeeTableRecords([$this->withResults, $this->noResults])
-            ->filterTable('sin_resultados')
-            ->assertCanSeeTableRecords([$this->noResults])
+            ->filterTable('sin_resultados');
+        fwrite(STDERR, 'DBG filters='.json_encode($c->get('tableFilters')).' count='.$c->instance()->getAllTableRecordsCount()
+            .' sql='.$c->instance()->getFilteredTableQuery()->toSql()."\n");
+        $c->assertCanSeeTableRecords([$this->noResults])
             ->assertCanNotSeeTableRecords([$this->withResults]);
 
         Livewire::actingAs($this->admin)->test(ListCiraSearchLogs::class)->loadTable()
