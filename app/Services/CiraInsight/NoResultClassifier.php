@@ -19,7 +19,7 @@ class NoResultClassifier
 {
     public const CLASSES = [
         'fallo_buscador' => ['Fallo del buscador', 'El catálogo reconoce el término: revisar por qué no devolvió empresas.', 1],
-        'empresa_afiliada' => ['Empresa del directorio (nombre mal escrito)', 'Revisar la búsqueda por nombre o agregar la variante como alias.', 2],
+        'empresa_afiliada' => ['Empresa del directorio', 'La empresa existe: revisar la búsqueda por nombre (variante o error de escritura).', 2],
         'prospecto' => ['Posible empresa no afiliada', 'Verificar si existe y si conviene invitarla.', 3],
         'falta_vocabulario' => ['Falta vocabulario', 'Agregar sinónimo o proponer la categoría.', 4],
         'fuera_de_alcance' => ['Fuera del alcance', 'Sin acción en el catálogo.', 5],
