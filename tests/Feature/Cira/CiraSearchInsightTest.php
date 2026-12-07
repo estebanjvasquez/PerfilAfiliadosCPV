@@ -97,23 +97,30 @@ class CiraSearchInsightTest extends TestCase
     #[Test]
     public function the_analysis_keeps_valid_proposals_drops_foreign_ids_and_sends_no_session_data(): void
     {
+        $this->mock(\App\Services\CategoryAnalysis\CategoryAnalysisService::class, function ($mock) {
+            $mock->shouldReceive('searchCatalog')->andReturn([4242 => 'ZZZ Bombas centrífugas']);
+            $mock->shouldReceive('snapshot')->with([4242])->andReturn([['category_id' => 4242, 'name' => 'ZZZ Bombas centrífugas', 'breadcrumb' => 'ZZZ Equipos > Bombas']]);
+        });
         $this->provider->usage = [2000, 500];
         $this->provider->response = $this->answer([
-            ['tipo' => 'desvincular', 'empresa_id' => $this->companyB, 'termino' => null, 'categoria' => null, 'evidencia' => 'voto negativo'],
-            ['tipo' => 'desvincular', 'empresa_id' => 999999999, 'termino' => null, 'categoria' => null, 'evidencia' => 'inventada'],
-            ['tipo' => 'alias', 'empresa_id' => null, 'termino' => 'bombas', 'categoria' => 'Bombas centrífugas', 'evidencia' => 'término de la pregunta'],
+            ['tipo' => 'desvincular', 'empresa_id' => $this->companyB, 'termino' => null, 'categoria_id' => null, 'evidencia' => 'voto negativo'],
+            ['tipo' => 'desvincular', 'empresa_id' => 999999999, 'termino' => null, 'categoria_id' => null, 'evidencia' => 'inventada'],
+            ['tipo' => 'alias', 'empresa_id' => null, 'termino' => 'bombas', 'categoria_id' => 4242, 'evidencia' => 'término de la pregunta'],
+            ['tipo' => 'alias', 'empresa_id' => null, 'termino' => 'zzzotro', 'categoria_id' => 777777, 'evidencia' => 'categoría inventada'],
         ]);
 
         $insight = app(SearchInsightService::class)->run($this->log, $this->admin);
 
         $this->assertSame(CiraSearchInsight::STATUS_COMPLETED, $insight->status);
         $this->assertSame('vinculo_equivocado', $insight->cause);
-        $this->assertCount(2, $insight->proposals);
-        $this->assertCount(1, $insight->validation_issues);
+        $this->assertCount(3, $insight->proposals);
+        $this->assertCount(2, $insight->validation_issues);
+        $this->assertSame(['ZZZ Bombas centrífugas', null], array_column(array_slice($insight->proposals, 1), 'categoria'));
         $this->assertEqualsWithDelta((2000 * 3 + 500 * 15) / 1_000_000, $insight->cost_usd, 0.000001);
 
         $this->assertStringContainsString('OCTG', $this->provider->prompts[0]['system']);
         $sent = $this->provider->prompts[0]['user'];
+        $this->assertStringContainsString('ZZZ Equipos > Bombas', $sent);
         $this->assertStringContainsString('ZZZINSIGHT mantenimiento de bombas', $sent);
         $this->assertStringContainsString('ZZZINSIGHT EMPRESA BETA', $sent);
         $this->assertStringContainsString('ZZZINSIGHT no fabrica bombas', $sent);
@@ -124,7 +131,7 @@ class CiraSearchInsightTest extends TestCase
         Livewire::actingAs($this->admin)->test(ViewCiraSearchLog::class, ['record' => $this->log->getKey()])
             ->assertSee('Empresa vinculada a algo que no hace')
             ->assertSee('Revisar o quitar un vínculo')
-            ->assertSee('Bombas centrífugas');
+            ->assertSee('ZZZ Bombas centrífugas');
 
         Livewire::actingAs($this->admin)->test(ListCiraSearchLogs::class)->loadTable()
             ->filterTable('con_analisis_ia')
