@@ -30,7 +30,7 @@ class SearchInsightService
 {
     public const PERMISSION = 'analyze_cira_search_ai';
 
-    public const PROMPT_VERSION = 'cira-insight-v1';
+    public const PROMPT_VERSION = 'cira-insight-v2';
 
     private const MAX_COMPANIES = 10;
 
@@ -169,7 +169,19 @@ class SearchInsightService
 Eres analista del directorio de empresas afiliadas a la Cámara Petrolera de Venezuela. CIRA es su asistente de
 búsqueda. Recibes UNA búsqueda real: la pregunta, cómo la entendió el agente, las empresas que devolvió (con su perfil
 resumido y por qué coincidieron) y los votos de los usuarios. Diagnostica la causa más probable de un mal resultado y
-propone acciones concretas que una persona revisará. Reglas:
+propone acciones concretas que una persona revisará.
+
+Alcance del directorio: proveedores de bienes y servicios para la cadena de petróleo y gas y sus actividades de apoyo
+(perforación, completación, producción, tubulares y OCTG, válvulas, bombas, balancines, macollas, ingeniería,
+construcción, mantenimiento, electricidad e instrumentación, transporte y logística, química, ambiente, seguridad,
+personal y capacitación, tecnología, servicios generales a la industria). Usa la jerga técnica del sector, siglas en
+inglés y venezolanismos incluidos.
+
+Reglas:
+- Si la pregunta usa un término técnico o una sigla del sector y no hay resultados (o los resultados no corresponden),
+  la causa es «termino_faltante» o «perfil_incompleto», nunca «fuera_de_alcance». Propón el término como «alias».
+- «fuera_de_alcance» solo para necesidades sin relación con la industria ni con servicios a empresas (zapatos, comida
+  para ganado). Si dudas, elige «termino_faltante» con confianza «baja».
 - Usa solo los datos recibidos. No inventes empresas, servicios ni categorías.
 - empresa_id solo puede ser uno de los ids recibidos.
 - «prospecto»: la pregunta nombra una empresa o RIF que no aparece; pon el nombre en «termino».

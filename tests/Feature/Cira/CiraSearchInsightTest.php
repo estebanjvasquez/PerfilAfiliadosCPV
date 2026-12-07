@@ -112,6 +112,7 @@ class CiraSearchInsightTest extends TestCase
         $this->assertCount(1, $insight->validation_issues);
         $this->assertEqualsWithDelta((2000 * 3 + 500 * 15) / 1_000_000, $insight->cost_usd, 0.000001);
 
+        $this->assertStringContainsString('OCTG', $this->provider->prompts[0]['system']);
         $sent = $this->provider->prompts[0]['user'];
         $this->assertStringContainsString('ZZZINSIGHT mantenimiento de bombas', $sent);
         $this->assertStringContainsString('ZZZINSIGHT EMPRESA BETA', $sent);
