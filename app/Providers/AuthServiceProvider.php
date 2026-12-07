@@ -21,6 +21,8 @@ class AuthServiceProvider extends ServiceProvider
         'App\Models\Cira\CiraEvalCampaign' => 'App\Policies\CiraEvaluationPanelPolicy',
         'App\Models\Cira\CiraEvalInvitation' => 'App\Policies\CiraEvaluationPanelPolicy',
         'App\Models\Cira\CiraEvaluation' => 'App\Policies\CiraEvaluationPanelPolicy',
+        // 2026-12-07: panel de búsquedas de CIRA, solo lectura, rol privilegiado.
+        'App\Models\Cira\CiraSearchLog' => 'App\Policies\CiraSearchLogPanelPolicy',
     ];
 
     /**
