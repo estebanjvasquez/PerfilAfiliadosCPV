@@ -121,6 +121,10 @@ class CiraSearchLogResource extends Resource
                     ->query(fn (Builder $query) => $query->whereNotNull('error')),
                 Tables\Filters\Filter::make('lentas')->label('Lentas (más de 15 s)')->toggle()
                     ->query(fn (Builder $query) => $query->where('response_ms', '>', self::SLOW_MS)),
+                Tables\Filters\Filter::make('con_analisis_ia')->label('Con análisis de IA')->toggle()
+                    ->visible(fn () => \App\Models\Cira\CiraSearchInsight::tableExists())
+                    ->query(fn (Builder $query) => $query->whereExists(fn ($sub) => $sub->selectRaw('1')->from('cira_search_insights as i')
+                        ->whereColumn('i.search_log_id', 'cira_search_log.id')->where('i.status', 'completed'))),
                 Tables\Filters\SelectFilter::make('source')->label('Origen')->options(self::SOURCES),
             ])
             ->actions([

@@ -143,7 +143,7 @@ class CiraSearchPanelTest extends TestCase
     {
         $role = Role::query()->where('name', 'administrador_perfil')->where('guard_name', 'web')->first();
         $this->assertNotNull($role, 'la migración crea el rol administrador_perfil');
-        $this->assertSame(['view_cira_search_panel'], $role->permissions->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['view_cira_search_panel', 'analyze_cira_search_ai'], $role->permissions->pluck('name')->all());
 
         $profileAdmin = User::factory()->create();
         $profileAdmin->assignRole($role);

@@ -64,4 +64,38 @@
             </ul>
         @endif
     </x-filament::section>
+
+    @if ($insightsAvailable)
+        <x-filament::section>
+            <x-slot name="heading">Análisis con IA</x-slot>
+            <x-slot name="description">Propuestas para revisar. Nada se aplica solo.</x-slot>
+            @if (! $insight)
+                <p class="text-sm text-gray-500">Esta búsqueda aún no tiene análisis con IA.</p>
+            @elseif ($insight->status !== 'completed')
+                <p class="text-sm">El último análisis falló: {{ $insightErrors[$insight->error_code] ?? $insight->error_code }}</p>
+            @else
+                <div class="text-sm grid gap-2" data-cira-insight>
+                    <p><strong>Causa probable:</strong> {{ $causes[$insight->cause] ?? $insight->cause }}@if ($insight->confidence) · confianza {{ $insight->confidence }}@endif</p>
+                    <p>{{ $insight->summary }}</p>
+                    @if (! empty($insight->proposals))
+                        <ul class="grid gap-1">
+                            @foreach ($insight->proposals as $proposal)
+                                <li>
+                                    <strong>{{ $proposalKinds[$proposal['tipo']] ?? $proposal['tipo'] }}</strong>
+                                    @if ($proposal['empresa_id']) · {{ $insightNames[$proposal['empresa_id']] ?? 'id '.$proposal['empresa_id'] }}@endif
+                                    @if ($proposal['termino']) · «{{ $proposal['termino'] }}»@endif
+                                    @if ($proposal['categoria']) → {{ $proposal['categoria'] }}@endif
+                                    <span class="text-gray-500">· {{ $proposal['evidencia'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @foreach ($insight->validation_issues ?? [] as $issue)
+                        <p class="text-xs text-gray-500">{{ $issue }}</p>
+                    @endforeach
+                    <p class="text-xs text-gray-500">{{ $insight->created_at?->timezone('America/Caracas')->format('d/m/Y H:i') }} · {{ $insight->model }}@if ($insight->cost_usd !== null) · {{ number_format($insight->cost_usd, 4) }} USD @endif</p>
+                </div>
+            @endif
+        </x-filament::section>
+    @endif
 </x-filament-panels::page>
