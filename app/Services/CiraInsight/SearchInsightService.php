@@ -10,7 +10,6 @@ use App\Models\Empresa;
 use App\Models\TaxonomyCategoryRequestAnalysis;
 use App\Models\User;
 use App\Services\CategoryAnalysis\CategoryAnalysisException;
-use App\Services\CategoryAnalysis\CategoryAnalysisService;
 use App\Services\CategoryAnalysis\Contracts\AnalysisProvider;
 use App\Services\CategoryAnalysis\ProviderException;
 use App\Services\CategoryAnalysis\ProviderResult;
@@ -38,8 +37,6 @@ class SearchInsightService
     private const MAX_VOTES = 20;
 
     private const MAX_CHARS = 600;
-
-    private const MAX_CANDIDATES = 12;
 
     /** [análisis, minutos] */
     private const LIMITS = ['per_log' => [3, 60], 'per_actor' => [30, 60]];
@@ -290,27 +287,16 @@ TXT;
         ];
     }
 
-    /**
-     * Categorías vigentes del catálogo más cercanas a la pregunta: la frase completa y cada palabra de 4 letras o más.
-     *
-     * @return list<array{categoria_id: int, nombre: string, ruta: string}>
-     */
-    public function candidates(string $question): array
+    /** Sin candidatas si el buscador del catálogo falla: el análisis sigue, sin poder proponer categorías. */
+    private function candidates(string $question): array
     {
-        $catalog = app(CategoryAnalysisService::class);
-        $question = mb_substr(trim($question), 0, 200);
-        $queries = array_unique(array_merge([$question], array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4)));
-        $ids = [];
-        foreach (array_slice($queries, 0, 6) as $query) {
-            try {
-                $ids += $catalog->searchCatalog($query, 6);
-            } catch (\Throwable) {
-                continue;
-            }
-        }
-        $ids = array_slice(array_keys($ids), 0, self::MAX_CANDIDATES);
+        try {
+            return app(CandidateCategories::class)->forQuestion($question);
+        } catch (\Throwable $e) {
+            report($e);
 
-        return array_map(fn (array $c) => ['categoria_id' => (int) $c['category_id'], 'nombre' => $c['name'], 'ruta' => $c['breadcrumb']], $catalog->snapshot($ids));
+            return [];
+        }
     }
 
     private function call(array $prompt): ProviderResult

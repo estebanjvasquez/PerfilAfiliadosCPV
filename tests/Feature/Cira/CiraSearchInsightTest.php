@@ -42,12 +42,16 @@ class CiraSearchInsightTest extends TestCase
 
     private InsightFakeProvider $provider;
 
+    private InsightFakeCandidates $candidates;
+
     protected function setUp(): void
     {
         parent::setUp();
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->provider = new InsightFakeProvider;
         $this->app->instance(AnalysisProvider::class, $this->provider);
+        $this->candidates = new InsightFakeCandidates;
+        $this->app->instance(\App\Services\CiraInsight\CandidateCategories::class, $this->candidates);
 
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Role::findOrCreate(config('filament-shield.super_admin.name'), 'web'));
@@ -97,10 +101,7 @@ class CiraSearchInsightTest extends TestCase
     #[Test]
     public function the_analysis_keeps_valid_proposals_drops_foreign_ids_and_sends_no_session_data(): void
     {
-        $this->mock(\App\Services\CategoryAnalysis\CategoryAnalysisService::class, function ($mock) {
-            $mock->shouldReceive('searchCatalog')->andReturn([4242 => 'ZZZ Bombas centrífugas']);
-            $mock->shouldReceive('snapshot')->with([4242])->andReturn([['category_id' => 4242, 'name' => 'ZZZ Bombas centrífugas', 'breadcrumb' => 'ZZZ Equipos > Bombas']]);
-        });
+        $this->candidates->items = [['categoria_id' => 4242, 'nombre' => 'ZZZ Bombas centrífugas', 'ruta' => 'ZZZ Equipos > Bombas']];
         $this->provider->usage = [2000, 500];
         $this->provider->response = $this->answer([
             ['tipo' => 'desvincular', 'empresa_id' => $this->companyB, 'termino' => null, 'categoria_id' => null, 'evidencia' => 'voto negativo'],
@@ -208,5 +209,20 @@ final class InsightFakeProvider implements AnalysisProvider
         $this->prompts[] = $prompt;
 
         return new ProviderResult($this->response, $this->usage[0], $this->usage[1], 'modelo-de-prueba');
+    }
+}
+
+/** Doble del buscador de categorías candidatas (la base de pruebas no tiene unaccent). */
+final class InsightFakeCandidates extends \App\Services\CiraInsight\CandidateCategories
+{
+    public array $items = [];
+
+    public function __construct()
+    {
+    }
+
+    public function forQuestion(string $question): array
+    {
+        return $this->items;
     }
 }
