@@ -71,7 +71,7 @@ class CiraSearchInsightTest extends TestCase
 
         DB::table('cira_search_feedback')->insert([
             'search_log_id' => $id, 'empresa_id' => $this->companyB, 'rank_position' => 2, 'vote' => -1,
-            'voter_kind' => 'public', 'voter_ref' => 'zzz-insight-voter', 'reason' => 'otro', 'comment' => 'ZZZINSIGHT no fabrica bombas',
+            'voter_kind' => 'anonymous', 'voter_ref' => 'zzz-insight-voter', 'reason' => 'otro', 'comment' => 'ZZZINSIGHT no fabrica bombas',
         ]);
 
         CategoryAnalysisSettings::current()->fill(['daily_budget_usd' => 5, 'price_input_per_mtok' => 3, 'price_output_per_mtok' => 15])->save();
