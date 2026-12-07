@@ -30,7 +30,7 @@ class NoResultClassifier
 
     private const LEGAL = '/\b(c\.?\s?a|s\.?\s?a|s\.?\s?a\.?\s?c\.?\s?a|s\.?\s?r\.?\s?l|sucursal venezuela|de venezuela)\b\.?/iu';
 
-    private const OUT_OF_SCOPE = '/\b(zapat\w*|ropa|vestidos?|comida|restaurant\w*|pizza|receta\w*|clima|criptomoneda\w*|bitcoin|f[uú]tbol|b[eé]isbol|pel[ií]cula\w*|m[uú]sica|ganado|mascota\w*|perros?|gatos?|chistes?|loter[ií]a|hor[oó]scopo|novia|novio|farmacia|medicin\w*|peluquer[ií]a)\b/iu';
+    private const OUT_OF_SCOPE = '/\b(zapat\w*|vestidos? de novia|comida r[aá]pida|comida para (ganado|perros|gatos|mascotas)|restaurant\w*|pizza|receta\w*|clima|criptomoneda\w*|bitcoin|f[uú]tbol|b[eé]isbol|pel[ií]cula\w*|m[uú]sica|ganado|mascota\w*|perros?|gatos?|chistes?|loter[ií]a|hor[oó]scopo|novia|novio|farmacia|peluquer[ií]a|floristeri\w*|pasteler[ií]a|tortas?|gimnasio|guitarra|perfumes?|odontol\w*|veterinari\w*|costura)\b/iu';
 
     public function __construct(private readonly CandidateCategories $catalog)
     {
