@@ -93,19 +93,19 @@ class CiraSearchLogResource extends Resource
                         Forms\Components\DatePicker::make('desde')->label('Desde'),
                         Forms\Components\DatePicker::make('hasta')->label('Hasta'),
                     ])
-                    ->query(fn (Builder $q, array $data) => $q
+                    ->query(fn (Builder $query, array $data) => $query
                         ->when($data['desde'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
                         ->when($data['hasta'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
                 Tables\Filters\Filter::make('sin_resultados')->label('Sin resultados')->toggle()
-                    ->query(fn (Builder $q) => $q->where('result_count', 0)),
+                    ->query(fn (Builder $query) => $query->where('result_count', 0)),
                 Tables\Filters\Filter::make('pocos_resultados')->label('Con 1 o 2 resultados')->toggle()
-                    ->query(fn (Builder $q) => $q->whereBetween('result_count', [1, 2])),
+                    ->query(fn (Builder $query) => $query->whereBetween('result_count', [1, 2])),
                 Tables\Filters\Filter::make('voto_negativo')->label('Con voto negativo')->toggle()
-                    ->query(fn (Builder $q) => $q->whereHas('feedback', fn (Builder $f) => $f->where('vote', '<', 0))),
+                    ->query(fn (Builder $query) => $query->whereHas('feedback', fn (Builder $f) => $f->where('vote', '<', 0))),
                 Tables\Filters\Filter::make('con_error')->label('Con error')->toggle()
-                    ->query(fn (Builder $q) => $q->whereNotNull('error')),
+                    ->query(fn (Builder $query) => $query->whereNotNull('error')),
                 Tables\Filters\Filter::make('lentas')->label('Lentas (más de 15 s)')->toggle()
-                    ->query(fn (Builder $q) => $q->where('response_ms', '>', self::SLOW_MS)),
+                    ->query(fn (Builder $query) => $query->where('response_ms', '>', self::SLOW_MS)),
                 Tables\Filters\SelectFilter::make('source')->label('Origen')->options(self::SOURCES),
             ])
             ->actions([
