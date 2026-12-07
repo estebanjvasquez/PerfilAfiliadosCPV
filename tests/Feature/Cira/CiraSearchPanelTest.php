@@ -197,5 +197,9 @@ class CiraSearchPanelTest extends TestCase
         $this->assertSame('ruido', $classifier->classify('grrr')['clase']);
         $this->assertSame('fallo_buscador', $classifier->classify('pumping unit')['clase']);
         $this->assertSame('falta_vocabulario', $classifier->classify('mechurrio')['clase']);
+        $this->assertSame('fuera_de_alcance', $classifier->classify('venta de zapatos')['clase']);
+        $typo = $classifier->classify('zzzpanel empresa alfx');
+        $this->assertSame('empresa_afiliada', $typo['clase']);
+        $this->assertSame(['ZZZPANEL EMPRESA ALFA'], $typo['categorias']);
     }
 }

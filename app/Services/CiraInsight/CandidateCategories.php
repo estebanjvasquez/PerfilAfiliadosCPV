@@ -12,6 +12,11 @@ class CandidateCategories
 {
     public const MAX = 12;
 
+    /** Palabras demasiado genéricas para buscarlas solas en el catálogo. */
+    private const STOPWORDS = ['empresa', 'empresas', 'venta', 'ventas', 'servicio', 'servicios', 'para', 'como', 'donde',
+        'busco', 'buscar', 'necesito', 'quiero', 'dame', 'todas', 'todos', 'venezuela', 'caracas', 'maracaibo',
+        'zulia', 'oriente', 'alquiler', 'fabricantes', 'proveedores', 'proveedor', 'compañia', 'información'];
+
     public function __construct(private readonly CategoryAnalysisService $catalog)
     {
     }
@@ -23,7 +28,7 @@ class CandidateCategories
         if ($question === '') {
             return [];
         }
-        $words = ! $words ? [] : array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4);
+        $words = ! $words ? [] : array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4 && ! in_array($w, self::STOPWORDS, true));
         $ids = [];
         foreach (array_slice(array_values(array_unique(array_merge([$question], $words))), 0, 6) as $query) {
             $ids += $this->catalog->searchCatalog($query, 6);
