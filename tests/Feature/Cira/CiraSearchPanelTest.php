@@ -44,6 +44,18 @@ class CiraSearchPanelTest extends TestCase
     {
         parent::setUp();
         Filament::setCurrentPanel(Filament::getPanel('admin'));
+        // La base de pruebas no tiene unaccent: el buscador del catálogo se reemplaza por uno fijo.
+        $this->app->instance(\App\Services\CiraInsight\CandidateCategories::class, new class extends \App\Services\CiraInsight\CandidateCategories
+        {
+            public function __construct()
+            {
+            }
+
+            public function forQuestion(string $question, bool $words = true): array
+            {
+                return str_contains($question, 'pumping') ? [['categoria_id' => 1, 'nombre' => 'ZZZ Bombeo mecánico', 'ruta' => 'ZZZ']] : [];
+            }
+        });
 
         $this->admin = User::factory()->create();
         $this->admin->assignRole(Role::findOrCreate(config('filament-shield.super_admin.name'), 'web'));
@@ -134,6 +146,9 @@ class CiraSearchPanelTest extends TestCase
             ->assertSee('zzzpanel pumping unit')
             ->assertSee('zzzpanel mantenimiento de bombas')
             ->assertSee('ZZZPANEL EMPRESA BETA · 👎 1')
+            ->assertSee('Fallo del buscador')
+            ->assertSee('ZZZ Bombeo mecánico')
+            ->call('exportNoResults')->assertFileDownloaded('cira-sin-resultados-30d-'.now()->format('Ymd').'.csv')
             ->set('dias', 9999)
             ->assertSet('dias', 30);
     }
@@ -170,5 +185,17 @@ class CiraSearchPanelTest extends TestCase
         $this->assertFalse($this->admin->can('update', $this->withResults));
         $this->assertFalse($this->admin->can('delete', $this->withResults));
         $this->assertFalse($this->admin->can('create', CiraSearchLog::class));
+    }
+
+    #[Test]
+    public function questions_without_results_are_classified_without_ai(): void
+    {
+        $classifier = app(\App\Services\CiraInsight\NoResultClassifier::class);
+        $this->assertSame('prospecto', $classifier->classify('Inversiones Zzz, C.A.')['clase']);
+        $this->assertSame('prospecto', $classifier->classify('busca la empresa con rif J-070115076')['clase']);
+        $this->assertSame('ruido', $classifier->classify('xyz')['clase']);
+        $this->assertSame('ruido', $classifier->classify('grrr')['clase']);
+        $this->assertSame('fallo_buscador', $classifier->classify('pumping unit')['clase']);
+        $this->assertSame('falta_vocabulario', $classifier->classify('mechurrio')['clase']);
     }
 }

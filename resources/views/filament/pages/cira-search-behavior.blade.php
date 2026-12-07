@@ -56,15 +56,16 @@
     <div class="grid gap-4 lg:grid-cols-2">
         <x-filament::section>
             <x-slot name="heading">Preguntas sin resultados</x-slot>
-            <x-slot name="description">Señalan términos que faltan en el glosario o actividades sin empresas afiliadas.</x-slot>
+            <x-slot name="description">Clasificadas por prioridad. Las «posibles empresas no afiliadas» son un interés comercial para la Cámara.</x-slot>
+            <x-slot name="headerEnd"><x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-down-tray" wire:click="exportNoResults">CSV</x-filament::button></x-slot>
             @if ($noResults->isEmpty())
                 <p class="text-sm text-gray-500">Todas las búsquedas del período devolvieron resultados.</p>
             @else
                 <table class="w-full text-sm" data-cira-behavior-noresults>
-                    <thead><tr class="text-left text-gray-500"><th class="py-1 pr-3">Pregunta</th><th class="py-1 pr-3 text-right">Veces</th><th class="py-1 text-right">Última</th></tr></thead>
+                    <thead><tr class="text-left text-gray-500"><th class="py-1 pr-3">Pregunta</th><th class="py-1 pr-3">Clase</th><th class="py-1 pr-3 text-right">Veces</th><th class="py-1 text-right">Última</th></tr></thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-white/10">
                         @foreach ($noResults as $q)
-                            <tr><td class="py-1 pr-3">{{ $q->pregunta }}</td><td class="py-1 pr-3 text-right">{{ $q->n }}</td><td class="py-1 text-right text-gray-500">{{ \Illuminate\Support\Carbon::parse($q->ultima)->timezone('America/Caracas')->format('d/m/Y') }}</td></tr>
+                            <tr><td class="py-1 pr-3">{{ $q->pregunta }}</td><td class="py-1 pr-3" title="{{ $q->accion }}">{{ $q->etiqueta }}@if ($q->categorias)<span class="text-gray-500"> · {{ implode(', ', $q->categorias) }}</span>@endif</td><td class="py-1 pr-3 text-right">{{ $q->n }}</td><td class="py-1 text-right text-gray-500">{{ \Illuminate\Support\Carbon::parse($q->ultima)->timezone('America/Caracas')->format('d/m/Y') }}</td></tr>
                         @endforeach
                     </tbody>
                 </table>

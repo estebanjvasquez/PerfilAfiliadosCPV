@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\CiraSearchLogResource;
 use App\Services\CiraEvaluation\CiraEvaluationService;
+use App\Services\CiraInsight\NoResultClassifier;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,43 @@ class CiraSearchBehaviorPage extends Page
         $this->dias = array_key_exists((int) $value, self::PERIODS) ? (int) $value : 30;
     }
 
+    /**
+     * Preguntas sin resultados del período, agrupadas y clasificadas (fallo del buscador, posible empresa no afiliada,
+     * falta vocabulario, ruido), por prioridad y frecuencia. Sin IA y sin costo.
+     */
+    public function classifiedNoResults(int $dias, int $limit): \Illuminate\Support\Collection
+    {
+        $question = "lower(trim(regexp_replace(user_input, '\s+', ' ', 'g')))";
+        $classifier = app(NoResultClassifier::class);
+
+        return DB::connection('pgsql')->table('cira_search_log')->where('created_at', '>=', now()->subDays($dias))->where('source', '!=', 'debug')
+            ->whereNotNull('user_input')->where('result_count', 0)->whereRaw("coalesce(agent_tool, '') <> 'get_empresa'")
+            ->selectRaw("$question as pregunta, count(*) as n, max(created_at) as ultima")
+            ->groupByRaw($question)->orderByDesc('n')->orderByDesc('ultima')->limit($limit)->get()
+            ->map(fn ($row) => (object) ((array) $row + $classifier->classify((string) $row->pregunta)))
+            ->sortBy([['prioridad', 'asc'], ['n', 'desc']])->values();
+    }
+
+    /** CSV de las preguntas sin resultados del período, clasificadas. */
+    public function exportNoResults(): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        abort_unless(static::canAccess(), 403);
+        $dias = array_key_exists($this->dias, self::PERIODS) ? $this->dias : 30;
+        $rows = $this->classifiedNoResults($dias, 500);
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "﻿");
+            fputcsv($out, ['pregunta', 'veces', 'ultima', 'clase', 'accion', 'categorias_del_catalogo']);
+            foreach ($rows as $row) {
+                // Evita que una hoja de cálculo interprete la pregunta como fórmula.
+                $pregunta = preg_match('/^[=+\-@]/', $row->pregunta) ? "'".$row->pregunta : $row->pregunta;
+                fputcsv($out, [$pregunta, $row->n, \Illuminate\Support\Carbon::parse($row->ultima)->timezone('America/Caracas')->format('Y-m-d'), $row->etiqueta, $row->accion, implode(' | ', $row->categorias)]);
+            }
+            fclose($out);
+        }, 'cira-sin-resultados-'.$dias.'d-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     protected function getViewData(): array
     {
         $dias = array_key_exists($this->dias, self::PERIODS) ? $this->dias : 30;
@@ -82,9 +120,7 @@ class CiraSearchBehaviorPage extends Page
             ->selectRaw("$question as pregunta, count(*) as n, round(avg(result_count)) as promedio")
             ->groupByRaw($question)->orderByDesc('n')->orderBy('pregunta')->limit(15)->get();
 
-        $noResults = $logs()->whereNotNull('user_input')->where('result_count', 0)
-            ->selectRaw("$question as pregunta, count(*) as n, max(created_at) as ultima")
-            ->groupByRaw($question)->orderByDesc('n')->orderByDesc('ultima')->limit(15)->get();
+        $noResults = $this->classifiedNoResults($dias, 15);
 
         $downvoted = $db->table('cira_search_feedback as f')
             ->join('cira_search_log as l', 'l.id', '=', 'f.search_log_id')

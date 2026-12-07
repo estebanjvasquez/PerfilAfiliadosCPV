@@ -17,13 +17,13 @@ class CandidateCategories
     }
 
     /** @return list<array{categoria_id: int, nombre: string, ruta: string}> */
-    public function forQuestion(string $question): array
+    public function forQuestion(string $question, bool $words = true): array
     {
         $question = mb_substr(trim($question), 0, 200);
         if ($question === '') {
             return [];
         }
-        $words = array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4);
+        $words = ! $words ? [] : array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($question)) ?: [], fn ($w) => mb_strlen($w) >= 4);
         $ids = [];
         foreach (array_slice(array_values(array_unique(array_merge([$question], $words))), 0, 6) as $query) {
             $ids += $this->catalog->searchCatalog($query, 6);

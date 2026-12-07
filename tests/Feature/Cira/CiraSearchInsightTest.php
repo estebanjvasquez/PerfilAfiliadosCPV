@@ -221,7 +221,7 @@ final class InsightFakeCandidates extends \App\Services\CiraInsight\CandidateCat
     {
     }
 
-    public function forQuestion(string $question): array
+    public function forQuestion(string $question, bool $words = true): array
     {
         return $this->items;
     }
