@@ -384,8 +384,8 @@ class ExportAccessTest extends TestCase
     #[Test]
     public function the_join_views_page_does_not_fail_without_company_data(): void
     {
-        $admin = User::factory()->create();
-        $admin->assignRole(Role::findOrCreate(config('filament-shield.super_admin.name'), 'web'));
+        // Página de Shield: la abre quien tiene su permiso de página (el personal de la Cámara), no super_admin por sí solo.
+        $admin = $this->user(true, ['page_JoinViews']);
 
         foreach (['', '?999999999'] as $query) {
             $this->hit($admin, '/admin/join-views'.$query)->assertOk()->assertSee('todavía no tiene datos suficientes', false);
