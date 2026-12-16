@@ -202,4 +202,19 @@ class CiraSearchPanelTest extends TestCase
         $this->assertSame('empresa_afiliada', $typo['clase']);
         $this->assertSame(['ZZZPANEL EMPRESA ALFA'], $typo['categorias']);
     }
+
+    /** dec11b0: ropa, comida y telas genéricas existen en el sector; solo los rubros claramente ajenos quedan fuera. */
+    #[Test]
+    public function out_of_scope_list_keeps_sector_supplies_in_scope(): void
+    {
+        $classifier = app(\App\Services\CiraInsight\NoResultClassifier::class);
+        foreach (['ropa de trabajo', 'comida para campamentos', 'telas ignífugas', 'uniformes', 'catering'] as $q) {
+            $this->assertNotSame('fuera_de_alcance', $classifier->classify($q)['clase'], $q);
+        }
+        foreach (['comida rápida', 'comida rapida', 'vestidos de novia', 'comida para perros', 'floristería', 'costura de telas', 'clases de guitarra'] as $q) {
+            $this->assertSame('fuera_de_alcance', $classifier->classify($q)['clase'], $q);
+        }
+        $this->assertSame('fallo_buscador', $classifier->classify('pumping unit')['clase']);
+        $this->assertSame('falta_vocabulario', $classifier->classify('mechurrio')['clase']);
+    }
 }
