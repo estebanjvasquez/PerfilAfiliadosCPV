@@ -1,0 +1,88 @@
+# Acta TASK-0034: candidato de staging para el corte objetivo del 30/01/2027
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-12-16 |
+| Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción) |
+| Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
+
+## 1. Versiones antes y después
+
+| Componente | Antes | Después | Reversión |
+|---|---|---|---|
+| Laravel (staging) | `0716be5` | `3b1ec54` (workflow `49849422376`) | imagen `pre-t34-0716be5` + respaldo `t34-20261216T162235Z` en el servidor |
+| Worker CIRA | `ad065139` | `ad065139` (sin cambios) | versión `8ce4e0ff` (código `4599217`), ensayada 32/32 |
+| n8n CIRA Test (staging) | `2edd390a` | `7147cdc4` | respaldo previo fuera del repositorio; PUT ensayado en copia inactiva |
+| n8n CIRA producción (sitio de la Cámara) | `d6baef2f` | `d7ce40c7` | respaldo previo fuera del repositorio |
+| n8n copia duplicada (producción) | activa | desactivada | reactivar |
+| Base de datos | — | sin cambios de esquema (0 migraciones pendientes) | — |
+
+Producción de Laravel, `main`, datos de afiliados, taxonomía, roles reales e infraestructura no se tocaron.
+
+## 2. Cambios entregados en staging (ciclo 1)
+
+| Ref. | Cambio | Prueba |
+|---|---|---|
+| dec11b0 | Detección de consultas fuera de sector con regresión dirigida; «floristería» con tilde ahora se reconoce | prueba nueva en `CiraSearchPanelTest` |
+| CU-02 | El manual ya no afirma que el sistema no envía correos | revisión del texto |
+| CU-03 | La pantalla de verificación tras un cambio de correo no habla de «cuenta nueva» | `EmailVerificationFlowTest` |
+| PF-03 | JoinViews ya no da error 500 sin datos; la acción PDF solo aparece con empresa elegida | `ExportAccessTest`; la lista de fallos conocidos de `AccessMatrixTest` quedó vacía |
+
+Suite completa en el ejecutor aislado: **839/839**. Preflight: avance directo, 0 migraciones. Smoke posterior: respuestas 200/302, sin errores ni 5xx nuevos.
+
+## 3. Seguridad y reversión (ciclo 2, sin cambios en vivo)
+
+| Control | Resultado |
+|---|---|
+| Restauración fuera de staging | Las 13 vistas son idénticas al vivo (catálogo y huellas de filas); `anon`/`authenticated` denegados en 13/13 |
+| Exportaciones XLSX (6) y acceso por rol en el clon | OK; permitir/denegar correcto por rol |
+| B-05/B-06 recuperación de cuenta (correo y RIF) | PASS con buzón ficticio (no es una entrega SMTP real) |
+| Ciclo de propuestas en el clon | PASS; el catálogo (9 tablas) queda idéntico antes y después |
+| Reversión de Laravel | Ambas imágenes arrancan; 0 migraciones pendientes; modo mantenimiento 503 y vuelta |
+| Reversión de Worker | 32/32 en la versión viva y en la de reversión |
+| Reversión de n8n | Ensayada en copia inactiva; huellas coinciden |
+| Bloqueos de E2 | Vistas endurecidas; PHP 8.2.35; `delete_user` solo en `super_admin`; F-SEC01-03 sigue presente; cabeceras: solo HSTS; rotación de credenciales bloqueada (no autorizada) |
+| Hallazgos de n8n | Corregidos en staging y en producción con autorización del propietario; detalle por canal privado |
+
+## 4. Medición de CIRA
+
+| Medida | Resultado |
+|---|---|
+| Casos técnicos del Worker | 32/32 |
+| Benchmark de referencia (35 casos) | 31 con empresas asociadas: **23 PASS / 8 FAIL**; 0 peores que V1b, 1 mejor. Sin asociación: G2-08, G4-02, G7-01, G7-04 |
+| Casos web E3 | 9/9 |
+| Latencia de punta a punta (40 búsquedas) | p50 **5,6 s** en frío / **4,3 s** con caché; p95 9,7 s en ambos |
+| Latencia del Worker | p50 2,2 s en frío / 0,7 s con caché |
+| Costo del modelo | **0,00057 USD por búsqueda** (cota superior: n8n no informa los tokens en caché) |
+
+Las consultas reales de usuarios no formaron parte del benchmark ni se enviaron a otro proveedor.
+
+## 5. Confirmación del propietario
+
+El 2026-12-16, después de las correcciones de n8n, el propietario probó búsquedas reales en CIRA Test y en el sitio de la Cámara: **todo responde correctamente**.
+
+## 6. Pendientes y dueños
+
+| # | Pendiente | Tipo | Dueño |
+|---|---|---|---|
+| 1 | Entrega real de correo por SMTP (recuperación, verificación) | Prueba | Propietario (buzón y cuenta de prueba) |
+| 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
+| 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA | Prueba | Propietario + agente |
+| 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
+| 5 | Retirar la función de aprendizaje de n8n (ahora la controla el diccionario de términos) | Decisión | Propietario (2026-12-17) |
+| 6 | F-SEC01-03 (permisos de catálogos del rol de afiliado) | Decisión | Propietario |
+| 7 | Cabeceras de endurecimiento HTTP | Decisión | Propietario |
+| 8 | T24-01 («Eliminar» de la lista de usuarios) | Decisión / corrección | Propietario |
+| 9 | Rotación de credenciales | Autorización | Propietario |
+| 10 | G4–G9 y decisiones D1–D6 | Validación | Propietario + Cámara |
+
+## 7. Condiciones para el GO de producción
+
+Las cuatro se exigen juntas:
+- aceptación de la Cámara;
+- bloqueos altos y críticos resueltos;
+- reversión verificada;
+- **autorización expresa del propietario**.
+
+A la fecha de esta acta, la reversión está ensayada en staging (§3). Las otras tres condiciones no están cumplidas.
