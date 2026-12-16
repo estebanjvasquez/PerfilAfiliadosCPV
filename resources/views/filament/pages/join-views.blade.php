@@ -8,6 +8,10 @@ $datos_pres = App\Filament\Pages\JoinViews::index_pres($record[0])->data_pres;
 ?>
 
 <x-filament::page>
+@if ($datos->isEmpty())
+    {{-- PF-03: un perfil incompleto no tiene fila en capacityView; antes la vista leía $datos[0] y daba 500. --}}
+    <p data-join-views-empty>Esta empresa todavía no tiene datos suficientes para este reporte. Complete su perfil o descargue el «Perfil completo (PDF)» desde Empresas.</p>
+@else
 
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -161,7 +165,7 @@ $datos_pres = App\Filament\Pages\JoinViews::index_pres($record[0])->data_pres;
                                 echo $nombre;
                                 echo "<br>";
                                 preg_match('#\((.*?)\)#', $value, $match);
-                                $arr_datos = explode(",", $match[1], 3);
+                                $arr_datos = explode(",", $match[1] ?? "", 3) + ["", "", ""];
                                 echo $arr_datos[0] . "<br>";
                                 echo $arr_datos[1] . "<br>";
                                 echo $arr_datos[2] . "<br>";
@@ -387,4 +391,5 @@ $datos_pres = App\Filament\Pages\JoinViews::index_pres($record[0])->data_pres;
 
 
     </body>
+@endif
 </x-filament::page>

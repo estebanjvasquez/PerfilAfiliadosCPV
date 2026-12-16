@@ -379,4 +379,17 @@ class ExportAccessTest extends TestCase
             $this->assertSame($expected, $page->empresaId, "join-views?{$query}");
         }
     }
+
+    /** PF-03: sin empresa válida o con un perfil sin datos, la página responde 200 con un aviso, no 500. */
+    #[Test]
+    public function the_join_views_page_does_not_fail_without_company_data(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate(config('filament-shield.super_admin.name'), 'web'));
+
+        foreach (['', '?999999999'] as $query) {
+            $this->hit($admin, '/admin/join-views'.$query)->assertOk()->assertSee('todavía no tiene datos suficientes', false);
+        }
+        $this->hit(null, '/admin/join-views')->assertRedirect();
+    }
 }

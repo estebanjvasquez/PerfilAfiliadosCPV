@@ -117,9 +117,8 @@ class AccessMatrixTest extends TestCase
     ];
 
     /** The one narrowly-identified reliability defect (backlog), counted not swallowed. Format: "label|actor". */
-    private const KNOWN_RELIABILITY_FAILURES = [
-        'JoinViews|staff_linked_alfa',
-    ];
+    // PF-03 corregido: JoinViews ya no da 500 con un perfil incompleto; no queda ninguna excepción conocida.
+    private const KNOWN_RELIABILITY_FAILURES = [];
 
     /** @var array<string, ?User> */
     private array $actors = [];

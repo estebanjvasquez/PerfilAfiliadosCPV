@@ -47,7 +47,10 @@ class JoinViews extends Page
     {
         return [
             Action::make('Excel')->action('exportAllJoinViewsXls'),
-            Action::make('Pdf')->action('exportAllCatalogPdf'),
+            // PF-03: la acción apuntaba a un método inexistente; ahora lleva a la descarga del perfil completo, con su propio control de acceso.
+            Action::make('Pdf')
+                ->url(fn () => $this->empresaId === null ? null : route('filament.admin.export.pdf', ['empresa' => $this->empresaId]))
+                ->visible(fn () => $this->empresaId !== null),
         ];
     }
 
