@@ -1,0 +1,541 @@
+{
+ "frio": {
+  "n": 40,
+  "ok": 40,
+  "cliente_ms": {
+   "p50": 5645,
+   "p95": 9726
+  },
+  "n8n_ms": {
+   "p50": 5490,
+   "p95": 9846
+  },
+  "agente_ms": {
+   "p50": 2481,
+   "p95": 4815
+  },
+  "modelo_ms": {
+   "p50": 1798,
+   "p95": 3636
+  },
+  "worker_ms": {
+   "p50": 2213,
+   "p95": 3779
+  },
+  "memoria_ms": {
+   "p50": 152,
+   "p95": 344
+  },
+  "llamadas_modelo": 40,
+  "tokens_in": 197966,
+  "tokens_out": 5827,
+  "usd_total": 0.02271,
+  "usd_por_busqueda": 0.000568
+ },
+ "cache": {
+  "n": 40,
+  "ok": 40,
+  "cliente_ms": {
+   "p50": 4313,
+   "p95": 9725
+  },
+  "n8n_ms": {
+   "p50": 4016,
+   "p95": 8064
+  },
+  "agente_ms": {
+   "p50": 2511,
+   "p95": 5263
+  },
+  "modelo_ms": {
+   "p50": 1834,
+   "p95": 3141
+  },
+  "worker_ms": {
+   "p50": 707,
+   "p95": 3356
+  },
+  "memoria_ms": {
+   "p50": 161,
+   "p95": 432
+  },
+  "llamadas_modelo": 40,
+  "tokens_in": 197966,
+  "tokens_out": 5928,
+  "usd_total": 0.02276,
+  "usd_por_busqueda": 0.000569
+ },
+ "golden": {
+  "n": 31,
+  "pass": 23,
+  "fail": 8,
+  "revisar": 0,
+  "bloqueado": 0,
+  "detalle": [
+   {
+    "test": "G4-01",
+    "input": "operadores",
+    "rel_en_top10": "4/4",
+    "ruido_conocido_top5": 2,
+    "total": 27,
+    "veredicto": "FAIL",
+    "ref_rel": 4,
+    "ref_ruido5": 2,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G1-01",
+    "input": "tratamiento de aguas de perforación",
+    "rel_en_top10": "5/5",
+    "ruido_conocido_top5": 0,
+    "total": 11,
+    "veredicto": "PASS",
+    "ref_rel": 5,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G1-02",
+    "input": "levantamiento artificial",
+    "rel_en_top10": "2/2",
+    "ruido_conocido_top5": 1,
+    "total": 3,
+    "veredicto": "PASS",
+    "ref_rel": 2,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G1-03",
+    "input": "revestidor",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 3,
+    "total": 9,
+    "veredicto": "FAIL",
+    "ref_rel": 1,
+    "ref_ruido5": 3,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G1-04",
+    "input": "mecha",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 3,
+    "total": 23,
+    "veredicto": "FAIL",
+    "ref_rel": 0,
+    "ref_ruido5": 3,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-01",
+    "input": "cabria",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 4,
+    "total": 7,
+    "veredicto": "FAIL",
+    "ref_rel": 0,
+    "ref_ruido5": 4,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-02",
+    "input": "cabrias",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 4,
+    "total": 7,
+    "veredicto": "FAIL",
+    "ref_rel": 0,
+    "ref_ruido5": 4,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-03",
+    "input": "mechurrio",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 1,
+    "total": 2,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-04",
+    "input": "macolla",
+    "rel_en_top10": "4/4",
+    "ruido_conocido_top5": 1,
+    "total": 13,
+    "veredicto": "PASS",
+    "ref_rel": 4,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-05",
+    "input": "guaya fina",
+    "rel_en_top10": "2/2",
+    "ruido_conocido_top5": 1,
+    "total": 3,
+    "veredicto": "PASS",
+    "ref_rel": 2,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-06",
+    "input": "guaya eléctrica",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 0,
+    "total": 1,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-07",
+    "input": "balancín",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 3,
+    "total": 4,
+    "veredicto": "FAIL",
+    "ref_rel": 1,
+    "ref_ruido5": 3,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-09",
+    "input": "camión chupón",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 0,
+    "total": 1,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G2-10",
+    "input": "gandola",
+    "rel_en_top10": "2/2",
+    "ruido_conocido_top5": 1,
+    "total": 7,
+    "veredicto": "PASS",
+    "ref_rel": 2,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G3-01",
+    "input": "mantenimiento de cabrias",
+    "rel_en_top10": "1/4",
+    "ruido_conocido_top5": 0,
+    "total": 9,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G3-02",
+    "input": "fabricantes de cabrias",
+    "rel_en_top10": "1/4",
+    "ruido_conocido_top5": 0,
+    "total": 7,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G3-03",
+    "input": "transporte de gandolas",
+    "rel_en_top10": "3/3",
+    "ruido_conocido_top5": 1,
+    "total": 6,
+    "veredicto": "PASS",
+    "ref_rel": 3,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G3-04",
+    "input": "alquiler de gandolas",
+    "rel_en_top10": "3/3",
+    "ruido_conocido_top5": 1,
+    "total": 8,
+    "veredicto": "PASS",
+    "ref_rel": 3,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G3-05",
+    "input": "mantenimiento de levantamiento artificial",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 3,
+    "total": 4,
+    "veredicto": "FAIL",
+    "ref_rel": 0,
+    "ref_ruido5": 3,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G4-03",
+    "input": "servicios petroleros",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 29,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G4-04",
+    "input": "construcción",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 87,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G5-01",
+    "input": "tratamiento de aguas de perforación en el lago",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 0,
+    "total": 2,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G5-02",
+    "input": "empresas que fabriquen y mantengan balancines",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 1,
+    "total": 18,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G5-03",
+    "input": "inspección y mantenimiento de guaya eléctrica",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 5,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G5-04",
+    "input": "transporte de crudo por gandola",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 1,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G6-01",
+    "input": "pipeline",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 1,
+    "total": 14,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 1,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G6-02",
+    "input": "refinery",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 1,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 1,
+    "cambio": "MEJOR"
+   },
+   {
+    "test": "G6-03",
+    "input": "refinería",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 18,
+    "veredicto": "PASS",
+    "ref_rel": 0,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G6-04",
+    "input": "drilling",
+    "rel_en_top10": "3/7",
+    "ruido_conocido_top5": 2,
+    "total": 25,
+    "veredicto": "FAIL",
+    "ref_rel": 3,
+    "ref_ruido5": 2,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G7-02",
+    "input": "necesito arbolitos para pozos petroleros",
+    "rel_en_top10": "1/1",
+    "ruido_conocido_top5": 0,
+    "total": 1,
+    "veredicto": "PASS",
+    "ref_rel": 1,
+    "ref_ruido5": 0,
+    "cambio": "IGUAL"
+   },
+   {
+    "test": "G7-03",
+    "input": "venta de zapatos",
+    "rel_en_top10": "0/0",
+    "ruido_conocido_top5": 0,
+    "total": 0,
+    "veredicto": "PASS"
+   }
+  ]
+ },
+ "e3": [
+  {
+   "caso": "E3-A01",
+   "input": "Empresas de perforación",
+   "tipo": "results",
+   "total": 29,
+   "capacidades": 22,
+   "top5": [
+    170,
+    77,
+    133,
+    138,
+    79
+   ],
+   "veredicto": "PASS (revisión humana)"
+  },
+  {
+   "caso": "E3-A02",
+   "input": "balancín",
+   "tipo": "results",
+   "total": 4,
+   "capacidades": 1,
+   "top5": [
+    157,
+    91,
+    333,
+    391
+   ],
+   "veredicto": "PASS"
+  },
+  {
+   "caso": "E3-A03a",
+   "input": "balacin",
+   "tipo": "results",
+   "total": 4,
+   "capacidades": 1,
+   "top5": [
+    157,
+    91,
+    333,
+    391
+   ],
+   "veredicto": "PASS"
+  },
+  {
+   "caso": "E3-A03b",
+   "input": "balancines",
+   "tipo": "results",
+   "total": 4,
+   "capacidades": 1,
+   "top5": [
+    157,
+    91,
+    333,
+    391
+   ],
+   "veredicto": "PASS"
+  },
+  {
+   "caso": "E3-A04",
+   "input": "macolla",
+   "tipo": "results",
+   "total": 13,
+   "capacidades": 0,
+   "top5": [
+    155,
+    171,
+    1,
+    72,
+    76
+   ],
+   "veredicto": "PASS"
+  },
+  {
+   "caso": "E3-A05",
+   "input": "gandola",
+   "tipo": "results",
+   "total": 7,
+   "capacidades": 6,
+   "top5": [
+    165,
+    187,
+    204,
+    426,
+    452
+   ],
+   "veredicto": "PASS (revisión humana)"
+  },
+  {
+   "caso": "E3-A06",
+   "input": "camiones de transporte de maquinaria pesada",
+   "tipo": "results",
+   "total": 2,
+   "capacidades": 1,
+   "top5": [
+    177,
+    333
+   ],
+   "veredicto": "PASS (revisión humana)"
+  },
+  {
+   "caso": "E3-A08",
+   "input": "International Offshore",
+   "tipo": "results",
+   "total": 2,
+   "capacidades": 2,
+   "top5": [
+    177,
+    72
+   ],
+   "veredicto": "PASS (revisión humana)"
+  },
+  {
+   "caso": "E3-A09",
+   "input": "venta de zapatos",
+   "tipo": null,
+   "total": 0,
+   "capacidades": 0,
+   "top5": [],
+   "veredicto": "PASS"
+  }
+ ],
+ "a03_igual_a_a02": [
+  "balacin: top5 igual=true",
+  "balancines: top5 igual=true"
+ ]
+}

@@ -21,3 +21,4 @@
 ## Registro de ciclos
 
 - Ciclo 1 (2026-12-16): Issue #2 `7778676310`. Staging `0716be5` → `3b1ec54` (workflow `49849422376`): dec11b0 + regresión, «floristería», CU-02, CU-03, PF-03 JoinViews; suite 839/839; respaldo `t34-20261216T162235Z`. Resto del encargo abierto.
+- Ciclo 2 (2026-12-16): Issue #2 `7779478190`. Sin cambios en vivo. Restauración fuera de staging (vistas y permisos por rol idénticos; anon/authenticated denegados), exportaciones y acceso por rol en el clon, B-05/B-06 con buzón ficticio, ciclo de propuestas sin tocar catálogo, reversión ensayada de Laravel, Worker (32/32) y n8n (copia inactiva), benchmark 31 golden (0 peores que V1b) + 9 E3, p50 frío 5,6 s / caché 4,3 s, 0,00057 USD por búsqueda. Abiertos: 2 hallazgos altos de n8n (autorización), G4–G9. Evidencia: `docs/cira/task0034/`.

@@ -1,0 +1,8154 @@
+[
+ {
+  "id": "L007-frio",
+  "input": "operadores",
+  "client_ms": 11391,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 10658,
+   "nodos_ms": {
+    "Webhook1": 4,
+    "Pre-Procesing3": 216,
+    "Admin Password": 2,
+    "Detect Command": 31,
+    "Is Command?": 1,
+    "Load Learnings": 710,
+    "Build System Prompt": 70,
+    "Postgres Memory Intent3": 401,
+    "OpenAI Chat Model": 3054,
+    "Interactive Intent Agent3": 4815,
+    "Parse Intent JSON3": 33,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 4015,
+    "Unwrap MCP Result": 42,
+    "Build Search Log": 93,
+    "Log Search": 2,
+    "Attach Log Id": 132,
+    "If2": 1,
+    "Format Cards2": 109,
+    "Final Respond3": 2,
+    "Build Log": 52
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 76,
+    "total": 5023
+   },
+   "params": {
+    "query": "operadores",
+    "queryIntent": "SECTOR",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 146,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 218,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 240,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 124,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 326,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 571,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 367,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 325,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 494,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 418,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 523,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 204,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 100,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 164,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 179,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 96,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 90,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L007-cache",
+  "input": "operadores",
+  "client_ms": 5997,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5877,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 26,
+    "Admin Password": 1,
+    "Detect Command": 18,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 20,
+    "Postgres Memory Intent3": 208,
+    "OpenAI Chat Model": 2557,
+    "Interactive Intent Agent3": 3165,
+    "Parse Intent JSON3": 41,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 2202,
+    "Unwrap MCP Result": 76,
+    "Build Search Log": 41,
+    "Log Search": 0,
+    "Attach Log Id": 99,
+    "If2": 1,
+    "Format Cards2": 47,
+    "Final Respond3": 2,
+    "Build Log": 39
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 103,
+    "total": 5050
+   },
+   "params": {
+    "query": "operadores",
+    "resolvedPhrases": [
+     "operadores",
+     "operador"
+    ],
+    "queryIntent": "SECTOR",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 146,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 218,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 240,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 124,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 326,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 571,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 367,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 325,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 494,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 418,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 523,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 204,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 100,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 164,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 179,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 96,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 90,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L009-frio",
+  "input": "tratamiento de aguas de perforación",
+  "client_ms": 5703,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5641,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 20,
+    "Admin Password": 1,
+    "Detect Command": 53,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 34,
+    "Postgres Memory Intent3": 143,
+    "OpenAI Chat Model": 1652,
+    "Interactive Intent Agent3": 2616,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2567,
+    "Unwrap MCP Result": 19,
+    "Build Search Log": 19,
+    "Log Search": 1,
+    "Attach Log Id": 19,
+    "If2": 2,
+    "Format Cards2": 97,
+    "Final Respond3": 5,
+    "Build Log": 77
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4952,
+    "completion": 107,
+    "total": 5059
+   },
+   "params": {
+    "query": "tratamiento de aguas de perforacion",
+    "resolvedPhrases": [
+     "tratamiento de aguas de perforación"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L009-cache",
+  "input": "tratamiento de aguas de perforación",
+  "client_ms": 4882,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4644,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 22,
+    "Admin Password": 1,
+    "Detect Command": 78,
+    "Is Command?": 1,
+    "Load Learnings": 36,
+    "Build System Prompt": 40,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 1897,
+    "Interactive Intent Agent3": 2665,
+    "Parse Intent JSON3": 25,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1270,
+    "Unwrap MCP Result": 42,
+    "Build Search Log": 26,
+    "Log Search": 0,
+    "Attach Log Id": 21,
+    "If2": 2,
+    "Format Cards2": 95,
+    "Final Respond3": 1,
+    "Build Log": 42
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4952,
+    "completion": 114,
+    "total": 5066
+   },
+   "params": {
+    "query": "tratamiento de aguas de perforacion",
+    "resolvedPhrases": [
+     "tratamiento de aguas de perforación"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L013-frio",
+  "input": "levantamiento artificial",
+  "client_ms": 5456,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5443,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 14,
+    "Admin Password": 1,
+    "Detect Command": 29,
+    "Is Command?": 1,
+    "Load Learnings": 41,
+    "Build System Prompt": 29,
+    "Postgres Memory Intent3": 145,
+    "OpenAI Chat Model": 1433,
+    "Interactive Intent Agent3": 2057,
+    "Parse Intent JSON3": 43,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2828,
+    "Unwrap MCP Result": 45,
+    "Build Search Log": 46,
+    "Log Search": 0,
+    "Attach Log Id": 16,
+    "If2": 2,
+    "Format Cards2": 98,
+    "Final Respond3": 1,
+    "Build Log": 125
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 96,
+    "total": 5044
+   },
+   "params": {
+    "query": "levantamiento artificial",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 276,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L013-cache",
+  "input": "levantamiento artificial",
+  "client_ms": 6201,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6062,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 30,
+    "Is Command?": 2,
+    "Load Learnings": 35,
+    "Build System Prompt": 19,
+    "Postgres Memory Intent3": 197,
+    "OpenAI Chat Model": 1458,
+    "Interactive Intent Agent3": 2264,
+    "Parse Intent JSON3": 28,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 3358,
+    "Unwrap MCP Result": 14,
+    "Build Search Log": 29,
+    "Log Search": 0,
+    "Attach Log Id": 22,
+    "If2": 1,
+    "Format Cards2": 59,
+    "Final Respond3": 1,
+    "Build Log": 21
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 95,
+    "total": 5043
+   },
+   "params": {
+    "query": "levantamiento artificial",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 276,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L014-frio",
+  "input": "revestidor",
+  "client_ms": 5645,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5560,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 16,
+    "Admin Password": 4,
+    "Detect Command": 32,
+    "Is Command?": 2,
+    "Load Learnings": 35,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 148,
+    "OpenAI Chat Model": 2032,
+    "Interactive Intent Agent3": 3061,
+    "Parse Intent JSON3": 20,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2059,
+    "Unwrap MCP Result": 83,
+    "Build Search Log": 73,
+    "Log Search": 0,
+    "Attach Log Id": 39,
+    "If2": 0,
+    "Format Cards2": 56,
+    "Final Respond3": 1,
+    "Build Log": 26
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 117,
+    "total": 5065
+   },
+   "params": {
+    "query": "revestidor",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 317,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 145,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 91,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 81,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L014-cache",
+  "input": "revestidor",
+  "client_ms": 5202,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5107,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 23,
+    "Admin Password": 0,
+    "Detect Command": 20,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 26,
+    "Postgres Memory Intent3": 176,
+    "OpenAI Chat Model": 1595,
+    "Interactive Intent Agent3": 2460,
+    "Parse Intent JSON3": 43,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1957,
+    "Unwrap MCP Result": 45,
+    "Build Search Log": 28,
+    "Log Search": 1,
+    "Attach Log Id": 22,
+    "If2": 4,
+    "Format Cards2": 264,
+    "Final Respond3": 9,
+    "Build Log": 46
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 119,
+    "total": 5067
+   },
+   "params": {
+    "query": "revestidor",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 317,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 145,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 91,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 81,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L015-frio",
+  "input": "mecha",
+  "client_ms": 9226,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 8360,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 64,
+    "Admin Password": 1,
+    "Detect Command": 311,
+    "Is Command?": 2,
+    "Load Learnings": 114,
+    "Build System Prompt": 70,
+    "Postgres Memory Intent3": 280,
+    "OpenAI Chat Model": 1852,
+    "Interactive Intent Agent3": 5361,
+    "Parse Intent JSON3": 48,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 2001,
+    "Unwrap MCP Result": 37,
+    "Build Search Log": 65,
+    "Log Search": 0,
+    "Attach Log Id": 32,
+    "If2": 1,
+    "Format Cards2": 79,
+    "Final Respond3": 5,
+    "Build Log": 58
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 87,
+    "total": 5034
+   },
+   "params": {
+    "query": "mecha",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 1,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 137,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 155,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 208,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 214,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 305,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 311,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 467,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 524,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 525,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 561,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L015-cache",
+  "input": "mecha",
+  "client_ms": 4815,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4502,
+   "nodos_ms": {
+    "Webhook1": 6,
+    "Pre-Procesing3": 22,
+    "Admin Password": 1,
+    "Detect Command": 39,
+    "Is Command?": 16,
+    "Load Learnings": 65,
+    "Build System Prompt": 49,
+    "Postgres Memory Intent3": 249,
+    "OpenAI Chat Model": 1596,
+    "Interactive Intent Agent3": 2688,
+    "Parse Intent JSON3": 120,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 688,
+    "Unwrap MCP Result": 36,
+    "Build Search Log": 37,
+    "Log Search": 1,
+    "Attach Log Id": 251,
+    "If2": 28,
+    "Format Cards2": 154,
+    "Final Respond3": 3,
+    "Build Log": 76
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 80,
+    "total": 5027
+   },
+   "params": {
+    "query": "mecha",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 1,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 137,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 155,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 208,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 214,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 305,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 311,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 467,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 524,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 525,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 561,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L016-frio",
+  "input": "cabria",
+  "client_ms": 5875,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5724,
+   "nodos_ms": {
+    "Webhook1": 2,
+    "Pre-Procesing3": 22,
+    "Admin Password": 5,
+    "Detect Command": 35,
+    "Is Command?": 1,
+    "Load Learnings": 35,
+    "Build System Prompt": 32,
+    "Postgres Memory Intent3": 164,
+    "OpenAI Chat Model": 2893,
+    "Interactive Intent Agent3": 3275,
+    "Parse Intent JSON3": 21,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2098,
+    "Unwrap MCP Result": 18,
+    "Build Search Log": 21,
+    "Log Search": 1,
+    "Attach Log Id": 19,
+    "If2": 2,
+    "Format Cards2": 30,
+    "Final Respond3": 1,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 227,
+    "total": 5174
+   },
+   "params": {
+    "query": "cabria",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L016-cache",
+  "input": "cabria",
+  "client_ms": 3307,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3170,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 25,
+    "Admin Password": 2,
+    "Detect Command": 19,
+    "Is Command?": 6,
+    "Load Learnings": 38,
+    "Build System Prompt": 19,
+    "Postgres Memory Intent3": 151,
+    "OpenAI Chat Model": 1926,
+    "Interactive Intent Agent3": 2544,
+    "Parse Intent JSON3": 24,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 281,
+    "Unwrap MCP Result": 39,
+    "Build Search Log": 28,
+    "Log Search": 0,
+    "Attach Log Id": 26,
+    "If2": 1,
+    "Format Cards2": 36,
+    "Final Respond3": 1,
+    "Build Log": 28
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 142,
+    "total": 5089
+   },
+   "params": {
+    "query": "cabria",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L017-frio",
+  "input": "cabrias",
+  "client_ms": 4693,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4598,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 14,
+    "Admin Password": 0,
+    "Detect Command": 17,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 149,
+    "OpenAI Chat Model": 2467,
+    "Interactive Intent Agent3": 2831,
+    "Parse Intent JSON3": 17,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1322,
+    "Unwrap MCP Result": 136,
+    "Build Search Log": 35,
+    "Log Search": 0,
+    "Attach Log Id": 25,
+    "If2": 1,
+    "Format Cards2": 63,
+    "Final Respond3": 2,
+    "Build Log": 31
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 191,
+    "total": 5138
+   },
+   "params": {
+    "query": "cabrias",
+    "resolvedPhrases": [
+     "cabrias",
+     "cabria"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L017-cache",
+  "input": "cabrias",
+  "client_ms": 6308,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6226,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 12,
+    "Admin Password": 1,
+    "Detect Command": 11,
+    "Is Command?": 2,
+    "Load Learnings": 40,
+    "Build System Prompt": 18,
+    "Postgres Memory Intent3": 140,
+    "OpenAI Chat Model": 3141,
+    "Interactive Intent Agent3": 3682,
+    "Parse Intent JSON3": 25,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2270,
+    "Unwrap MCP Result": 20,
+    "Build Search Log": 20,
+    "Log Search": 1,
+    "Attach Log Id": 18,
+    "If2": 2,
+    "Format Cards2": 36,
+    "Final Respond3": 3,
+    "Build Log": 20
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 278,
+    "total": 5225
+   },
+   "params": {
+    "query": "cabrias",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L018-frio",
+  "input": "mechurrio",
+  "client_ms": 5414,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5351,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 28,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 31,
+    "Postgres Memory Intent3": 151,
+    "OpenAI Chat Model": 1415,
+    "Interactive Intent Agent3": 1999,
+    "Parse Intent JSON3": 26,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2832,
+    "Unwrap MCP Result": 176,
+    "Build Search Log": 38,
+    "Log Search": 1,
+    "Attach Log Id": 13,
+    "If2": 1,
+    "Format Cards2": 43,
+    "Final Respond3": 1,
+    "Build Log": 72
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 88,
+    "total": 5037
+   },
+   "params": {
+    "query": "mechurrio",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 140,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L018-cache",
+  "input": "mechurrio",
+  "client_ms": 3277,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3108,
+   "nodos_ms": {
+    "Webhook1": 2,
+    "Pre-Procesing3": 18,
+    "Admin Password": 1,
+    "Detect Command": 19,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 17,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 1588,
+    "Interactive Intent Agent3": 2061,
+    "Parse Intent JSON3": 20,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 714,
+    "Unwrap MCP Result": 25,
+    "Build Search Log": 42,
+    "Log Search": 0,
+    "Attach Log Id": 23,
+    "If2": 1,
+    "Format Cards2": 22,
+    "Final Respond3": 1,
+    "Build Log": 59
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 93,
+    "total": 5042
+   },
+   "params": {
+    "query": "mechurrio",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 140,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L019-frio",
+  "input": "macolla",
+  "client_ms": 4604,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4374,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 17,
+    "Admin Password": 0,
+    "Detect Command": 20,
+    "Is Command?": 1,
+    "Load Learnings": 47,
+    "Build System Prompt": 109,
+    "Postgres Memory Intent3": 154,
+    "OpenAI Chat Model": 1358,
+    "Interactive Intent Agent3": 1774,
+    "Parse Intent JSON3": 41,
+    "Is Search Ready?3": 4,
+    "Call MCP Empresas": 2129,
+    "Unwrap MCP Result": 19,
+    "Build Search Log": 18,
+    "Log Search": 1,
+    "Attach Log Id": 25,
+    "If2": 3,
+    "Format Cards2": 44,
+    "Final Respond3": 1,
+    "Build Log": 25
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 72,
+    "total": 5019
+   },
+   "params": {
+    "query": "macolla",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 76,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 77,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 115,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 317,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 489,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L019-cache",
+  "input": "macolla",
+  "client_ms": 3006,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 2790,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 11,
+    "Admin Password": 2,
+    "Detect Command": 31,
+    "Is Command?": 2,
+    "Load Learnings": 34,
+    "Build System Prompt": 17,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 1531,
+    "Interactive Intent Agent3": 1997,
+    "Parse Intent JSON3": 17,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 450,
+    "Unwrap MCP Result": 25,
+    "Build Search Log": 15,
+    "Log Search": 1,
+    "Attach Log Id": 24,
+    "If2": 1,
+    "Format Cards2": 44,
+    "Final Respond3": 1,
+    "Build Log": 47
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 87,
+    "total": 5034
+   },
+   "params": {
+    "query": "macolla",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 76,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 77,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 115,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 317,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 489,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L020-frio",
+  "input": "guaya fina",
+  "client_ms": 4962,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4789,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 22,
+    "Admin Password": 1,
+    "Detect Command": 18,
+    "Is Command?": 1,
+    "Load Learnings": 34,
+    "Build System Prompt": 36,
+    "Postgres Memory Intent3": 145,
+    "OpenAI Chat Model": 1524,
+    "Interactive Intent Agent3": 1954,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2495,
+    "Unwrap MCP Result": 29,
+    "Build Search Log": 24,
+    "Log Search": 1,
+    "Attach Log Id": 21,
+    "If2": 11,
+    "Format Cards2": 46,
+    "Final Respond3": 2,
+    "Build Log": 32
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 112,
+    "total": 5060
+   },
+   "params": {
+    "query": "guaya fina",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 198,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L020-cache",
+  "input": "guaya fina",
+  "client_ms": 5930,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5882,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 13,
+    "Admin Password": 1,
+    "Detect Command": 14,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 18,
+    "Postgres Memory Intent3": 164,
+    "OpenAI Chat Model": 1623,
+    "Interactive Intent Agent3": 2098,
+    "Parse Intent JSON3": 14,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 3356,
+    "Unwrap MCP Result": 90,
+    "Build Search Log": 54,
+    "Log Search": 0,
+    "Attach Log Id": 37,
+    "If2": 2,
+    "Format Cards2": 22,
+    "Final Respond3": 2,
+    "Build Log": 76
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 117,
+    "total": 5065
+   },
+   "params": {
+    "query": "guaya fina",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 198,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L021-frio",
+  "input": "guaya eléctrica",
+  "client_ms": 6281,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6145,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 45,
+    "Admin Password": 2,
+    "Detect Command": 42,
+    "Is Command?": 1,
+    "Load Learnings": 51,
+    "Build System Prompt": 100,
+    "Postgres Memory Intent3": 251,
+    "OpenAI Chat Model": 2201,
+    "Interactive Intent Agent3": 3124,
+    "Parse Intent JSON3": 222,
+    "Is Search Ready?3": 4,
+    "Call MCP Empresas": 2184,
+    "Unwrap MCP Result": 38,
+    "Build Search Log": 24,
+    "Log Search": 0,
+    "Attach Log Id": 19,
+    "If2": 4,
+    "Format Cards2": 34,
+    "Final Respond3": 3,
+    "Build Log": 72
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 107,
+    "total": 5055
+   },
+   "params": {
+    "query": "guaya electrica",
+    "resolvedPhrases": [
+     "guaya eléctrica"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 79,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L021-cache",
+  "input": "guaya eléctrica",
+  "client_ms": 3995,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3687,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 101,
+    "Admin Password": 2,
+    "Detect Command": 35,
+    "Is Command?": 2,
+    "Load Learnings": 43,
+    "Build System Prompt": 43,
+    "Postgres Memory Intent3": 234,
+    "OpenAI Chat Model": 1524,
+    "Interactive Intent Agent3": 2291,
+    "Parse Intent JSON3": 41,
+    "Is Search Ready?3": 7,
+    "Call MCP Empresas": 713,
+    "Unwrap MCP Result": 27,
+    "Build Search Log": 114,
+    "Log Search": 0,
+    "Attach Log Id": 27,
+    "If2": 1,
+    "Format Cards2": 74,
+    "Final Respond3": 2,
+    "Build Log": 26
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 96,
+    "total": 5044
+   },
+   "params": {
+    "query": "guaya electrica",
+    "resolvedPhrases": [
+     "guaya eléctrica"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 79,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L022-frio",
+  "input": "balancín",
+  "client_ms": 5894,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5441,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 95,
+    "Admin Password": 2,
+    "Detect Command": 31,
+    "Is Command?": 3,
+    "Load Learnings": 36,
+    "Build System Prompt": 63,
+    "Postgres Memory Intent3": 151,
+    "OpenAI Chat Model": 1790,
+    "Interactive Intent Agent3": 2340,
+    "Parse Intent JSON3": 20,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2265,
+    "Unwrap MCP Result": 21,
+    "Build Search Log": 93,
+    "Log Search": 0,
+    "Attach Log Id": 43,
+    "If2": 2,
+    "Format Cards2": 100,
+    "Final Respond3": 2,
+    "Build Log": 25
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 128,
+    "total": 5076
+   },
+   "params": {
+    "query": "balancin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L022-cache",
+  "input": "balancín",
+  "client_ms": 6607,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6465,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 18,
+    "Admin Password": 3,
+    "Detect Command": 56,
+    "Is Command?": 2,
+    "Load Learnings": 35,
+    "Build System Prompt": 20,
+    "Postgres Memory Intent3": 166,
+    "OpenAI Chat Model": 1862,
+    "Interactive Intent Agent3": 3114,
+    "Parse Intent JSON3": 26,
+    "Is Search Ready?3": 5,
+    "Call MCP Empresas": 2626,
+    "Unwrap MCP Result": 30,
+    "Build Search Log": 94,
+    "Log Search": 1,
+    "Attach Log Id": 54,
+    "If2": 4,
+    "Format Cards2": 59,
+    "Final Respond3": 8,
+    "Build Log": 68
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 127,
+    "total": 5075
+   },
+   "params": {
+    "query": "balancin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L023-frio",
+  "input": "camión chupón",
+  "client_ms": 5001,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4632,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 32,
+    "Admin Password": 0,
+    "Detect Command": 16,
+    "Is Command?": 2,
+    "Load Learnings": 36,
+    "Build System Prompt": 18,
+    "Postgres Memory Intent3": 145,
+    "OpenAI Chat Model": 1775,
+    "Interactive Intent Agent3": 2481,
+    "Parse Intent JSON3": 21,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1679,
+    "Unwrap MCP Result": 20,
+    "Build Search Log": 22,
+    "Log Search": 0,
+    "Attach Log Id": 48,
+    "If2": 3,
+    "Format Cards2": 49,
+    "Final Respond3": 1,
+    "Build Log": 28
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 121,
+    "total": 5070
+   },
+   "params": {
+    "query": "camion chupon",
+    "resolvedPhrases": [
+     "camión chupón"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L023-cache",
+  "input": "camión chupón",
+  "client_ms": 3571,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3427,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 20,
+    "Admin Password": 1,
+    "Detect Command": 103,
+    "Is Command?": 1,
+    "Load Learnings": 42,
+    "Build System Prompt": 140,
+    "Postgres Memory Intent3": 180,
+    "OpenAI Chat Model": 1513,
+    "Interactive Intent Agent3": 2195,
+    "Parse Intent JSON3": 39,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 561,
+    "Unwrap MCP Result": 16,
+    "Build Search Log": 20,
+    "Log Search": 1,
+    "Attach Log Id": 23,
+    "If2": 2,
+    "Format Cards2": 43,
+    "Final Respond3": 5,
+    "Build Log": 31
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 107,
+    "total": 5056
+   },
+   "params": {
+    "query": "camion chupon",
+    "resolvedPhrases": [
+     "camión chupón"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L024-frio",
+  "input": "gandola",
+  "client_ms": 4276,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4172,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 12,
+    "Admin Password": 0,
+    "Detect Command": 13,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 1517,
+    "Interactive Intent Agent3": 1881,
+    "Parse Intent JSON3": 14,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2019,
+    "Unwrap MCP Result": 18,
+    "Build Search Log": 17,
+    "Log Search": 0,
+    "Attach Log Id": 21,
+    "If2": 2,
+    "Format Cards2": 30,
+    "Final Respond3": 1,
+    "Build Log": 24
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 98,
+    "total": 5046
+   },
+   "params": {
+    "query": "gandola",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L024-cache",
+  "input": "gandola",
+  "client_ms": 5012,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5007,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 18,
+    "Admin Password": 0,
+    "Detect Command": 15,
+    "Is Command?": 2,
+    "Load Learnings": 34,
+    "Build System Prompt": 37,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 1566,
+    "Interactive Intent Agent3": 2100,
+    "Parse Intent JSON3": 19,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2403,
+    "Unwrap MCP Result": 21,
+    "Build Search Log": 28,
+    "Log Search": 0,
+    "Attach Log Id": 46,
+    "If2": 2,
+    "Format Cards2": 115,
+    "Final Respond3": 5,
+    "Build Log": 118
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 90,
+    "total": 5038
+   },
+   "params": {
+    "query": "gandola",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L025-frio",
+  "input": "mantenimiento de cabrias",
+  "client_ms": 5341,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5127,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 61,
+    "Admin Password": 6,
+    "Detect Command": 61,
+    "Is Command?": 3,
+    "Load Learnings": 46,
+    "Build System Prompt": 94,
+    "Postgres Memory Intent3": 142,
+    "OpenAI Chat Model": 1949,
+    "Interactive Intent Agent3": 2567,
+    "Parse Intent JSON3": 28,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2022,
+    "Unwrap MCP Result": 17,
+    "Build Search Log": 21,
+    "Log Search": 0,
+    "Attach Log Id": 22,
+    "If2": 1,
+    "Format Cards2": 28,
+    "Final Respond3": 1,
+    "Build Log": 26
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 163,
+    "total": 5113
+   },
+   "params": {
+    "query": "mantenimiento de cabrias",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L025-cache",
+  "input": "mantenimiento de cabrias",
+  "client_ms": 3725,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3652,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 19,
+    "Admin Password": 1,
+    "Detect Command": 17,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 37,
+    "Postgres Memory Intent3": 150,
+    "OpenAI Chat Model": 2609,
+    "Interactive Intent Agent3": 3085,
+    "Parse Intent JSON3": 19,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 284,
+    "Unwrap MCP Result": 15,
+    "Build Search Log": 26,
+    "Log Search": 0,
+    "Attach Log Id": 21,
+    "If2": 5,
+    "Format Cards2": 26,
+    "Final Respond3": 1,
+    "Build Log": 28
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 222,
+    "total": 5172
+   },
+   "params": {
+    "query": "mantenimiento de cabrias",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L026-frio",
+  "input": "fabricantes de cabrias",
+  "client_ms": 5797,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5710,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 12,
+    "Admin Password": 1,
+    "Detect Command": 13,
+    "Is Command?": 2,
+    "Load Learnings": 30,
+    "Build System Prompt": 12,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 2596,
+    "Interactive Intent Agent3": 2988,
+    "Parse Intent JSON3": 31,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2453,
+    "Unwrap MCP Result": 22,
+    "Build Search Log": 19,
+    "Log Search": 0,
+    "Attach Log Id": 20,
+    "If2": 1,
+    "Format Cards2": 34,
+    "Final Respond3": 1,
+    "Build Log": 31
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 224,
+    "total": 5174
+   },
+   "params": {
+    "query": "fabricantes de cabrias",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L026-cache",
+  "input": "fabricantes de cabrias",
+  "client_ms": 3980,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3919,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 26,
+    "Admin Password": 1,
+    "Detect Command": 23,
+    "Is Command?": 2,
+    "Load Learnings": 32,
+    "Build System Prompt": 15,
+    "Postgres Memory Intent3": 147,
+    "OpenAI Chat Model": 2618,
+    "Interactive Intent Agent3": 3102,
+    "Parse Intent JSON3": 52,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 494,
+    "Unwrap MCP Result": 17,
+    "Build Search Log": 37,
+    "Log Search": 1,
+    "Attach Log Id": 20,
+    "If2": 1,
+    "Format Cards2": 22,
+    "Final Respond3": 1,
+    "Build Log": 38
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 249,
+    "total": 5199
+   },
+   "params": {
+    "query": "fabricantes de cabrias",
+    "queryIntent": "MIXED",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L027-frio",
+  "input": "transporte de gandolas",
+  "client_ms": 5741,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5541,
+   "nodos_ms": {
+    "Webhook1": 2,
+    "Pre-Procesing3": 45,
+    "Admin Password": 5,
+    "Detect Command": 57,
+    "Is Command?": 4,
+    "Load Learnings": 62,
+    "Build System Prompt": 31,
+    "Postgres Memory Intent3": 293,
+    "OpenAI Chat Model": 1798,
+    "Interactive Intent Agent3": 2827,
+    "Parse Intent JSON3": 93,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1488,
+    "Unwrap MCP Result": 85,
+    "Build Search Log": 95,
+    "Log Search": 0,
+    "Attach Log Id": 99,
+    "If2": 1,
+    "Format Cards2": 49,
+    "Final Respond3": 1,
+    "Build Log": 123
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 129,
+    "total": 5079
+   },
+   "params": {
+    "query": "transporte de gandolas",
+    "resolvedPhrases": [
+     "transporte de gandolas"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L027-cache",
+  "input": "transporte de gandolas",
+  "client_ms": 2955,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 2693,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 42,
+    "Admin Password": 1,
+    "Detect Command": 16,
+    "Is Command?": 5,
+    "Load Learnings": 41,
+    "Build System Prompt": 23,
+    "Postgres Memory Intent3": 149,
+    "OpenAI Chat Model": 1392,
+    "Interactive Intent Agent3": 1887,
+    "Parse Intent JSON3": 32,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 348,
+    "Unwrap MCP Result": 29,
+    "Build Search Log": 46,
+    "Log Search": 1,
+    "Attach Log Id": 58,
+    "If2": 1,
+    "Format Cards2": 21,
+    "Final Respond3": 1,
+    "Build Log": 32
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 92,
+    "total": 5042
+   },
+   "params": {
+    "query": "transporte de gandolas",
+    "resolvedPhrases": [
+     "transporte de gandolas"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L028-frio",
+  "input": "alquiler de gandolas",
+  "client_ms": 4778,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4695,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 31,
+    "Admin Password": 0,
+    "Detect Command": 18,
+    "Is Command?": 1,
+    "Load Learnings": 50,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 205,
+    "OpenAI Chat Model": 1891,
+    "Interactive Intent Agent3": 2319,
+    "Parse Intent JSON3": 21,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1904,
+    "Unwrap MCP Result": 35,
+    "Build Search Log": 33,
+    "Log Search": 0,
+    "Attach Log Id": 22,
+    "If2": 2,
+    "Format Cards2": 66,
+    "Final Respond3": 2,
+    "Build Log": 55
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 148,
+    "total": 5098
+   },
+   "params": {
+    "query": "alquiler de gandolas",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 184,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L028-cache",
+  "input": "alquiler de gandolas",
+  "client_ms": 3802,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3638,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 13,
+    "Admin Password": 2,
+    "Detect Command": 36,
+    "Is Command?": 2,
+    "Load Learnings": 98,
+    "Build System Prompt": 36,
+    "Postgres Memory Intent3": 147,
+    "OpenAI Chat Model": 1952,
+    "Interactive Intent Agent3": 2448,
+    "Parse Intent JSON3": 15,
+    "Is Search Ready?3": 0,
+    "Call MCP Empresas": 683,
+    "Unwrap MCP Result": 54,
+    "Build Search Log": 25,
+    "Log Search": 0,
+    "Attach Log Id": 18,
+    "If2": 11,
+    "Format Cards2": 83,
+    "Final Respond3": 1,
+    "Build Log": 26
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 170,
+    "total": 5120
+   },
+   "params": {
+    "query": "alquiler de gandolas",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 184,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L029-frio",
+  "input": "mantenimiento de levantamiento artificial",
+  "client_ms": 5640,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5490,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 17,
+    "Admin Password": 2,
+    "Detect Command": 19,
+    "Is Command?": 1,
+    "Load Learnings": 34,
+    "Build System Prompt": 18,
+    "Postgres Memory Intent3": 151,
+    "OpenAI Chat Model": 2663,
+    "Interactive Intent Agent3": 3065,
+    "Parse Intent JSON3": 19,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2132,
+    "Unwrap MCP Result": 19,
+    "Build Search Log": 29,
+    "Log Search": 2,
+    "Attach Log Id": 15,
+    "If2": 1,
+    "Format Cards2": 34,
+    "Final Respond3": 3,
+    "Build Log": 25
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4951,
+    "completion": 226,
+    "total": 5177
+   },
+   "params": {
+    "query": "mantenimiento de levantamiento artificial",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L029-cache",
+  "input": "mantenimiento de levantamiento artificial",
+  "client_ms": 3825,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3749,
+   "nodos_ms": {
+    "Webhook1": 2,
+    "Pre-Procesing3": 17,
+    "Admin Password": 1,
+    "Detect Command": 16,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 157,
+    "OpenAI Chat Model": 2072,
+    "Interactive Intent Agent3": 2682,
+    "Parse Intent JSON3": 36,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 790,
+    "Unwrap MCP Result": 17,
+    "Build Search Log": 17,
+    "Log Search": 0,
+    "Attach Log Id": 24,
+    "If2": 2,
+    "Format Cards2": 37,
+    "Final Respond3": 2,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4951,
+    "completion": 187,
+    "total": 5138
+   },
+   "params": {
+    "query": "mantenimiento de levantamiento artificial",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L031-frio",
+  "input": "servicios petroleros",
+  "client_ms": 4892,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4811,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 27,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 14,
+    "Postgres Memory Intent3": 149,
+    "OpenAI Chat Model": 1673,
+    "Interactive Intent Agent3": 2027,
+    "Parse Intent JSON3": 24,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2163,
+    "Unwrap MCP Result": 28,
+    "Build Search Log": 20,
+    "Log Search": 0,
+    "Attach Log Id": 174,
+    "If2": 96,
+    "Format Cards2": 88,
+    "Final Respond3": 1,
+    "Build Log": 57
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 104,
+    "total": 5053
+   },
+   "params": {
+    "query": "servicios petroleros",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 207,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 276,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 110,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 355,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 298,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 536,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 508,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 198,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 178,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 204,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 361,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 164,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 82,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 177,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L031-cache",
+  "input": "servicios petroleros",
+  "client_ms": 3855,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3691,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 12,
+    "Admin Password": 0,
+    "Detect Command": 22,
+    "Is Command?": 1,
+    "Load Learnings": 40,
+    "Build System Prompt": 29,
+    "Postgres Memory Intent3": 147,
+    "OpenAI Chat Model": 1969,
+    "Interactive Intent Agent3": 2486,
+    "Parse Intent JSON3": 24,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 673,
+    "Unwrap MCP Result": 26,
+    "Build Search Log": 27,
+    "Log Search": 1,
+    "Attach Log Id": 150,
+    "If2": 2,
+    "Format Cards2": 83,
+    "Final Respond3": 1,
+    "Build Log": 47
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4949,
+    "completion": 133,
+    "total": 5082
+   },
+   "params": {
+    "query": "servicios petroleros",
+    "resolvedPhrases": [
+     "servicios petroleros"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 207,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 276,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 110,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 355,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 298,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 536,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 508,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 198,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 178,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 204,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 361,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 164,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 82,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 177,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L032-frio",
+  "input": "construcción",
+  "client_ms": 6177,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5943,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 26,
+    "Admin Password": 1,
+    "Detect Command": 31,
+    "Is Command?": 0,
+    "Load Learnings": 30,
+    "Build System Prompt": 25,
+    "Postgres Memory Intent3": 150,
+    "OpenAI Chat Model": 1954,
+    "Interactive Intent Agent3": 2310,
+    "Parse Intent JSON3": 17,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 3046,
+    "Unwrap MCP Result": 55,
+    "Build Search Log": 53,
+    "Log Search": 0,
+    "Attach Log Id": 92,
+    "If2": 1,
+    "Format Cards2": 104,
+    "Final Respond3": 2,
+    "Build Log": 83
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 153,
+    "total": 5101
+   },
+   "params": {
+    "query": "construccion",
+    "resolvedPhrases": [
+     "construcción"
+    ],
+    "queryIntent": "SECTOR",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 1,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 184,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 185,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 214,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 155,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 561,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 305,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 311,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 518,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 183,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 211,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 425,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 224,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 524,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 495,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 497,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 467,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 482,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 208,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 486,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 226,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 253,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 254,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 255,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 259,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 541,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 292,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 568,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 339,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 375,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 434,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 437,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 465,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 85,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 557,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 143,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 433,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 209,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 247,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 260,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 269,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 279,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 315,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 321,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 324,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 344,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 366,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 376,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 414,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 489,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 354,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 496,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 420,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 455,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 525,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 126,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 475,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 446,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 90,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 82,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 536,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 570,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 407,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 137,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L032-cache",
+  "input": "construcción",
+  "client_ms": 4026,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3841,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 38,
+    "Admin Password": 1,
+    "Detect Command": 21,
+    "Is Command?": 1,
+    "Load Learnings": 38,
+    "Build System Prompt": 22,
+    "Postgres Memory Intent3": 222,
+    "OpenAI Chat Model": 1918,
+    "Interactive Intent Agent3": 2557,
+    "Parse Intent JSON3": 19,
+    "Is Search Ready?3": 10,
+    "Call MCP Empresas": 595,
+    "Unwrap MCP Result": 42,
+    "Build Search Log": 35,
+    "Log Search": 1,
+    "Attach Log Id": 86,
+    "If2": 0,
+    "Format Cards2": 171,
+    "Final Respond3": 2,
+    "Build Log": 117
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 166,
+    "total": 5114
+   },
+   "params": {
+    "query": "construccion",
+    "resolvedPhrases": [
+     "construcción"
+    ],
+    "queryIntent": "SECTOR",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 1,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 184,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 185,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 214,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 155,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 561,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 305,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 311,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 518,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 183,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 211,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 425,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 224,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 524,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 495,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 497,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 467,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 482,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 208,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 486,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 226,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 253,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 254,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 255,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 259,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 541,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 292,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 568,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 339,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 375,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 434,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 437,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 465,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 85,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 557,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 143,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 433,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 209,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 247,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 260,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 269,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 279,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 315,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 321,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 324,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 344,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 366,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 376,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 414,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 489,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 354,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 496,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 420,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 455,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 525,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 126,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 475,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 446,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 90,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 82,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 536,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 570,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 407,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 137,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 451,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L033-frio",
+  "input": "tratamiento de aguas de perforación en el lago",
+  "client_ms": 7063,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6906,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 19,
+    "Admin Password": 2,
+    "Detect Command": 13,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 18,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 3775,
+    "Interactive Intent Agent3": 4162,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2461,
+    "Unwrap MCP Result": 13,
+    "Build Search Log": 29,
+    "Log Search": 0,
+    "Attach Log Id": 17,
+    "If2": 2,
+    "Format Cards2": 33,
+    "Final Respond3": 4,
+    "Build Log": 29
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4955,
+    "completion": 403,
+    "total": 5358
+   },
+   "params": {
+    "query": "tratamiento de aguas de perforacion",
+    "ciudad": "maracaibo",
+    "resolvedPhrases": [
+     "tratamiento de aguas de perforación"
+    ],
+    "queryIntent": "MIXED",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L033-cache",
+  "input": "tratamiento de aguas de perforación en el lago",
+  "client_ms": 5248,
+  "status": 200,
+  "type": null,
+  "exec": {
+   "status": "success",
+   "total_ms": 5142,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 17,
+    "Admin Password": 1,
+    "Detect Command": 18,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 2614,
+    "Interactive Intent Agent3": 3289,
+    "Parse Intent JSON3": 25,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1611,
+    "Unwrap MCP Result": 14,
+    "Build Search Log": 15,
+    "Log Search": 0,
+    "Attach Log Id": 15,
+    "If2": 4,
+    "Code in JavaScript1": 24,
+    "Respond Conversation6": 0,
+    "Build Log": 19
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4955,
+    "completion": 247,
+    "total": 5202
+   },
+   "params": {
+    "query": "tratamiento de aguas de perforacion",
+    "ciudad": "lago",
+    "resolvedPhrases": [
+     "tratamiento de aguas de perforación"
+    ],
+    "queryIntent": "MIXED",
+    "explain": true
+   },
+   "rows": [],
+   "error": null
+  }
+ },
+ {
+  "id": "L034-frio",
+  "input": "empresas que fabriquen y mantengan balancines",
+  "client_ms": 9726,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 9846,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 11,
+    "Admin Password": 1,
+    "Detect Command": 11,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 14,
+    "Postgres Memory Intent3": 279,
+    "OpenAI Chat Model": 3636,
+    "Interactive Intent Agent3": 4265,
+    "Parse Intent JSON3": 459,
+    "Is Search Ready?3": 20,
+    "Call MCP Empresas": 3405,
+    "Unwrap MCP Result": 57,
+    "Build Search Log": 59,
+    "Log Search": 0,
+    "Attach Log Id": 320,
+    "If2": 1,
+    "Format Cards2": 654,
+    "Final Respond3": 10,
+    "Build Log": 404
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4956,
+    "completion": 404,
+    "total": 5360
+   },
+   "params": {
+    "query": "fabriquen y mantengan balancines",
+    "resolvedPhrases": [
+     "fabricacion de balancines",
+     "mantenimiento de balancines"
+    ],
+    "queryIntent": "MIXED",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 126,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 560,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 494,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 487,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L034-cache",
+  "input": "empresas que fabriquen y mantengan balancines",
+  "client_ms": 9725,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 8324,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 24,
+    "Admin Password": 2,
+    "Detect Command": 15,
+    "Is Command?": 6,
+    "Load Learnings": 437,
+    "Build System Prompt": 105,
+    "Postgres Memory Intent3": 188,
+    "OpenAI Chat Model": 3848,
+    "Interactive Intent Agent3": 5263,
+    "Parse Intent JSON3": 149,
+    "Is Search Ready?3": 4,
+    "Call MCP Empresas": 1642,
+    "Unwrap MCP Result": 79,
+    "Build Search Log": 69,
+    "Log Search": 0,
+    "Attach Log Id": 90,
+    "If2": 3,
+    "Format Cards2": 62,
+    "Final Respond3": 3,
+    "Build Log": 78
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4956,
+    "completion": 398,
+    "total": 5354
+   },
+   "params": {
+    "query": "fabriquen y mantengan balancines",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 560,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 494,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 487,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L035-frio",
+  "input": "inspección y mantenimiento de guaya eléctrica",
+  "client_ms": 5570,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5334,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 22,
+    "Admin Password": 2,
+    "Detect Command": 16,
+    "Is Command?": 2,
+    "Load Learnings": 89,
+    "Build System Prompt": 32,
+    "Postgres Memory Intent3": 261,
+    "OpenAI Chat Model": 1628,
+    "Interactive Intent Agent3": 2380,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2289,
+    "Unwrap MCP Result": 97,
+    "Build Search Log": 26,
+    "Log Search": 0,
+    "Attach Log Id": 78,
+    "If2": 2,
+    "Format Cards2": 49,
+    "Final Respond3": 83,
+    "Build Log": 37
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4954,
+    "completion": 121,
+    "total": 5075
+   },
+   "params": {
+    "query": "inspeccion y mantenimiento de guaya electrica",
+    "resolvedPhrases": [
+     "inspección y mantenimiento de guaya eléctrica"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 193,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L035-cache",
+  "input": "inspección y mantenimiento de guaya eléctrica",
+  "client_ms": 6796,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6615,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 19,
+    "Admin Password": 1,
+    "Detect Command": 120,
+    "Is Command?": 4,
+    "Load Learnings": 35,
+    "Build System Prompt": 39,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 2963,
+    "Interactive Intent Agent3": 3479,
+    "Parse Intent JSON3": 27,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2336,
+    "Unwrap MCP Result": 57,
+    "Build Search Log": 33,
+    "Log Search": 0,
+    "Attach Log Id": 135,
+    "If2": 2,
+    "Format Cards2": 92,
+    "Final Respond3": 8,
+    "Build Log": 98
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4954,
+    "completion": 302,
+    "total": 5256
+   },
+   "params": {
+    "query": "inspeccion y mantenimiento de guaya electrica",
+    "resolvedPhrases": [
+     "inspección y mantenimiento de guaya eléctrica",
+     "inspección de guaya eléctrica",
+     "mantenimiento de guaya eléctrica"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 78,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 74,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 107,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 122,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 73,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 92,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 94,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 75,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 83,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 1,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 193,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 112,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 331,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 79,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 372,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 126,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L036-frio",
+  "input": "transporte de crudo por gandola",
+  "client_ms": 6002,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5810,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 26,
+    "Admin Password": 1,
+    "Detect Command": 22,
+    "Is Command?": 1,
+    "Load Learnings": 63,
+    "Build System Prompt": 26,
+    "Postgres Memory Intent3": 143,
+    "OpenAI Chat Model": 2469,
+    "Interactive Intent Agent3": 3188,
+    "Parse Intent JSON3": 29,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2213,
+    "Unwrap MCP Result": 27,
+    "Build Search Log": 26,
+    "Log Search": 0,
+    "Attach Log Id": 48,
+    "If2": 2,
+    "Format Cards2": 42,
+    "Final Respond3": 1,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4953,
+    "completion": 237,
+    "total": 5190
+   },
+   "params": {
+    "query": "transporte de crudo por gandola",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 185,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L036-cache",
+  "input": "transporte de crudo por gandola",
+  "client_ms": 4202,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4016,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 19,
+    "Admin Password": 1,
+    "Detect Command": 17,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 161,
+    "OpenAI Chat Model": 2489,
+    "Interactive Intent Agent3": 3025,
+    "Parse Intent JSON3": 31,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 638,
+    "Unwrap MCP Result": 41,
+    "Build Search Log": 30,
+    "Log Search": 1,
+    "Attach Log Id": 15,
+    "If2": 2,
+    "Format Cards2": 63,
+    "Final Respond3": 1,
+    "Build Log": 30
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4953,
+    "completion": 242,
+    "total": 5195
+   },
+   "params": {
+    "query": "transporte de crudo por gandola",
+    "resolvedPhrases": [
+     "transporte de crudo por gandola"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 185,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L037-frio",
+  "input": "pipeline",
+  "client_ms": 4807,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4697,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 20,
+    "Admin Password": 1,
+    "Detect Command": 51,
+    "Is Command?": 2,
+    "Load Learnings": 39,
+    "Build System Prompt": 19,
+    "Postgres Memory Intent3": 150,
+    "OpenAI Chat Model": 1539,
+    "Interactive Intent Agent3": 1950,
+    "Parse Intent JSON3": 31,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2175,
+    "Unwrap MCP Result": 29,
+    "Build Search Log": 169,
+    "Log Search": 11,
+    "Attach Log Id": 49,
+    "If2": 1,
+    "Format Cards2": 47,
+    "Final Respond3": 2,
+    "Build Log": 51
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4946,
+    "completion": 106,
+    "total": 5052
+   },
+   "params": {
+    "query": "pipeline",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 151,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 80,
+     "grupo": "capacidad",
+     "origen": "validated"
+    },
+    {
+     "id": 82,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 91,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 207,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 407,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 483,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L037-cache",
+  "input": "pipeline",
+  "client_ms": 4979,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4808,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 14,
+    "Admin Password": 1,
+    "Detect Command": 13,
+    "Is Command?": 2,
+    "Load Learnings": 36,
+    "Build System Prompt": 22,
+    "Postgres Memory Intent3": 185,
+    "OpenAI Chat Model": 1410,
+    "Interactive Intent Agent3": 1931,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2437,
+    "Unwrap MCP Result": 43,
+    "Build Search Log": 31,
+    "Log Search": 1,
+    "Attach Log Id": 42,
+    "If2": 1,
+    "Format Cards2": 65,
+    "Final Respond3": 4,
+    "Build Log": 96
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4946,
+    "completion": 93,
+    "total": 5039
+   },
+   "params": {
+    "query": "pipeline",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 141,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 151,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 80,
+     "grupo": "capacidad",
+     "origen": "validated"
+    },
+    {
+     "id": 82,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 91,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 207,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 407,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 483,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L038-frio",
+  "input": "refinery",
+  "client_ms": 4661,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4561,
+   "nodos_ms": {
+    "Webhook1": 3,
+    "Pre-Procesing3": 38,
+    "Admin Password": 1,
+    "Detect Command": 13,
+    "Is Command?": 1,
+    "Load Learnings": 35,
+    "Build System Prompt": 19,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 1778,
+    "Interactive Intent Agent3": 2450,
+    "Parse Intent JSON3": 35,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 1517,
+    "Unwrap MCP Result": 80,
+    "Build Search Log": 83,
+    "Log Search": 1,
+    "Attach Log Id": 73,
+    "If2": 4,
+    "Format Cards2": 35,
+    "Final Respond3": 4,
+    "Build Log": 42
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 120,
+    "total": 5067
+   },
+   "params": {
+    "query": "refinery",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L038-cache",
+  "input": "refinery",
+  "client_ms": 4811,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4682,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 20,
+    "Admin Password": 1,
+    "Detect Command": 22,
+    "Is Command?": 2,
+    "Load Learnings": 36,
+    "Build System Prompt": 53,
+    "Postgres Memory Intent3": 432,
+    "OpenAI Chat Model": 1679,
+    "Interactive Intent Agent3": 2627,
+    "Parse Intent JSON3": 25,
+    "Is Search Ready?3": 5,
+    "Call MCP Empresas": 1619,
+    "Unwrap MCP Result": 15,
+    "Build Search Log": 24,
+    "Log Search": 1,
+    "Attach Log Id": 31,
+    "If2": 1,
+    "Format Cards2": 50,
+    "Final Respond3": 7,
+    "Build Log": 46
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 107,
+    "total": 5054
+   },
+   "params": {
+    "query": "refinery",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L039-frio",
+  "input": "refinería",
+  "client_ms": 6870,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6416,
+   "nodos_ms": {
+    "Webhook1": 3,
+    "Pre-Procesing3": 26,
+    "Admin Password": 2,
+    "Detect Command": 87,
+    "Is Command?": 7,
+    "Load Learnings": 49,
+    "Build System Prompt": 28,
+    "Postgres Memory Intent3": 239,
+    "OpenAI Chat Model": 1730,
+    "Interactive Intent Agent3": 2398,
+    "Parse Intent JSON3": 642,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2556,
+    "Unwrap MCP Result": 37,
+    "Build Search Log": 50,
+    "Log Search": 0,
+    "Attach Log Id": 92,
+    "If2": 1,
+    "Format Cards2": 95,
+    "Final Respond3": 2,
+    "Build Log": 114
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 122,
+    "total": 5070
+   },
+   "params": {
+    "query": "refineria",
+    "resolvedPhrases": [
+     "refinería"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 90,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 523,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 480,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 140,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 125,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 96,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 134,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 487,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L039-cache",
+  "input": "refinería",
+  "client_ms": 4308,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3850,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 20,
+    "Admin Password": 56,
+    "Detect Command": 29,
+    "Is Command?": 32,
+    "Load Learnings": 58,
+    "Build System Prompt": 54,
+    "Postgres Memory Intent3": 176,
+    "OpenAI Chat Model": 1799,
+    "Interactive Intent Agent3": 2441,
+    "Parse Intent JSON3": 62,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 596,
+    "Unwrap MCP Result": 33,
+    "Build Search Log": 21,
+    "Log Search": 0,
+    "Attach Log Id": 30,
+    "If2": 9,
+    "Format Cards2": 169,
+    "Final Respond3": 2,
+    "Build Log": 138
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 132,
+    "total": 5080
+   },
+   "params": {
+    "query": "refineria",
+    "resolvedPhrases": [
+     "refinería"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 76,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 90,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 523,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 480,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 140,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 125,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 96,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 202,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 134,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 157,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 487,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L040-frio",
+  "input": "drilling",
+  "client_ms": 6379,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6088,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 11,
+    "Admin Password": 1,
+    "Detect Command": 13,
+    "Is Command?": 3,
+    "Load Learnings": 103,
+    "Build System Prompt": 63,
+    "Postgres Memory Intent3": 344,
+    "OpenAI Chat Model": 1522,
+    "Interactive Intent Agent3": 2590,
+    "Parse Intent JSON3": 233,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2768,
+    "Unwrap MCP Result": 27,
+    "Build Search Log": 23,
+    "Log Search": 0,
+    "Attach Log Id": 61,
+    "If2": 2,
+    "Format Cards2": 62,
+    "Final Respond3": 1,
+    "Build Log": 51
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 104,
+    "total": 5051
+   },
+   "params": {
+    "query": "drilling",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 133,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 173,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 528,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 193,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L040-cache",
+  "input": "drilling",
+  "client_ms": 3755,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3633,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 14,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 30,
+    "Postgres Memory Intent3": 153,
+    "OpenAI Chat Model": 1728,
+    "Interactive Intent Agent3": 2250,
+    "Parse Intent JSON3": 211,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 707,
+    "Unwrap MCP Result": 66,
+    "Build Search Log": 21,
+    "Log Search": 0,
+    "Attach Log Id": 58,
+    "If2": 1,
+    "Format Cards2": 92,
+    "Final Respond3": 2,
+    "Build Log": 33
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 118,
+    "total": 5065
+   },
+   "params": {
+    "query": "drilling",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 133,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 173,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 528,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 140,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 229,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 193,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L041-frio",
+  "input": "necesito arbolitos para pozos petroleros",
+  "client_ms": 4465,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4371,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 18,
+    "Admin Password": 0,
+    "Detect Command": 31,
+    "Is Command?": 5,
+    "Load Learnings": 31,
+    "Build System Prompt": 21,
+    "Postgres Memory Intent3": 143,
+    "OpenAI Chat Model": 1998,
+    "Interactive Intent Agent3": 2322,
+    "Parse Intent JSON3": 27,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 1705,
+    "Unwrap MCP Result": 15,
+    "Build Search Log": 21,
+    "Log Search": 1,
+    "Attach Log Id": 31,
+    "If2": 3,
+    "Format Cards2": 43,
+    "Final Respond3": 2,
+    "Build Log": 39
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4956,
+    "completion": 143,
+    "total": 5099
+   },
+   "params": {
+    "query": "arbolitos para pozos petroleros",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L041-cache",
+  "input": "necesito arbolitos para pozos petroleros",
+  "client_ms": 3124,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3022,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 29,
+    "Is Command?": 2,
+    "Load Learnings": 37,
+    "Build System Prompt": 19,
+    "Postgres Memory Intent3": 149,
+    "OpenAI Chat Model": 1755,
+    "Interactive Intent Agent3": 2380,
+    "Parse Intent JSON3": 29,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 276,
+    "Unwrap MCP Result": 21,
+    "Build Search Log": 31,
+    "Log Search": 0,
+    "Attach Log Id": 19,
+    "If2": 9,
+    "Format Cards2": 65,
+    "Final Respond3": 17,
+    "Build Log": 23
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4956,
+    "completion": 136,
+    "total": 5092
+   },
+   "params": {
+    "query": "arbolitos para pozos petroleros",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "L042-frio",
+  "input": "venta de zapatos",
+  "client_ms": 5769,
+  "status": 200,
+  "type": null,
+  "exec": {
+   "status": "success",
+   "total_ms": 5780,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 21,
+    "Admin Password": 1,
+    "Detect Command": 21,
+    "Is Command?": 1,
+    "Load Learnings": 151,
+    "Build System Prompt": 44,
+    "Postgres Memory Intent3": 311,
+    "OpenAI Chat Model": 1750,
+    "Interactive Intent Agent3": 2865,
+    "Parse Intent JSON3": 88,
+    "Is Search Ready?3": 27,
+    "Call MCP Empresas": 2116,
+    "Unwrap MCP Result": 33,
+    "Build Search Log": 19,
+    "Log Search": 0,
+    "Attach Log Id": 18,
+    "If2": 1,
+    "Code in JavaScript1": 24,
+    "Respond Conversation6": 3,
+    "Build Log": 145
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 119,
+    "total": 5067
+   },
+   "params": {
+    "query": "venta de zapatos",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [],
+   "error": null
+  }
+ },
+ {
+  "id": "L042-cache",
+  "input": "venta de zapatos",
+  "client_ms": 3406,
+  "status": 200,
+  "type": null,
+  "exec": {
+   "status": "success",
+   "total_ms": 3180,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 24,
+    "Admin Password": 1,
+    "Detect Command": 61,
+    "Is Command?": 1,
+    "Load Learnings": 81,
+    "Build System Prompt": 60,
+    "Postgres Memory Intent3": 150,
+    "OpenAI Chat Model": 1866,
+    "Interactive Intent Agent3": 2445,
+    "Parse Intent JSON3": 16,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 309,
+    "Unwrap MCP Result": 26,
+    "Build Search Log": 20,
+    "Log Search": 0,
+    "Attach Log Id": 25,
+    "If2": 2,
+    "Code in JavaScript1": 29,
+    "Respond Conversation6": 1,
+    "Build Log": 29
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 127,
+    "total": 5075
+   },
+   "params": {
+    "query": "venta de zapatos",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A01-frio",
+  "input": "Empresas de perforación",
+  "client_ms": 7023,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6928,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 16,
+    "Admin Password": 0,
+    "Detect Command": 15,
+    "Is Command?": 1,
+    "Load Learnings": 34,
+    "Build System Prompt": 27,
+    "Postgres Memory Intent3": 242,
+    "OpenAI Chat Model": 1811,
+    "Interactive Intent Agent3": 2335,
+    "Parse Intent JSON3": 46,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 3779,
+    "Unwrap MCP Result": 45,
+    "Build Search Log": 369,
+    "Log Search": 0,
+    "Attach Log Id": 80,
+    "If2": 1,
+    "Format Cards2": 71,
+    "Final Respond3": 1,
+    "Build Log": 59
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 102,
+    "total": 5052
+   },
+   "params": {
+    "query": "perforacion",
+    "resolvedPhrases": [
+     "perforación"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 133,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 173,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 528,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 185,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 184,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A01-cache",
+  "input": "Empresas de perforación",
+  "client_ms": 5249,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5121,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 24,
+    "Admin Password": 1,
+    "Detect Command": 18,
+    "Is Command?": 4,
+    "Load Learnings": 32,
+    "Build System Prompt": 37,
+    "Postgres Memory Intent3": 148,
+    "OpenAI Chat Model": 1548,
+    "Interactive Intent Agent3": 2072,
+    "Parse Intent JSON3": 39,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2455,
+    "Unwrap MCP Result": 42,
+    "Build Search Log": 28,
+    "Log Search": 1,
+    "Attach Log Id": 61,
+    "If2": 4,
+    "Format Cards2": 79,
+    "Final Respond3": 2,
+    "Build Log": 81
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4950,
+    "completion": 106,
+    "total": 5056
+   },
+   "params": {
+    "query": "perforacion",
+    "resolvedPhrases": [
+     "perforación"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 170,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 77,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 133,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 138,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 79,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 152,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 86,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 179,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 182,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 173,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 428,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 115,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 96,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 458,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 528,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 312,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 383,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 391,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 331,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 185,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 85,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 184,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A02-frio",
+  "input": "balancín",
+  "client_ms": 5572,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5435,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 16,
+    "Admin Password": 2,
+    "Detect Command": 36,
+    "Is Command?": 4,
+    "Load Learnings": 43,
+    "Build System Prompt": 16,
+    "Postgres Memory Intent3": 146,
+    "OpenAI Chat Model": 1692,
+    "Interactive Intent Agent3": 2311,
+    "Parse Intent JSON3": 23,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2764,
+    "Unwrap MCP Result": 64,
+    "Build Search Log": 25,
+    "Log Search": 1,
+    "Attach Log Id": 15,
+    "If2": 1,
+    "Format Cards2": 33,
+    "Final Respond3": 3,
+    "Build Log": 29
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 116,
+    "total": 5064
+   },
+   "params": {
+    "query": "balancin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A02-cache",
+  "input": "balancín",
+  "client_ms": 3836,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3728,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 29,
+    "Admin Password": 0,
+    "Detect Command": 78,
+    "Is Command?": 1,
+    "Load Learnings": 31,
+    "Build System Prompt": 30,
+    "Postgres Memory Intent3": 174,
+    "OpenAI Chat Model": 2004,
+    "Interactive Intent Agent3": 2528,
+    "Parse Intent JSON3": 23,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 800,
+    "Unwrap MCP Result": 22,
+    "Build Search Log": 16,
+    "Log Search": 0,
+    "Attach Log Id": 20,
+    "If2": 2,
+    "Format Cards2": 30,
+    "Final Respond3": 1,
+    "Build Log": 24
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 162,
+    "total": 5110
+   },
+   "params": {
+    "query": "balancin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A03a-frio",
+  "input": "balacin",
+  "client_ms": 4739,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4557,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 39,
+    "Admin Password": 2,
+    "Detect Command": 20,
+    "Is Command?": 3,
+    "Load Learnings": 40,
+    "Build System Prompt": 21,
+    "Postgres Memory Intent3": 217,
+    "OpenAI Chat Model": 1519,
+    "Interactive Intent Agent3": 2028,
+    "Parse Intent JSON3": 69,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1514,
+    "Unwrap MCP Result": 155,
+    "Build Search Log": 61,
+    "Log Search": 1,
+    "Attach Log Id": 388,
+    "If2": 1,
+    "Format Cards2": 75,
+    "Final Respond3": 2,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 75,
+    "total": 5022
+   },
+   "params": {
+    "query": "balacin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A03a-cache",
+  "input": "balacin",
+  "client_ms": 10035,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 8064,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 21,
+    "Admin Password": 1,
+    "Detect Command": 36,
+    "Is Command?": 2,
+    "Load Learnings": 257,
+    "Build System Prompt": 103,
+    "Postgres Memory Intent3": 193,
+    "OpenAI Chat Model": 2324,
+    "Interactive Intent Agent3": 5656,
+    "Parse Intent JSON3": 72,
+    "Is Search Ready?3": 3,
+    "Call MCP Empresas": 638,
+    "Unwrap MCP Result": 94,
+    "Build Search Log": 75,
+    "Log Search": 0,
+    "Attach Log Id": 81,
+    "If2": 8,
+    "Format Cards2": 273,
+    "Final Respond3": 15,
+    "Build Log": 99
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 139,
+    "total": 5086
+   },
+   "params": {
+    "query": "balacin",
+    "resolvedPhrases": [
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A03b-frio",
+  "input": "balancines",
+  "client_ms": 7444,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 7149,
+   "nodos_ms": {
+    "Webhook1": 2,
+    "Pre-Procesing3": 15,
+    "Admin Password": 1,
+    "Detect Command": 16,
+    "Is Command?": 3,
+    "Load Learnings": 49,
+    "Build System Prompt": 40,
+    "Postgres Memory Intent3": 266,
+    "OpenAI Chat Model": 3011,
+    "Interactive Intent Agent3": 4077,
+    "Parse Intent JSON3": 28,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 1650,
+    "Unwrap MCP Result": 22,
+    "Build Search Log": 22,
+    "Log Search": 0,
+    "Attach Log Id": 22,
+    "If2": 2,
+    "Format Cards2": 75,
+    "Final Respond3": 3,
+    "Build Log": 41
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 290,
+    "total": 5238
+   },
+   "params": {
+    "query": "balancines",
+    "resolvedPhrases": [
+     "balancines",
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A03b-cache",
+  "input": "balancines",
+  "client_ms": 4586,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3775,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 22,
+    "Admin Password": 1,
+    "Detect Command": 32,
+    "Is Command?": 2,
+    "Load Learnings": 40,
+    "Build System Prompt": 21,
+    "Postgres Memory Intent3": 161,
+    "OpenAI Chat Model": 2162,
+    "Interactive Intent Agent3": 2810,
+    "Parse Intent JSON3": 58,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 455,
+    "Unwrap MCP Result": 55,
+    "Build Search Log": 24,
+    "Log Search": 1,
+    "Attach Log Id": 28,
+    "If2": 1,
+    "Format Cards2": 65,
+    "Final Respond3": 2,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 177,
+    "total": 5125
+   },
+   "params": {
+    "query": "balancines",
+    "resolvedPhrases": [
+     "balancines",
+     "balancín"
+    ],
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 157,
+     "grupo": "capacidad",
+     "origen": "self_declared"
+    },
+    {
+     "id": 91,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 391,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A04-frio",
+  "input": "macolla",
+  "client_ms": 5577,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5150,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 44,
+    "Admin Password": 1,
+    "Detect Command": 66,
+    "Is Command?": 1,
+    "Load Learnings": 32,
+    "Build System Prompt": 21,
+    "Postgres Memory Intent3": 143,
+    "OpenAI Chat Model": 1595,
+    "Interactive Intent Agent3": 2216,
+    "Parse Intent JSON3": 17,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2360,
+    "Unwrap MCP Result": 48,
+    "Build Search Log": 21,
+    "Log Search": 0,
+    "Attach Log Id": 63,
+    "If2": 2,
+    "Format Cards2": 38,
+    "Final Respond3": 17,
+    "Build Log": 62
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 99,
+    "total": 5046
+   },
+   "params": {
+    "query": "macolla",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 76,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 77,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 115,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 317,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 489,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A04-cache",
+  "input": "macolla",
+  "client_ms": 3707,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3141,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 20,
+    "Admin Password": 1,
+    "Detect Command": 20,
+    "Is Command?": 1,
+    "Load Learnings": 34,
+    "Build System Prompt": 33,
+    "Postgres Memory Intent3": 149,
+    "OpenAI Chat Model": 1727,
+    "Interactive Intent Agent3": 2374,
+    "Parse Intent JSON3": 35,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 336,
+    "Unwrap MCP Result": 49,
+    "Build Search Log": 30,
+    "Log Search": 1,
+    "Attach Log Id": 39,
+    "If2": 2,
+    "Format Cards2": 44,
+    "Final Respond3": 1,
+    "Build Log": 35
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 78,
+    "total": 5025
+   },
+   "params": {
+    "query": "macolla",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 155,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 171,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 1,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 72,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 76,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 83,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 78,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 77,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 115,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 317,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 159,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 489,
+     "grupo": "experiencia",
+     "origen": null
+    },
+    {
+     "id": 536,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A05-frio",
+  "input": "gandola",
+  "client_ms": 5527,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5368,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 25,
+    "Admin Password": 1,
+    "Detect Command": 32,
+    "Is Command?": 1,
+    "Load Learnings": 33,
+    "Build System Prompt": 22,
+    "Postgres Memory Intent3": 197,
+    "OpenAI Chat Model": 1772,
+    "Interactive Intent Agent3": 2308,
+    "Parse Intent JSON3": 125,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 2333,
+    "Unwrap MCP Result": 34,
+    "Build Search Log": 149,
+    "Log Search": 1,
+    "Attach Log Id": 63,
+    "If2": 1,
+    "Format Cards2": 89,
+    "Final Respond3": 2,
+    "Build Log": 64
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 87,
+    "total": 5035
+   },
+   "params": {
+    "query": "gandola",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A05-cache",
+  "input": "gandola",
+  "client_ms": 4311,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 3954,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 27,
+    "Admin Password": 2,
+    "Detect Command": 28,
+    "Is Command?": 1,
+    "Load Learnings": 34,
+    "Build System Prompt": 46,
+    "Postgres Memory Intent3": 152,
+    "OpenAI Chat Model": 1572,
+    "Interactive Intent Agent3": 2227,
+    "Parse Intent JSON3": 22,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 689,
+    "Unwrap MCP Result": 65,
+    "Build Search Log": 31,
+    "Log Search": 0,
+    "Attach Log Id": 30,
+    "If2": 2,
+    "Format Cards2": 99,
+    "Final Respond3": 9,
+    "Build Log": 529
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 103,
+    "total": 5051
+   },
+   "params": {
+    "query": "gandola",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 165,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 187,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 204,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 426,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 452,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 563,
+     "grupo": "capacidad",
+     "origen": "suggested"
+    },
+    {
+     "id": 433,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A06-frio",
+  "input": "camiones de transporte de maquinaria pesada",
+  "client_ms": 6275,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 5777,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 14,
+    "Admin Password": 2,
+    "Detect Command": 37,
+    "Is Command?": 1,
+    "Load Learnings": 37,
+    "Build System Prompt": 28,
+    "Postgres Memory Intent3": 168,
+    "OpenAI Chat Model": 1457,
+    "Interactive Intent Agent3": 2270,
+    "Parse Intent JSON3": 62,
+    "Is Search Ready?3": 4,
+    "Call MCP Empresas": 2760,
+    "Unwrap MCP Result": 14,
+    "Build Search Log": 15,
+    "Log Search": 0,
+    "Attach Log Id": 14,
+    "If2": 1,
+    "Format Cards2": 49,
+    "Final Respond3": 2,
+    "Build Log": 154
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4952,
+    "completion": 106,
+    "total": 5058
+   },
+   "params": {
+    "query": "camiones de transporte de maquinaria pesada",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A06-cache",
+  "input": "camiones de transporte de maquinaria pesada",
+  "client_ms": 4313,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4152,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 71,
+    "Admin Password": 1,
+    "Detect Command": 39,
+    "Is Command?": 1,
+    "Load Learnings": 39,
+    "Build System Prompt": 25,
+    "Postgres Memory Intent3": 170,
+    "OpenAI Chat Model": 1672,
+    "Interactive Intent Agent3": 2233,
+    "Parse Intent JSON3": 28,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1369,
+    "Unwrap MCP Result": 51,
+    "Build Search Log": 78,
+    "Log Search": 0,
+    "Attach Log Id": 28,
+    "If2": 1,
+    "Format Cards2": 27,
+    "Final Respond3": 1,
+    "Build Log": 28
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4952,
+    "completion": 122,
+    "total": 5074
+   },
+   "params": {
+    "query": "camiones de transporte de maquinaria pesada",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 333,
+     "grupo": "experiencia",
+     "origen": null
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A08-frio",
+  "input": "International Offshore",
+  "client_ms": 6995,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 6670,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 16,
+    "Admin Password": 1,
+    "Detect Command": 22,
+    "Is Command?": 2,
+    "Load Learnings": 51,
+    "Build System Prompt": 48,
+    "Postgres Memory Intent3": 179,
+    "OpenAI Chat Model": 1910,
+    "Interactive Intent Agent3": 2765,
+    "Parse Intent JSON3": 33,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 2705,
+    "Unwrap MCP Result": 368,
+    "Build Search Log": 43,
+    "Log Search": 7,
+    "Attach Log Id": 119,
+    "If2": 2,
+    "Format Cards2": 31,
+    "Final Respond3": 2,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 158,
+    "total": 5105
+   },
+   "params": {
+    "query": "international offshore",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A08-cache",
+  "input": "International Offshore",
+  "client_ms": 5145,
+  "status": 200,
+  "type": "results",
+  "exec": {
+   "status": "success",
+   "total_ms": 4954,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 11,
+    "Admin Password": 1,
+    "Detect Command": 44,
+    "Is Command?": 3,
+    "Load Learnings": 86,
+    "Build System Prompt": 236,
+    "Postgres Memory Intent3": 200,
+    "OpenAI Chat Model": 1834,
+    "Interactive Intent Agent3": 2511,
+    "Parse Intent JSON3": 37,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 706,
+    "Unwrap MCP Result": 32,
+    "Build Search Log": 123,
+    "Log Search": 0,
+    "Attach Log Id": 154,
+    "If2": 67,
+    "Format Cards2": 251,
+    "Final Respond3": 1,
+    "Build Log": 59
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4947,
+    "completion": 168,
+    "total": 5115
+   },
+   "params": {
+    "query": "international offshore",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [
+    {
+     "id": 177,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    },
+    {
+     "id": 72,
+     "grupo": "capacidad",
+     "origen": "perfil"
+    }
+   ],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A09-frio",
+  "input": "venta de zapatos",
+  "client_ms": 5627,
+  "status": 200,
+  "type": null,
+  "exec": {
+   "status": "success",
+   "total_ms": 5366,
+   "nodos_ms": {
+    "Webhook1": 1,
+    "Pre-Procesing3": 135,
+    "Admin Password": 14,
+    "Detect Command": 42,
+    "Is Command?": 2,
+    "Load Learnings": 33,
+    "Build System Prompt": 45,
+    "Postgres Memory Intent3": 162,
+    "OpenAI Chat Model": 2684,
+    "Interactive Intent Agent3": 3509,
+    "Parse Intent JSON3": 40,
+    "Is Search Ready?3": 1,
+    "Call MCP Empresas": 1311,
+    "Unwrap MCP Result": 23,
+    "Build Search Log": 31,
+    "Log Search": 1,
+    "Attach Log Id": 20,
+    "If2": 1,
+    "Code in JavaScript1": 29,
+    "Respond Conversation6": 2,
+    "Build Log": 38
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 141,
+    "total": 5089
+   },
+   "params": {
+    "query": "venta de zapatos",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [],
+   "error": null
+  }
+ },
+ {
+  "id": "E3-A09-cache",
+  "input": "venta de zapatos",
+  "client_ms": 4543,
+  "status": 200,
+  "type": null,
+  "exec": {
+   "status": "success",
+   "total_ms": 4157,
+   "nodos_ms": {
+    "Webhook1": 0,
+    "Pre-Procesing3": 54,
+    "Admin Password": 1,
+    "Detect Command": 14,
+    "Is Command?": 44,
+    "Load Learnings": 32,
+    "Build System Prompt": 21,
+    "Postgres Memory Intent3": 525,
+    "OpenAI Chat Model": 1574,
+    "Interactive Intent Agent3": 3010,
+    "Parse Intent JSON3": 117,
+    "Is Search Ready?3": 2,
+    "Call MCP Empresas": 658,
+    "Unwrap MCP Result": 46,
+    "Build Search Log": 28,
+    "Log Search": 0,
+    "Attach Log Id": 20,
+    "If2": 2,
+    "Code in JavaScript1": 23,
+    "Respond Conversation6": 1,
+    "Build Log": 27
+   },
+   "llamadas_modelo": 1,
+   "tokens": {
+    "prompt": 4948,
+    "completion": 104,
+    "total": 5052
+   },
+   "params": {
+    "query": "venta de zapatos",
+    "queryIntent": "SERVICE",
+    "explain": true
+   },
+   "rows": [],
+   "error": null
+  }
+ }
+]

@@ -1,0 +1,111 @@
+## t34-restore-20261216T165807Z
+### run.log
+== live (read-only) 2026-12-16T16:58:07Z
+live views: 13; dump bytes: 21550981; pg_dump.err lines: 0
+== clone
+pg_restore errors: 1
+      1 pg_restore: error: could not execute query: ERROR:  insert or update on table "contact_empresa" violates foreign key constraint "contact_empresa_contact_id_foreign"
+FK contact_empresa_contact_id_foreign recreada NOT VALID
+== compare
+views catalog (owner, opts, def md5, anon/auth/service_role grants): IDENTICAL (13)
+views rows fingerprint: IDENTICAL
+migrations live/clone: 67 140 / 67 140
+== per-view role checks (clone)
+     13 anon DENIED
+     13 authenticated DENIED
+     13 postgres OK
+done 2026-12-16T16:59:04Z
+### role_checks.txt
+ClientsView postgres OK:2111
+ClientsView anon DENIED
+ClientsView authenticated DENIED
+ExperienceView postgres OK:974
+ExperienceView anon DENIED
+ExperienceView authenticated DENIED
+FacilityView postgres OK:110
+FacilityView anon DENIED
+FacilityView authenticated DENIED
+FinanceView postgres OK:406
+FinanceView anon DENIED
+FinanceView authenticated DENIED
+InventoryView postgres OK:81
+InventoryView anon DENIED
+InventoryView authenticated DENIED
+MachineryView postgres OK:98
+MachineryView anon DENIED
+MachineryView authenticated DENIED
+ManagementDetView postgres OK:99
+ManagementDetView anon DENIED
+ManagementDetView authenticated DENIED
+ManagementView postgres OK:406
+ManagementView anon DENIED
+ManagementView authenticated DENIED
+PresenceView postgres OK:75
+PresenceView anon DENIED
+PresenceView authenticated DENIED
+ResourceView postgres OK:109
+ResourceView anon DENIED
+ResourceView authenticated DENIED
+SustainabilityView postgres OK:406
+SustainabilityView anon DENIED
+SustainabilityView authenticated DENIED
+capacityView postgres OK:406
+capacityView anon DENIED
+capacityView authenticated DENIED
+catalogoView postgres OK:406
+catalogoView anon DENIED
+catalogoView authenticated DENIED
+### appcheck.txt
+connection=pgsql host=t34clone-20261216T165807Z
+export ClientsView xlsx OK bytes=91890
+export FinanceView xlsx OK bytes=46639
+export ExperienceView xlsx OK bytes=148501
+export FacilityView xlsx OK bytes=41263
+export InventoryView xlsx OK bytes=34647
+export CompletionView xlsx OK bytes=24926
+export JoinViews rows=25
+access ClientsView con_permiso=allow sin_permiso=deny
+access FinanceView con_permiso=allow sin_permiso=deny
+access ExperienceView con_permiso=allow sin_permiso=deny
+access FacilityView con_permiso=allow sin_permiso=deny
+access InventoryView con_permiso=allow sin_permiso=deny
+access CompletionView con_permiso=allow sin_permiso=deny
+ficticios tras rollback=0
+### laravel_rollback.txt
+== perfilafiliados-app:pre-t34-0716be5 (34f20794ff69)
+GET /admin/login -> 200
+GET /cira-test/ -> 404
+GET /admin/descargas/empresas/1/pdf -> 302
+GET /admin/join-views -> 302
+migraciones pendientes=0
+en mantenimiento -> 503
+tras up, mantenimiento=no
+== perfilafiliados-app:latest (ec3173b5857f)
+GET /admin/login -> 200
+GET /cira-test/ -> 404
+GET /admin/descargas/empresas/1/pdf -> 302
+GET /admin/join-views -> 302
+migraciones pendientes=0
+en mantenimiento -> 503
+tras up, mantenimiento=no
+### recovery.txt
+mail transport=smtp host=t34mailpit
+empresa ficticia vinculada=1
+B-05 mensajes=1 destinatarios=zzz-t34-afiliado@example.invalid
+B-05 enlaces en el correo=6
+B-05 enlace host=pruebas.camarapetrolera.app ruta=/admin/password-reset/reset params=email,token,signature
+B-05 primer uso=passwords.reset segundo uso=passwords.token
+B-05 contraseña nueva válida=sí
+B-06 mensajes=1 destinatarios=zzz-t34-afiliado@example.invalid
+B-06 el correo menciona el RIF=sí
+ficticios tras rollback=0 empresas=0
+### proposals.txt
+rol administrador_perfil permisos=analyze_cira_search_ai,review_cira_ai_proposals,view_cira_search_panel
+acceso sin rol=deny
+aprobar sin rol=403
+acceso administrador_perfil=allow
+decisiones=0=aprobada,1=rechazada,2=aprobada
+tras volver a pendiente=0=aprobada,1=rechazada pendientes_en_cola=1
+csv filas(con cabecera)=7 incluye_ficticia=sí tipo=text/csv; charset=UTF-8
+catálogo y perfiles intactos=sí
+ficticios tras rollback=0 insights=0
