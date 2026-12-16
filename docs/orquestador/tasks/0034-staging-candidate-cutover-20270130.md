@@ -1,0 +1,23 @@
+# TASK-0034 — Candidato de staging verificado para el corte objetivo del 30/01/2027
+
+| Campo | Valor |
+|---|---|
+| Estado | ~~ASSIGNED~~ → **IN_PROGRESS** (2026-12-16 ~15:30Z). Primer ciclo registrado en Issue #2; el encargo sigue abierto |
+| Fuente | Encargo del propietario pegado en el chat de Claude Code el 2026-12-16 («Proyecto PerfilAfiliadosCPV + perfilafiliados-mcp + n8n CIRA — Objetivo: entregar un candidato de staging verificado para el corte objetivo del 30/01/2027»), con la instrucción expresa «actualiza el issue 2». No hay un comentario del Issue #2 asignado: este archivo es la referencia versionada |
+| Rama de trabajo (código) | `feat/panel-busquedas-cira`, worktree aislado `PerfilAfiliadosCPV-wt-panel`; BASE `0716be51458d14346eea60814d0ca6f7c03d1f4d` (= staging) |
+| Rama de continuidad | `fix/sec-01-r4-01-role-editor-preserve` @ `70c67a0` con cambios locales del propietario (AGENTS.md, CLAUDE.md, PROTOCOL.md, SESSION_RESUME.md, docs/task.md, xlsx) **conservados sin tocar** |
+| Autoriza | Desarrollar, probar e integrar los cambios Laravel del encargo y desplegarlos en staging si superan pruebas y preflight; lecturas de Worker y n8n; copias aisladas |
+| No autoriza | Producción, main/master, corte, compra de servidor, migración de PostgreSQL, traslado de n8n, cambios en Worker/n8n activos, datos de afiliados, taxonomía, roles reales, credenciales, infraestructura, Cloudflare, DDL; G8 queda a decisión del propietario; evaluación de infraestructura la semana próxima |
+
+## Resumen del alcance (íntegro en el chat del 2026-12-16)
+
+1. Base de trabajo: versiones vivas con hora y fuente; E1–E6 con estado y dueño; backlog.
+2. P0 seguridad y reversión: permisos del panel y la cola, preservación del editor, B-05/B-06, descargas PDF/XLS y caché entre sesiones; restauración fuera de staging con vistas y permisos por rol; imagen sin configuración sensible; ensayo de reversión de Laravel, Worker y n8n; revalidar bloqueos altos/críticos de E2.
+   P1: dec11b0 con regresión dirigida; CU-02 y CU-03; JoinViews 500 y acción PDF; ciclo de propuestas en un clon.
+3. Candidato y medición de CIRA: 32 casos técnicos, benchmark de 35 y casos web E3; latencia p50/p95 con y sin caché; coste por tokens.
+4. Despliegue Laravel en staging con preflight, SHA y workflow; smoke de solo lectura; reversión si falla.
+5. Acta con versiones antes/después, resultados, reversión, coste y bloqueos; revalidar G4–G9 con la Cámara; GO de producción solo con aceptación de la Cámara, bloqueos resueltos, reversión verificada y autorización expresa del propietario.
+
+## Registro de ciclos
+
+- Ciclo 1 (2026-12-16): ver el comentario del Issue #2 de esa fecha.
