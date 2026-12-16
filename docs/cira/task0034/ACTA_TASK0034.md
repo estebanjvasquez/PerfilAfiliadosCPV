@@ -85,22 +85,25 @@ Despliegue en staging (2026-12-16): `3b1ec54` → **`299c47a`** con el workflow 
 - Reversión disponible en la imagen `pre-t34b-3b1ec54`.
 - Smoke: `/`, `/admin/login` y `/admin/register` responden 200; sin 5xx, sin modo mantenimiento, 0 migraciones pendientes.
 
-Verificación con buzones de prueba después del despliegue (la completa el propietario):
+Verificación del propietario con buzones de prueba después del despliegue (`299c47a`, 2026-12-16, hora de Madrid):
 
-| Flujo | Envío | Recepción | Carpeta | El enlace completa la verificación |
-|---|---|---|---|---|
-| Registro público | | | | |
-| Alta manual desde el panel | | | | |
+| Flujo | Cuenta de prueba | Envío | Recepción | Carpeta | El enlace completa la verificación | Resultado |
+|---|---|---|---|---|---|---|
+| Alta manual → Gmail | 3956 | Sí, 1 correo | 19:38:28 | Recibidos | Sí | **PASS** |
+| Registro público → Gmail | 3957 | Sí, 1 correo | 19:38:47 | Recibidos | Sí | **PASS** |
+| Registro público → Hotmail | 3958 | Sí, 1 correo | 19:41:38 | Correo no deseado | Sí | **PASS** (con observación) |
 
-**Spam: causa abierta.** Para diagnosticarla hay que leer la cabecera `Authentication-Results` del mensaje recibido (SPF, DKIM y DMARC del dominio remitente). La carpeta de llegada por sí sola no basta.
+Los tres mensajes salieron del buzón institucional del dominio `camarapetrolera.org` y pasaron **SPF, DKIM y DMARC**. Extracto de `Authentication-Results` en Outlook: `spf=pass`, `dkim=pass header.d=camarapetrolera.org`, `dmarc=pass`.
 
-Indicio visto en el DNS público (2026-12-16): `camarapetrolera.app` publica **dos** registros SPF. La norma (RFC 7208) exige uno solo; con dos, la verificación SPF termina en `permerror` y el mensaje pierde autenticación. Además, su DMARC está en `p=none`. Si el remitente de staging usa ese dominio, unir ambos SPF en un único registro es la primera corrección candidata. Hay que confirmarlo con las cabeceras del mensaje; es un cambio de DNS y queda fuera de este encargo.
+**Observación (no es un defecto del sistema):** en Hotmail el mensaje llegó a «Correo no deseado» porque ese buzón está configurado para confiar solo en los remitentes de su lista de seguros. Es una regla del buzón receptor, no un fallo de autenticación. Para el lanzamiento, conviene que el instructivo a los afiliados pida revisar la carpeta de no deseados y agregar al remitente a contactos o remitentes seguros.
+
+Nota: el DNS público muestra dos registros SPF en `camarapetrolera.app`, un dominio que **no interviene** en estos envíos. Queda como observación de DNS fuera de este encargo.
 
 ## 6. Pendientes y dueños
 
 | # | Pendiente | Tipo | Dueño |
 |---|---|---|---|
-| 1 | Entrega real de correo por SMTP (recuperación, verificación) | Prueba | Propietario (buzón y cuenta de prueba) |
+| 1 | Entrega real de correo por SMTP: la **verificación queda en PASS** (§5b); falta la recuperación de contraseña y por RIF | Prueba | Propietario (buzón y cuenta de prueba) |
 | 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
 | 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA | Prueba | Propietario + agente |
 | 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
