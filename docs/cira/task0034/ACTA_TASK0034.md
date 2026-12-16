@@ -11,7 +11,7 @@
 
 | Componente | Antes | Después | Reversión |
 |---|---|---|---|
-| Laravel (staging) | `0716be5` | `3b1ec54` (workflow `49849422376`) | imagen `pre-t34-0716be5` + respaldo `t34-20261216T162235Z` en el servidor |
+| Laravel (staging) | `0716be5` | `3b1ec54` (workflow `49849422376`), luego `299c47a` (workflow `49873047776`, alta manual con correo de verificación) | imágenes `pre-t34-0716be5` y `pre-t34b-3b1ec54` + respaldo `t34-20261216T162235Z` en el servidor |
 | Worker CIRA | `ad065139` | `ad065139` (sin cambios) | versión `8ce4e0ff` (código `4599217`), ensayada 32/32 |
 | n8n CIRA Test (staging) | `2edd390a` | `7147cdc4` | respaldo previo fuera del repositorio; PUT ensayado en copia inactiva |
 | n8n CIRA producción (sitio de la Cámara) | `d6baef2f` | `d7ce40c7` | respaldo previo fuera del repositorio |
@@ -61,6 +61,40 @@ Las consultas reales de usuarios no formaron parte del benchmark ni se enviaron 
 ## 5. Confirmación del propietario
 
 El 2026-12-16, después de las correcciones de n8n, el propietario probó búsquedas reales en CIRA Test y en el sitio de la Cámara: **todo responde correctamente**.
+
+## 5b. Correo de verificación: prueba del propietario y corrección del alta manual
+
+Prueba del propietario (2026-12-16) en staging `3b1ec54` con buzones de prueba:
+
+| Flujo | Envío | Recepción | Carpeta | El enlace completa la verificación |
+|---|---|---|---|---|
+| Registro público | Sí | Sí | **Spam** | pendiente de registrar |
+| Alta manual desde el panel | **No** (defecto: `CreateUser` no llamaba al envío) | — | — | — |
+
+Corrección `299c47a` (rama `feat/panel-busquedas-cira`):
+- el alta manual envía **un solo** correo de verificación, por la misma vía que el registro público, y solo **después de confirmar la transacción** de la cuenta;
+- si la creación se revierte, no sale ningún correo;
+- un fallo de envío no deja como error una cuenta ya creada: se registra y se avisa al administrador;
+- los permisos y roles no cambian.
+
+Regresiones: alta correcta (1 correo enviado tras el commit, el enlace verifica, roles conservados) y alta revertida (sin cuenta ni correo).
+
+Despliegue en staging (2026-12-16): `3b1ec54` → **`299c47a`** con el workflow `49873047776`.
+- Suite completa: 841/841.
+- Preflight: avance directo, 0 migraciones.
+- Reversión disponible en la imagen `pre-t34b-3b1ec54`.
+- Smoke: `/`, `/admin/login` y `/admin/register` responden 200; sin 5xx, sin modo mantenimiento, 0 migraciones pendientes.
+
+Verificación con buzones de prueba después del despliegue (la completa el propietario):
+
+| Flujo | Envío | Recepción | Carpeta | El enlace completa la verificación |
+|---|---|---|---|---|
+| Registro público | | | | |
+| Alta manual desde el panel | | | | |
+
+**Spam: causa abierta.** Para diagnosticarla hay que leer la cabecera `Authentication-Results` del mensaje recibido (SPF, DKIM y DMARC del dominio remitente). La carpeta de llegada por sí sola no basta.
+
+Indicio visto en el DNS público (2026-12-16): `camarapetrolera.app` publica **dos** registros SPF. La norma (RFC 7208) exige uno solo; con dos, la verificación SPF termina en `permerror` y el mensaje pierde autenticación. Además, su DMARC está en `p=none`. Si el remitente de staging usa ese dominio, unir ambos SPF en un único registro es la primera corrección candidata. Hay que confirmarlo con las cabeceras del mensaje; es un cambio de DNS y queda fuera de este encargo.
 
 ## 6. Pendientes y dueños
 
