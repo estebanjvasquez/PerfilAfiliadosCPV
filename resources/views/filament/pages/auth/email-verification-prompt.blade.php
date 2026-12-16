@@ -1,10 +1,13 @@
 {{-- CPV-VERIFICATION-FLOW-AND-COMPLETION: ver App\Filament\Pages\Auth\EmailVerificationPrompt. --}}
 <x-filament-panels::page.simple>
-    @php($email = filament()->auth()->user()->getEmailForVerification())
+    @php($user = filament()->auth()->user())
+    @php($email = $user->getEmailForVerification())
+    {{-- CU-03: tras un cambio de correo la cuenta ya existía; solo un usuario sin empresa ve los pasos de registro. --}}
+    @php($newAccount = ! $user->empresas()->exists())
 
     <div class="space-y-4 text-sm text-gray-600 dark:text-gray-300" data-verification-prompt>
         <p>
-            Su cuenta está creada, pero falta verificar su correo electrónico <strong class="break-all">{{ $email }}</strong>.
+            Falta verificar su correo electrónico <strong class="break-all">{{ $email }}</strong>.
             Hasta entonces no puede abrir el perfil de su empresa, el manual ni el resto del panel.
         </p>
 
@@ -34,6 +37,7 @@
         @endif
 
         {{-- TASK-0011: qué sigue después de registrarse (se llega aquí justo después del registro). --}}
+        @if ($newAccount)
         <div data-next-steps>
             <p class="font-medium text-gray-950 dark:text-white">Próximos pasos</p>
             <ol style="list-style: decimal; padding-left: 1.25rem; margin-top: 0.25rem;" class="space-y-1">
@@ -43,6 +47,7 @@
                 <li>Cuando la Cámara lo haga, al entrar verá su empresa en <strong>Inicio</strong>, con lo que falta completar.</li>
             </ol>
         </div>
+        @endif
 
         <form method="POST" action="{{ filament()->getLogoutUrl() }}" class="pt-2 text-center">
             @csrf

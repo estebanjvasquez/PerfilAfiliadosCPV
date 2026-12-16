@@ -221,6 +221,23 @@ class EmailVerificationFlowTest extends TestCase
         $this->actingAs($user)->get(EmpresaResource::getUrl('edit', ['record' => $empresa]))->assertRedirect($this->prompt());
     }
 
+    /** CU-03: quien cambió su correo ya tenía cuenta y empresa; la pantalla no habla de una cuenta nueva. */
+    #[Test]
+    public function the_prompt_after_an_email_change_does_not_talk_about_a_new_account(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $this->actingAs($user);
+        Empresa::create(['rif' => 'J'.random_int(100000000, 999999999), 'name' => 'ZZZ EMPRESA CAMBIO CORREO', 'phone' => '+58-212-5551234']);
+
+        $this->actingAs($user)->get($this->prompt())->assertOk()
+            ->assertSee('Falta verificar su correo electrónico')
+            ->assertDontSee('Su cuenta está creada')
+            ->assertDontSee('Próximos pasos');
+
+        $fresh = User::factory()->unverified()->create();
+        $this->actingAs($fresh)->get($this->prompt())->assertOk()->assertSee('Próximos pasos')->assertDontSee('Su cuenta está creada');
+    }
+
     #[Test]
     public function the_link_only_verifies_the_intended_authenticated_user(): void
     {

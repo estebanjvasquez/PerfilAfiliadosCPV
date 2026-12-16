@@ -63,9 +63,11 @@ El sistema exige que su correo electrónico esté verificado para trabajar en el
 
 Después de registrarse, y cada vez que ingrese mientras su correo no esté verificado, verá la pantalla **Verifique su correo electrónico**. Hasta verificarlo no puede abrir su empresa, este manual ni el resto del panel: el sistema lo devuelve a esa pantalla.
 
-> **IMPORTANTE:** Por ahora **el sistema todavía no envía correos**. El mensaje de verificación no llegará a su buzón, y la pantalla se lo indica. Para activar su cuenta, **comuníquese con la Cámara** e indique el correo con el que se registró.
+Al registrarse, el sistema le envía un mensaje de verificación. Si cambia su correo desde su perfil, recibe otro mensaje en la dirección nueva y debe verificarla antes de seguir trabajando; su cuenta y su empresa no cambian.
 
-Cuando el envío de correos esté activo:
+> **NOTA:** Si la pantalla de verificación indica que **el sistema no envía correos**, el mensaje no llegará a su buzón. En ese caso, **comuníquese con la Cámara** e indique el correo con el que se registró.
+
+Para verificar:
 
 1. Abra el mensaje de verificación y presione su enlace en el mismo navegador donde inició sesión. Si no tiene la sesión iniciada, el sistema le pedirá entrar primero.
 2. El enlace vence a los 60 minutos y solo sirve para su propia cuenta.
@@ -573,7 +575,7 @@ Una sección cuenta como completa si tiene datos cargados o si está marcada **N
 | No estoy seguro de si se guardaron los cambios | En el formulario de datos generales debe presionar **Guardar cambios** en el último paso y ver el aviso **Guardado**. En las pestañas, cada acción se guarda al confirmarla. |
 | El RIF o el Sector principal están bloqueados | Es intencional: solo la Cámara los modifica. Contáctela si hay un error. |
 | La lista de Empresas está vacía | Su usuario todavía no está asociado a su empresa. Contacte a la Cámara. |
-| No me llegó el correo de verificación | Por ahora el sistema todavía no envía correos, así que no le llegará. Comuníquese con la Cámara e indique el correo con el que se registró (ver [Verificar su correo electrónico](#verificar-correo)). |
+| No me llegó el correo de verificación | Revise la carpeta de correo no deseado («spam») y pida otro mensaje desde la pantalla de verificación. Si aún no llega, comuníquese con la Cámara e indique el correo con el que se registró (ver [Verificar su correo electrónico](#verificar-correo)). Si la pantalla indica que el sistema no envía correos, el mensaje no llegará: comuníquese con la Cámara. |
 | Al descargar un PDF aparece «Archivo no disponible» | El enlace está incompleto o desactualizado, o su cuenta no tiene acceso a esa empresa. Descargue con el botón **Perfil completo (PDF)** de **Empresas** (ver [Descargar el perfil](#descargar-perfil)). |
 | El PDF que descargué solo tiene la tabla de empresas | Usó **Exportar listado**, que exporta las columnas de la lista. El perfil completo se descarga con **Perfil completo (PDF)** (ver [Descargar el perfil](#descargar-perfil)). |
 | Aparece «Página no encontrada» | La dirección no existe o su cuenta no tiene acceso. Use **Ir al Inicio** o el menú. |
