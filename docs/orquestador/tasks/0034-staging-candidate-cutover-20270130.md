@@ -20,4 +20,4 @@
 
 ## Registro de ciclos
 
-- Ciclo 1 (2026-12-16): ver el comentario del Issue #2 de esa fecha.
+- Ciclo 1 (2026-12-16): Issue #2 `7778676310`. Staging `0716be5` → `3b1ec54` (workflow `49849422376`): dec11b0 + regresión, «floristería», CU-02, CU-03, PF-03 JoinViews; suite 839/839; respaldo `t34-20261216T162235Z`. Resto del encargo abierto.
