@@ -3,6 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Filament\Pages\Register;
+use App\Filament\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Pages\TaxonomyMapPage;
 use App\Filament\Pages\UserManual;
 use App\Filament\Resources\EmpresaResource;
@@ -11,12 +12,17 @@ use App\Models\User;
 use App\Support\Turnstile;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -316,5 +322,84 @@ class EmailVerificationFlowTest extends TestCase
         $verified = User::factory()->create();
         $this->assertLeavesVerification($this->actingAs($verified)->get($this->prompt()));
         $this->actingAs($verified)->get(UserManual::getUrl())->assertOk();
+    }
+
+    /** Gestor con los permisos del alta manual y un rol simple para asignar (sintéticos). @return array{0: User, 1: Role} */
+    private function accountManager(): array
+    {
+        Role::findOrCreate(config('filament-shield.super_admin.name'), 'web');
+        $plain = Role::findOrCreate('zzz-plain', 'web');
+        $plain->syncPermissions([Permission::findOrCreate('view_user', 'web')]);
+        $manager = User::factory()->create();
+        foreach (['view_any_user', 'view_user', 'create_user'] as $p) {
+            $manager->givePermissionTo(Permission::findOrCreate($p, 'web'));
+        }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return [$manager->fresh(), $plain];
+    }
+
+    private function createFromPanel(User $manager, Role $role, string $email): \Livewire\Features\SupportTesting\Testable
+    {
+        return Livewire::actingAs($manager)->test(CreateUser::class)
+            ->set('data.name', 'ZZZ Alta Manual')
+            ->set('data.email', $email)
+            ->set('data.password', 'zzz-secret-123')
+            ->set('data.roles', [$role->getKey()])
+            ->call('create');
+    }
+
+    #[Test]
+    public function an_account_created_from_the_panel_gets_one_verification_email_after_commit(): void
+    {
+        [$manager, $plain] = $this->accountManager();
+        $email = 'zzz-alta-'.uniqid().'@example.test';
+        $connection = (new User)->getConnection();
+        $baseline = $connection->transactionLevel();
+        $levelAtSend = [];
+        Event::listen(MessageSending::class, function () use ($connection, &$levelAtSend) {
+            $levelAtSend[] = $connection->transactionLevel();
+        });
+
+        $this->createFromPanel($manager, $plain, $email)->assertHasNoErrors();
+
+        $user = User::where('email', $email)->firstOrFail();
+        $this->assertNull($user->email_verified_at, 'El alta manual deja la cuenta sin verificar.');
+        $this->assertSame(['zzz-plain'], $user->getRoleNames()->all(), 'El alta conserva los roles elegidos.');
+
+        $mail = $this->sentMail();
+        $this->assertCount(1, $mail, 'Exactamente un correo de verificación por alta manual.');
+        $this->assertSame($email, $mail[0]->getEnvelope()->getRecipients()[0]->getAddress());
+        $this->assertSame([$baseline], $levelAtSend, 'El correo sale después de confirmar la transacción de la cuenta.');
+
+        // El enlace verifica a la cuenta nueva, igual que el del registro público.
+        $this->assertLeavesVerification($this->actingAs($user)->get($this->linkIn($mail[0])));
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    #[Test]
+    public function a_rolled_back_panel_create_sends_no_verification_email(): void
+    {
+        [$manager, $plain] = $this->accountManager();
+        $email = 'zzz-revertida-'.uniqid().'@example.test';
+        $armed = true;
+        Event::listen(QueryExecuted::class, function (QueryExecuted $event) use (&$armed) {
+            if ($armed && preg_match('/insert\s+into\s+"?model_has_roles"?/i', $event->sql)) {
+                $armed = false;
+                throw new \RuntimeException('TASK-0034 falla inyectada');
+            }
+        });
+
+        try {
+            $this->createFromPanel($manager, $plain, $email);
+            $this->fail('La falla inyectada debía llegar al llamador.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('TASK-0034 falla inyectada', $e->getMessage().($e->getPrevious()?->getMessage() ?? ''));
+        } finally {
+            $armed = false;
+        }
+
+        $this->assertFalse(User::where('email', $email)->exists(), 'La creación revertida no deja la cuenta.');
+        $this->assertSame([], $this->sentMail(), 'Una creación revertida no envía correo.');
     }
 }

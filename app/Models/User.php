@@ -138,6 +138,22 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
     }
 
     /**
+     * Envía el aviso de verificación solo si la cuenta lo necesita: debe implementar MustVerifyEmail y no estar
+     * verificada. Es el criterio que comparten el registro público (App\Filament\Pages\Register) y el alta manual
+     * desde el panel (CreateUser, después de confirmar la transacción). Devuelve true si envió el aviso.
+     */
+    public function sendEmailVerificationIfPending(): bool
+    {
+        if (! $this instanceof \Illuminate\Contracts\Auth\MustVerifyEmail || $this->hasVerifiedEmail()) {
+            return false;
+        }
+
+        $this->sendEmailVerificationNotification();
+
+        return true;
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var array<int, string>

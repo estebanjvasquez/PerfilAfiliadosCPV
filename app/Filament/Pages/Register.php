@@ -71,11 +71,11 @@ class Register extends \Filament\Pages\Auth\Register
      */
     protected function sendEmailVerificationNotification(\Illuminate\Database\Eloquent\Model $user): void
     {
-        if (! $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail || $user->hasVerifiedEmail()) {
+        if (! $user instanceof \App\Models\User) {
             return;
         }
 
-        $user->sendEmailVerificationNotification();
+        $user->sendEmailVerificationIfPending();
     }
 
     /**
