@@ -99,6 +99,36 @@ Los tres mensajes salieron del buzón institucional del dominio `camarapetrolera
 
 Nota: el DNS público muestra dos registros SPF en `camarapetrolera.app`, un dominio que **no interviene** en estos envíos. Queda como observación de DNS fuera de este encargo.
 
+## 5c. Sector principal de las empresas (D1)
+
+Origen: hoja de sectores actualizada que entregó el propietario el 2026-12-16 (441 empresas; queda fuera del repositorio). Hay instrucción expresa del propietario de aplicarla en staging y en producción.
+
+Equivalencias aprobadas por el propietario (no se crean ni se renombran sectores):
+- «SERVICIOS TÉCNICOS Y TECNOLÓGICOS» → SERVICIOS TECNOLÓGICOS;
+- «CONSTRUCCIÓN Y MONTAJE» → CONSTRUCCIÓN;
+- «OPERADORES DE EXPLORACIÓN Y PRODUCCIÓN» → OPERADORES.
+
+**Staging (aplicado el 2026-12-16 ~20:07Z):**
+- Se llenó el sector principal **solo donde estaba vacío**: **186/186** actualizadas y verificadas, dentro de una transacción de todo o nada.
+- Ningún valor existente se sobrescribió y el sector secundario no se tocó.
+- 215 empresas ya tenían el mismo valor.
+- Sin sector principal quedan 6 (antes 192):
+  - 3 en conflicto, porque la hoja les asigna como principal su sector secundario actual y el sistema exige que sean distintos. Decide el propietario.
+  - La Cámara y la empresa modelo, que en la hoja figuran «Sin configurar».
+  - 1 empresa ficticia de QA.
+- 34 filas de la hoja corresponden a empresas que existen en producción pero no en staging.
+- Respaldo previo de la columna en el servidor: `/root/backups/sectores-20261216T2007*/antes.json`.
+- El Worker de CIRA lee este campo en cada búsqueda: el sector principal declarado sube a las empresas dedicadas a ese sector (nivel 0).
+
+**Producción:** no hay acceso directo a su base. Se entregó al propietario un script MySQL fuera del repositorio con estos pasos:
+1. Comprobaciones de solo lectura.
+2. Respaldo en una tabla.
+3. Actualización en transacción, solo sobre sectores vacíos.
+4. Verificación de conteos.
+5. Reversión.
+
+El script se probó completo en un MySQL 8 desechable con los datos previos de staging y dio los mismos conteos (186 / 3 / 6). La prueba detectó y permitió corregir un choque de collation. **Pendiente: ejecución en producción.**
+
 ## 6. Pendientes y dueños
 
 | # | Pendiente | Tipo | Dueño |
