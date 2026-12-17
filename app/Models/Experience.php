@@ -47,6 +47,15 @@ class Experience extends Model
         });
     }
 
+    /**
+     * La empresa guarda todas sus experiencias como entradas de `exp_year` en una sola fila. La fila
+     * puede quedar vacía al eliminar la última experiencia: solo cuenta si tiene al menos una entrada.
+     */
+    public function hasEntries(): bool
+    {
+        return ! empty($this->exp_year);
+    }
+
     public function empresa()
     {
         return $this->belongsTo(Empresa::class);

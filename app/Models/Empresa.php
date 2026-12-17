@@ -192,6 +192,16 @@ class Empresa extends Model
         return $this->hasMany(Experience::class);
     }
 
+    /**
+     * Si la empresa tiene al menos una experiencia registrada. No basta con que exista la fila
+     * `experiences`: queda vacía al eliminar la última experiencia (ver Experience::hasEntries()).
+     */
+    public function hasExperienceEntries(): bool
+    {
+        return $this->experiences()->get()
+            ->contains(fn (Experience $experience) => $experience->hasEntries());
+    }
+
     public function sustainabilities()
     {
         return $this->hasMany(Sustainability::class);
@@ -342,7 +352,7 @@ class Empresa extends Model
             ],
             EmpresaModuleStatus::MODULE_EXPERIENCIAS => [
                 'label' => EmpresaModuleStatus::MODULES[EmpresaModuleStatus::MODULE_EXPERIENCIAS],
-                'percentage' => ($this->experiences()->count() > 0 || $naFlags[EmpresaModuleStatus::MODULE_EXPERIENCIAS]) ? 100 : 0,
+                'percentage' => ($this->hasExperienceEntries() || $naFlags[EmpresaModuleStatus::MODULE_EXPERIENCIAS]) ? 100 : 0,
                 'detail' => null,
             ],
             EmpresaModuleStatus::MODULE_SOSTENIBILIDAD => [
