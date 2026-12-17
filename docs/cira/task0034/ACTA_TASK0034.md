@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-16 |
 | Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
-| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X») |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g) |
 | Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
 
 ## 1. Versiones antes y después
@@ -217,13 +217,82 @@ Por decisión del propietario, a las 15 que tenían el secundario vacío y un so
 | 18 | Ubicación y acceso del buscador en la web, y acceso al administrador de WordPress | **Público** para todos, en la misma dirección actual `https://camarapetrolera.org/cira/` (WordPress con Divi). Acceso al administrador de WordPress: sin definir |
 | 19 | Ventana de corte (producción en solo lectura unas horas) | Sin decisión |
 
+## 5g. Mediciones con infraestructura temporal (2026-12-17, aprobadas por el propietario)
+
+**Entorno.** Las dos mediciones usaron la misma infraestructura temporal:
+- un clon de la base de staging en el VPS de staging, con usuarios y contactos anonimizados y las bitácoras de CIRA vaciadas;
+- un rol de solo lectura con TLS obligatorio, expuesto en un puerto temporal;
+- una configuración temporal de Hyperdrive;
+- dos versiones de vista previa del Worker, sin tráfico: S apunta a Supabase y V al clon;
+- copias aisladas del flujo de n8n de staging, sin registro de búsquedas.
+
+El Worker en vivo y los flujos en vivo no cambiaron.
+
+**Limpieza (21:40Z).** Se retiró todo y se comprobó:
+- clon, redes y contraseñas borrados; el puerto queda cerrado desde fuera;
+- configuración de Hyperdrive borrada;
+- copias de n8n borradas;
+- el Worker en vivo sigue en `ad065139` al 100 %.
+
+### A/B de CIRA: Supabase frente a PostgreSQL en el VPS
+
+Solo cambió el origen de PostgreSQL. Las consultas fueron las 40 del benchmark de referencia más las E3; cada una se ejecutó en frío y con caché, 80 por brazo, intercaladas.
+
+| p50 | Supabase (S) | VPS (V) |
+|---|---|---|
+| Nodo del Worker, en frío | 2,56 s | 2,26 s |
+| Nodo del Worker, con caché | 0,77 s | 0,75 s |
+| Total en n8n, en frío | 5,34 s | 5,42 s |
+| Total en n8n, con caché | 4,21 s | 4,28 s |
+
+**Tiempos.**
+- La diferencia pareada en el nodo del Worker es de 0,12 s de mediana a favor del VPS (76 pares).
+- El tiempo total no mejora de forma medible: lo domina el agente de n8n.
+
+**Resultados.** Hubo 65 pares con los mismos parámetros de búsqueda:
+- 63 dieron la misma lista de empresas en el mismo orden;
+- 1 dio las mismas 89 empresas en otro orden (empates);
+- en 1, el brazo S falló en el Worker.
+
+En los otros 11 pares, los parámetros difieren por la variación del modelo, no de la base.
+
+**Errores.** S tuvo 3 y V tuvo 1. Fueron transitorios: el Worker o el nodo MCP del agente.
+
+**Lectura.** Llevar la base al VPS no cambia los resultados de CIRA y ahorra como mucho 0,1–0,3 s en el Worker. La decisión de §6 n.º 11 depende del ahorro en el panel, no de CIRA.
+
+### Propuesta aplicada → tarjeta en CIRA, recorrido completo
+
+El recorrido fue webhook de n8n → agente → Worker V → Hyperdrive → clon.
+
+**Método.** Se hicieron 5 rondas, cada una con un alias ficticio distinto que no existía en la base, sobre un término del diccionario que lleva a una empresa ficticia de QA. Cada ronda siguió estos pasos:
+1. consulta previa;
+2. espera de 70 s para que venza el caché;
+3. aplicación del alias con el código de Laravel;
+4. consultas repetidas hasta ver la tarjeta;
+5. retiro del alias y consultas hasta que la tarjeta desaparece.
+
+| Ronda | Antes | Tarjeta visible | Tarjeta retirada |
+|---|---|---|---|
+| 1 | sin tarjeta | 1.ª consulta, +10,9 s | +66,4 s |
+| 2 | sin tarjeta | 1.ª consulta, +11,9 s | +67,5 s |
+| 3 | sin tarjeta | 1.ª consulta, +9,4 s | +66,8 s |
+| 4 | sin tarjeta | 1.ª consulta, +16,8 s | +59,0 s |
+| 5 | sin tarjeta | 3.ª consulta, +29,1 s | +56,9 s |
+
+Los segundos se cuentan desde que se aplica o retira el alias hasta que termina la consulta que lo muestra, e incluyen el tiempo de respuesta de CIRA.
+
+**Lectura.**
+- Si la misma consulta no se hizo en el último minuto, lo aplicado aparece en la primera búsqueda (4 de 5 rondas).
+- Si se hizo, el resultado anterior puede seguir hasta unos 60 s, que es el caché por defecto de Hyperdrive; la configuración de producción del Worker usa el mismo caché. Eso es lo que muestra la columna de retiro: la consulta se había hecho justo antes.
+- En la ronda 5, las dos primeras consultas respondieron en 5,5 s sin tarjeta, y la tercera la mostró. Esas ejecuciones se borraron con la copia, así que no se puede decir si el agente no buscó o si el Worker falló.
+
 ## 6. Pendientes y dueños
 
 | # | Pendiente | Tipo | Dueño |
 |---|---|---|---|
 | 1 | Correo real por SMTP. Verificación: **PASS** (§5b). Recuperación de contraseña y por RIF: **PASS parcial** (Issue #2 `7820719452`), probada con el servicio interno: el mensaje llega a Recibidos y el enlace abre el formulario correcto. Falta enviar la solicitud desde el formulario público (Turnstile rechazó la sesión de prueba) y confirmar el cambio de contraseña | Prueba | Propietario (navegador normal, cuenta ficticia) |
 | 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
-| 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA. Entorno aislado: **5/5**, mediana **0,45 s** del guardado a la tarjeta, y la reversión también pasa 5/5 (Issue #2 `7820719452`). Falta el recorrido completo navegador → webhook → agente de n8n | Prueba | Propietario + agente |
+| 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA. Entorno aislado: **5/5**, mediana **0,45 s** del guardado a la tarjeta, y la reversión también pasa 5/5 (Issue #2 `7820719452`). Recorrido completo webhook → agente → Worker (§5g): visible en la primera consulta en 4/5 rondas; con la misma consulta hecha en el último minuto, hasta unos 60 s por el caché de Hyperdrive. **Medido**; falta aceptar ese margen de 60 s o acortar el caché | Decisión | Propietario |
 | 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
 | 5b | «faja» en staging: zonas con nombre en el filtro de lugar del Worker (§5d) | Corrección | Agente, si el propietario lo autoriza |
 | 6 | F-SEC01-03 (permisos de catálogos del rol de afiliado) | Decisión | Propietario |
@@ -231,7 +300,7 @@ Por decisión del propietario, a las 15 que tenían el secundario vacío y un so
 | 8 | T24-01 («Eliminar» de la lista de usuarios) | Decisión / corrección | Propietario |
 | 9 | Rotación de credenciales | Autorización | Propietario |
 | 10 | G4–G9 y decisiones D2–D6; pendientes de la Cámara sin decisión (§5f: 4, 5, 7, 11, 12, 19; del 18, el acceso a WordPress) | Validación | Propietario + Cámara |
-| 11 | Rendimiento: PostgreSQL en el mismo VPS que Laravel ahorra 0,8–1,9 s por pantalla del panel frente a Supabase (Issue #2 `7820719452`). Decidir si se acerca la base a Laravel. Para CIRA falta un A/B que varíe solo el origen de PostgreSQL | Decisión | Propietario |
+| 11 | Rendimiento: PostgreSQL en el mismo VPS que Laravel ahorra 0,8–1,9 s por pantalla del panel frente a Supabase (Issue #2 `7820719452`). Decidir si se acerca la base a Laravel. A/B de CIRA (§5g): los mismos resultados y 0,1–0,3 s menos en el Worker, sin cambio medible de punta a punta; para CIRA, la ubicación de la base es indiferente | Decisión | Propietario |
 | 12 | Corte de CIRA web: que `https://camarapetrolera.org/cira/` use el flujo nuevo y que el CORS de ese flujo admita el dominio de la Cámara (hoy solo admite staging). La página sigue pública | Corte | Agente + acceso a WordPress |
 
 ## 7. Condiciones para el GO de producción
