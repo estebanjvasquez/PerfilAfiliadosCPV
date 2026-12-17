@@ -16,6 +16,12 @@
 - Runbook del propietario, con respaldo, merge, cPanel, smoke, residuo de la empresa 141, inventario de solo lectura y
   reversión: [`../../deploy/HOTFIX_PRODUCCION_EXPERIENCIAS_2026-12-17.md`](../../deploy/HOTFIX_PRODUCCION_EXPERIENCIAS_2026-12-17.md).
 
+## Addendum 2026-12-17: paso 2 del runbook confirmado por el propietario
+
+cPanel → Git Version Control: rama activa `main`, HEAD `73853cd4fb978649d27360635bbcf9ca7dd5f6b4` (09/09/2026 22:03:39).
+Es la misma base del hotfix, así que el despliegue lleva solo `721c3ac` y `27fb476`; `73853cd` ya está en producción. El
+merge a `main` será *fast-forward*.
+
 ## Hallazgos fuera del alcance (sin asignar)
 
 - El completado de «Experiencia relevante» se calcula por la existencia de la fila `experiences`, no por su contenido. Al
