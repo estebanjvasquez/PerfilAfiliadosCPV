@@ -214,23 +214,25 @@ Por decisión del propietario, a las 15 que tenían el secundario vacío y un so
 | 15 | Aplicar al catálogo lo aprobado en la cola de propuestas | Autorizado |
 | 16 | Correspondencia de roles para usuarios migrados de producción | Aprobada |
 | 17 | ¿Conservar las categorías CPV curadas en pruebas para las empresas migradas? | **No** |
-| 18 | Ubicación y acceso del buscador en la web, y acceso al administrador de WordPress | Por aclarar |
+| 18 | Ubicación y acceso del buscador en la web, y acceso al administrador de WordPress | **Público** para todos, en la misma dirección actual `https://camarapetrolera.org/cira/` (WordPress con Divi). Acceso al administrador de WordPress: sin definir |
 | 19 | Ventana de corte (producción en solo lectura unas horas) | Sin decisión |
 
 ## 6. Pendientes y dueños
 
 | # | Pendiente | Tipo | Dueño |
 |---|---|---|---|
-| 1 | Entrega real de correo por SMTP: la **verificación queda en PASS** (§5b); falta la recuperación de contraseña y por RIF | Prueba | Propietario (buzón y cuenta de prueba) |
+| 1 | Correo real por SMTP. Verificación: **PASS** (§5b). Recuperación de contraseña y por RIF: **PASS parcial** (Issue #2 `7820719452`), probada con el servicio interno: el mensaje llega a Recibidos y el enlace abre el formulario correcto. Falta enviar la solicitud desde el formulario público (Turnstile rechazó la sesión de prueba) y confirmar el cambio de contraseña | Prueba | Propietario (navegador normal, cuenta ficticia) |
 | 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
-| 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA | Prueba | Propietario + agente |
+| 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA. Entorno aislado: **5/5**, mediana **0,45 s** del guardado a la tarjeta, y la reversión también pasa 5/5 (Issue #2 `7820719452`). Falta el recorrido completo navegador → webhook → agente de n8n | Prueba | Propietario + agente |
 | 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
 | 5b | «faja» en staging: zonas con nombre en el filtro de lugar del Worker (§5d) | Corrección | Agente, si el propietario lo autoriza |
 | 6 | F-SEC01-03 (permisos de catálogos del rol de afiliado) | Decisión | Propietario |
 | 7 | Cabeceras de endurecimiento HTTP | Decisión | Propietario |
 | 8 | T24-01 («Eliminar» de la lista de usuarios) | Decisión / corrección | Propietario |
 | 9 | Rotación de credenciales | Autorización | Propietario |
-| 10 | G4–G9 y decisiones D2–D6; pendientes de la Cámara sin decisión (§5f: 4, 5, 7, 11, 12, 18, 19) | Validación | Propietario + Cámara |
+| 10 | G4–G9 y decisiones D2–D6; pendientes de la Cámara sin decisión (§5f: 4, 5, 7, 11, 12, 19; del 18, el acceso a WordPress) | Validación | Propietario + Cámara |
+| 11 | Rendimiento: PostgreSQL en el mismo VPS que Laravel ahorra 0,8–1,9 s por pantalla del panel frente a Supabase (Issue #2 `7820719452`). Decidir si se acerca la base a Laravel. Para CIRA falta un A/B que varíe solo el origen de PostgreSQL | Decisión | Propietario |
+| 12 | Corte de CIRA web: que `https://camarapetrolera.org/cira/` use el flujo nuevo y que el CORS de ese flujo admita el dominio de la Cámara (hoy solo admite staging). La página sigue pública | Corte | Agente + acceso a WordPress |
 
 ## 7. Condiciones para el GO de producción
 
