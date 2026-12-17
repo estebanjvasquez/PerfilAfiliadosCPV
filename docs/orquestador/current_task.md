@@ -25,6 +25,17 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
+## 2026-12-17: **TASK-0035** — Paquete de hotfix para producción: eliminar/editar «Experiencia relevante» (port de `e67c3ca` a `main`) — **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (fuente: instrucción del propietario en el chat)
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0035-prod-experiences-delete-hotfix-package.md`](tasks/0035-prod-experiences-delete-hotfix-package.md) |
+| Rama | `hotfix/prod-experiences-string-key` desde `origin/main` `73853cd`: fails-before `721c3ac`, corrección `27fb476` |
+| Runbook | [`../deploy/HOTFIX_PRODUCCION_EXPERIENCIAS_2026-12-17.md`](../deploy/HOTFIX_PRODUCCION_EXPERIENCIAS_2026-12-17.md) |
+| No autoriza | Merge a `main`, despliegue en cPanel, escrituras en la BD de producción |
+| Relación | TASK-0034 sigue abierta y sin cambios (su alcance excluye producción y `main`) |
+| Siguiente | Revisión del propietario; merge y despliegue solo con autorización expresa. STOP |
+
 ## 2026-11-17 11:00Z: **TASK-0033** — Preparación pre-UAT institucional de CPV (solo análisis, pruebas aisladas y documentación) — ~~IN_PROGRESS~~ → **READY_FOR_REVIEW — SIN DEPLOY** (~11:30Z; fuente `6945631895`)
 
 | Campo | Valor |
