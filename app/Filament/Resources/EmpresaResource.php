@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use Filament\Forms;
+use App\Filament\Support\EmpresaProfileFields;
 use App\Models\City;
 use App\Models\User;
 use Filament\Tables;
@@ -68,18 +69,18 @@ class EmpresaResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('rif')->required()->unique(),
-                Forms\Components\TextInput::make('name')->required(),
+                Forms\Components\TextInput::make('name')->required()->maxLength(EmpresaProfileFields::NAME_MAX_LENGTH),
                 Forms\Components\TextInput::make('ano_fund')->numeric()->minValue(1901),
                 Forms\Components\TextInput::make('phone'),
                 Select::make('city_id')->relationship('city', 'city_name')->placeholder('Seleccione una Ciudad')->searchable()
                     ->label('Ciudad'),
                 Forms\Components\TextInput::make('website')->url(),
-                Forms\Components\TextInput::make('linkedin_profile'),
-                Forms\Components\TextInput::make('twitter_profile'),
-                Forms\Components\TextInput::make('instagram_profile'),
-                Forms\Components\TextInput::make('facebook_profile'),
-                Forms\Components\TextInput::make('youtube_profile'),
-                Forms\Components\TextInput::make('otros_profile'),
+                EmpresaProfileFields::link('linkedin_profile'),
+                EmpresaProfileFields::link('twitter_profile'),
+                EmpresaProfileFields::link('instagram_profile'),
+                EmpresaProfileFields::link('facebook_profile'),
+                EmpresaProfileFields::link('youtube_profile'),
+                EmpresaProfileFields::link('otros_profile'),
                 Select::make('sector_principal_id')
                     ->label('Sector principal')
                     ->options(Sector::orderBy('name')->pluck('name', 'id'))

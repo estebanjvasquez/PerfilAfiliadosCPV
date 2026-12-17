@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * Regresión (producción, 2026-12-17, empresa 141): «Otros» no tenía límite en el formulario y su columna era
- * VARCHAR(20). Un enlace de WhatsApp de 52 caracteres hizo fallar el UPDATE en MySQL estricto (1406 «Data too
+ * VARCHAR(20). Un enlace de WhatsApp de 53 caracteres hizo fallar el UPDATE en MySQL estricto (1406 «Data too
  * long», error 500). Las redes sociales tenían una máscara de 20 caracteres que cortaba los enlaces sin avisar
  * («https://www.linkedin»).
  *
@@ -40,7 +40,7 @@ class EmpresaProfileFieldsTest extends TestCase
             $this->assertNull($field->getMask(), "{$column} no debe cortar el enlace con una máscara");
         }
 
-        // El enlace del reporte (52 caracteres) cabe.
+        // El enlace del reporte (53 caracteres) cabe.
         $this->assertLessThanOrEqual(255, mb_strlen('https://whatsapp.com/channel/0029Vb9AVKZAInPoIh7xCI0c'));
     }
 
