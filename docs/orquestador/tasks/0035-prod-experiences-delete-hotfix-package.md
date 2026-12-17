@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (2026-12-17) |
+| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ → **MERGED_TO_MAIN (`27fb476`) — PENDIENTE DE DEPLOY DEL PROPIETARIO** (2026-12-17) |
 | Fuente | Instrucción del propietario en el chat de Claude Code, 2026-12-17: «prepara el paquete para llevar e67c3ca a produccion». Antecedente en el mismo chat: el propietario reportó con un HAR de producción que eliminar una experiencia de prueba (empresa 141) no da error pero no la borra, y se diagnosticó como el defecto que corrige `e67c3ca`. No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Relación | No cambia TASK-0034 (que excluye producción y `main`) ni ninguna tarea anterior |
 | Autoriza | Preparar el paquete: rama desde `origin/main` en un worktree aislado, port de `e67c3ca`, prueba de regresión, push de la rama del hotfix, runbook y documentación |
@@ -32,3 +32,10 @@ merge a `main` será *fast-forward*.
 ## Siguiente
 
 Revisión del propietario. Merge a `main` y despliegue solo con su autorización expresa (runbook §4). STOP.
+
+## Addendum 2026-12-17: merge a `main` (autorización expresa del propietario en el chat: «si, haz el merge a main y el push»)
+
+`origin/main` `73853cd` → **`27fb476`** por *fast-forward* (push sin force; se verificó antes que `main` seguía en `73853cd`).
+Ningún workflow despliega `main`: producción sigue en `73853cd` hasta que el propietario haga el respaldo (runbook §3) y,
+en cPanel, «Update from Remote» + «Deploy HEAD Commit» (§4). Después: smoke (§5) y, opcional, residuo de la empresa 141 (§6).
+Estado: **MERGED_TO_MAIN — PENDIENTE DE DEPLOY DEL PROPIETARIO**.
