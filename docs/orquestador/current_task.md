@@ -25,6 +25,15 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
+## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (fuente: reporte del propietario en el chat + `laravel.log` de producción)
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0037-prod-profile-link-lengths-hotfix.md`](tasks/0037-prod-profile-link-lengths-hotfix.md) |
+| Rama | `hotfix/prod-profile-link-lengths` desde `main` `41aaf9c`: fails-before `f1f22c6`, corrección `7948982` (incluye migración) |
+| Runbook | [`../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md`](../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md) |
+| Siguiente | Revisión; merge a `main` y despliegue solo con autorización expresa. STOP |
+
 ## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **DEPLOYED — SMOKE PASS** (`41aaf9c` en producción; empresa 141 en 0 %) (fuente: instrucción del propietario en el chat)
 
 | Campo | Valor |
