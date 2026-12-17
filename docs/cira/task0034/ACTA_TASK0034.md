@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-16 |
 | Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
-| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción) |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X») |
 | Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
 
 ## 1. Versiones antes y después
@@ -186,7 +186,12 @@ Por decisión del propietario, a las 15 que tenían el secundario vacío y un so
 **Producción:**
 - Script MySQL entregado al propietario, fuera del repositorio, con pasos de comprobación, respaldo en tablas, cambio en una sola ejecución, verificación y reversión;
 - probado en un MySQL 8 desechable con los datos de staging previos al cambio: mismos conteos (8 / 249 / 235 / 27 / 17 / 15), y la reversión devuelve la base exactamente al estado inicial (huella idéntica).
-- **Pendiente: ejecución en producción.**
+
+**Producción (ejecutado por el propietario en phpMyAdmin el 2026-12-17):**
+- Comprobaciones: los mismos 8 servicios «X» (ids 105–112). Las tres tablas son InnoDB y solo `empresa_sector_service` apunta a `services`. En phpMyAdmin, `DATABASE()` sale vacío al consultar `information_schema`; se usó el nombre de la base.
+- Resumen previo: 246 vínculos con «X» en 231 empresas; 13 empresas perdían 23 vínculos de sector; 11 pasan al secundario; respaldo de 454/454 empresas.
+- Cambio y COMMIT en una sola ejecución. Verificación: **0** servicios «X», **0** vínculos restantes y **11/11** secundarios aplicados.
+- Respaldos en tablas (`cpv_bk_x_*_20261217`) y plan (`cpv_x_*_20261217`): se conservan hasta la confirmación del propietario. La reversión está al final del script.
 
 ## 5f. Decisiones de la Cámara sobre los pendientes (2026-12-17, comunicadas por el propietario)
 
@@ -220,7 +225,6 @@ Por decisión del propietario, a las 15 que tenían el secundario vacío y un so
 | 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
 | 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA | Prueba | Propietario + agente |
 | 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
-| 5 | Ejecutar en producción el retiro de «X» (§5e) | Ejecución | Propietario |
 | 5b | «faja» en staging: zonas con nombre en el filtro de lugar del Worker (§5d) | Corrección | Agente, si el propietario lo autoriza |
 | 6 | F-SEC01-03 (permisos de catálogos del rol de afiliado) | Decisión | Propietario |
 | 7 | Cabeceras de endurecimiento HTTP | Decisión | Propietario |
