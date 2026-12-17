@@ -25,7 +25,7 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (fuente: instrucción del propietario en el chat)
+## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **MERGED_TO_MAIN (`41aaf9c`) — PENDIENTE DE DEPLOY DEL PROPIETARIO** (fuente: instrucción del propietario en el chat)
 
 | Campo | Valor |
 |---|---|
