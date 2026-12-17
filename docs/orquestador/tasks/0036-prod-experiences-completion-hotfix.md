@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ → **MERGED_TO_MAIN (`41aaf9c`) — PENDIENTE DE DEPLOY DEL PROPIETARIO** (2026-12-17) |
+| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ → ~~MERGED_TO_MAIN~~ → **DEPLOYED — SMOKE PASS** (2026-12-17, verificado por el propietario) |
 | Fuente | Instrucción del propietario en el chat de Claude Code, 2026-12-17: «ejecuta el paso 6 para empresa 141 y corrige el defecto de general completion relacionado con experiencias relevantes tambien dame el query para verificar los posibles duplicados». No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Antecedente | TASK-0035 (cerrada: `27fb476` en producción, smoke PASS) |
 | Autoriza | Corregir el defecto en una rama desde `main` con prueba de regresión, push de esa rama y dar las consultas |
@@ -52,3 +52,13 @@ producción (sin acceso).
 `origin/main` `27fb476` → **`41aaf9c`** por *fast-forward* (push sin force; se verificó antes que `main` seguía en `27fb476`).
 Producción sigue en `27fb476` hasta el despliegue del propietario en cPanel (runbook, pasos 3 a 5). Estado:
 **MERGED_TO_MAIN — PENDIENTE DE DEPLOY DEL PROPIETARIO**.
+
+## Addendum 2026-12-17: despliegue en producción y smoke (propietario)
+
+El propietario desplegó `main` (`41aaf9c`) desde cPanel y comprobó que la empresa 141, con su fila de `experiences` vacía,
+muestra **0 %** en «Experiencia relevante» (antes 100 %): **SMOKE PASS**. La contraprueba (una empresa con experiencias
+reales sigue en 100 %) no se reportó. Estado: **DEPLOYED — SMOKE PASS**. La tarea queda cerrada.
+
+Queda en manos del propietario, sin asignar al agente: la limpieza opcional de la empresa 141 (consulta B) y la de
+duplicados (86, 560, 636; 508 tras confirmar con el afiliado; 571 a verificar). Queda sin asignar: el port de la corrección a
+staging (`feature/upgrade-filament-v3`), necesario antes del corte del 30/01/2027.
