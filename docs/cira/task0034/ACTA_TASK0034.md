@@ -108,16 +108,15 @@ Equivalencias aprobadas por el propietario (no se crean ni se renombran sectores
 - «CONSTRUCCIÓN Y MONTAJE» → CONSTRUCCIÓN;
 - «OPERADORES DE EXPLORACIÓN Y PRODUCCIÓN» → OPERADORES.
 
-**Staging (aplicado el 2026-12-16 ~20:07Z):**
+**Staging (aplicado el 2026-12-16 ~19:07Z):**
 - Se llenó el sector principal **solo donde estaba vacío**: **186/186** actualizadas y verificadas, dentro de una transacción de todo o nada.
 - Ningún valor existente se sobrescribió y el sector secundario no se tocó.
 - 215 empresas ya tenían el mismo valor.
-- Sin sector principal quedan 6 (antes 192):
-  - 3 en conflicto, porque la hoja les asigna como principal su sector secundario actual y el sistema exige que sean distintos. Decide el propietario.
-  - La Cámara y la empresa modelo, que en la hoja figuran «Sin configurar».
-  - 1 empresa ficticia de QA.
+- Quedaron 6 empresas sin sector principal (antes 192). Tres de ellas chocaban: la hoja les asigna como principal su sector secundario actual, y el sistema exige que sean distintos.
+- **Alineación con producción (2026-12-17, por instrucción del propietario):** en producción esas 3 empresas tienen ese sector como principal y el secundario vacío. En staging se copió lo mismo en una transacción que solo cambiaba filas sin alterar desde la revisión (3/3).
+- Sin sector principal quedan **3**: la Cámara y la empresa modelo, que en la hoja figuran «Sin configurar», y 1 empresa ficticia de QA.
 - 34 filas de la hoja corresponden a empresas que existen en producción pero no en staging.
-- Respaldo previo de la columna en el servidor: `/root/backups/sectores-20261216T2007*/antes.json`.
+- Respaldos previos en el servidor, en `/root/backups/sectores-20261216T190702Z/`: `antes.json` (carga inicial) y `alinear_3_antes_20261217.json` (alineación).
 - El Worker de CIRA lee este campo en cada búsqueda: el sector principal declarado sube a las empresas dedicadas a ese sector (nivel 0).
 
 **Producción:** no hay acceso directo a su base. Se entregó al propietario un script MySQL fuera del repositorio con estos pasos:
@@ -134,7 +133,7 @@ El script se probó completo en un MySQL 8 desechable con los datos previos de s
 - Comprobación 2b: 0 ids inexistentes, 304 ya iguales, 0 con otro sector, 0 en conflicto con el secundario, 134 por actualizar.
 - Respaldo `cpv_bk_sector_principal_20261216`: 454 filas, es decir, todas las empresas de producción.
 - La actualización y el COMMIT se ejecutaron en una sola ejecución, porque phpMyAdmin abre una conexión nueva en cada ejecución.
-- Verificación: **438/438** empresas de la hoja coinciden con su sector principal (304 previas + 134 nuevas). Las 16 empresas de producción que no están en la hoja no se tocaron.
+- Verificación: **438/438** empresas de la hoja coinciden con su sector principal (304 previas + 134 nuevas). Las 16 empresas de producción que no están en la hoja no se tocaron. Sin sector principal quedan **2** empresas en producción.
 - En producción no hubo conflictos con el sector secundario: las 3 empresas que chocaban en staging no chocan allí.
 - Reversión disponible desde la tabla de respaldo, que se conserva hasta la confirmación del propietario.
 
