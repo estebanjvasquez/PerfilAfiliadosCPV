@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ → **MERGED_TO_MAIN (`27fb476`) — PENDIENTE DE DEPLOY DEL PROPIETARIO** (2026-12-17) |
+| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ → ~~MERGED_TO_MAIN~~ → **DEPLOYED — SMOKE PASS** (2026-12-17, verificado por el propietario) |
 | Fuente | Instrucción del propietario en el chat de Claude Code, 2026-12-17: «prepara el paquete para llevar e67c3ca a produccion». Antecedente en el mismo chat: el propietario reportó con un HAR de producción que eliminar una experiencia de prueba (empresa 141) no da error pero no la borra, y se diagnosticó como el defecto que corrige `e67c3ca`. No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Relación | No cambia TASK-0034 (que excluye producción y `main`) ni ninguna tarea anterior |
 | Autoriza | Preparar el paquete: rama desde `origin/main` en un worktree aislado, port de `e67c3ca`, prueba de regresión, push de la rama del hotfix, runbook y documentación |
@@ -39,3 +39,13 @@ Revisión del propietario. Merge a `main` y despliegue solo con su autorización
 Ningún workflow despliega `main`: producción sigue en `73853cd` hasta que el propietario haga el respaldo (runbook §3) y,
 en cPanel, «Update from Remote» + «Deploy HEAD Commit» (§4). Después: smoke (§5) y, opcional, residuo de la empresa 141 (§6).
 Estado: **MERGED_TO_MAIN — PENDIENTE DE DEPLOY DEL PROPIETARIO**.
+
+## Addendum 2026-12-17: despliegue en producción y smoke (propietario)
+
+El propietario desplegó `main` desde cPanel y comprobó en producción que la experiencia de prueba de la empresa 141 **se
+eliminó correctamente** (runbook §5: **PASS**). Con eso se verifica la corrección de punta a punta y se borra la entrada de
+prueba. Estado: **DEPLOYED — SMOKE PASS**. La tarea queda cerrada.
+
+Queda abierto, sin asignar y con un gate propio cada uno: el residuo de la empresa 141 (fila `experiences` vacía, que mantiene
+el módulo en 100 %; runbook §6, escritura en la BD de producción), el defecto general del completado por existencia de la fila
+y el inventario de solo lectura de posibles duplicados.
