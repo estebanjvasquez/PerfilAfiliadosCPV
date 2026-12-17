@@ -18,7 +18,7 @@
 | n8n copia duplicada (producción) | activa | desactivada | reactivar |
 | Base de datos | — | sin cambios de esquema (0 migraciones pendientes) | — |
 
-Producción de Laravel, `main`, datos de afiliados, taxonomía, roles reales e infraestructura no se tocaron.
+Producción de Laravel, `main`, taxonomía, roles reales e infraestructura no se tocaron. El único cambio de datos de afiliados es el sector principal de las empresas (§5c), aplicado en staging y en producción por instrucción expresa del propietario.
 
 ## 2. Cambios entregados en staging (ciclo 1)
 
@@ -127,7 +127,16 @@ Equivalencias aprobadas por el propietario (no se crean ni se renombran sectores
 4. Verificación de conteos.
 5. Reversión.
 
-El script se probó completo en un MySQL 8 desechable con los datos previos de staging y dio los mismos conteos (186 / 3 / 6). La prueba detectó y permitió corregir un choque de collation. **Pendiente: ejecución en producción.**
+El script se probó completo en un MySQL 8 desechable con los datos previos de staging y dio los mismos conteos (186 / 3 / 6). La prueba detectó y permitió corregir un choque de collation.
+
+**Producción (ejecutado por el propietario en phpMyAdmin el 2026-12-17):**
+- Comprobación 2a: los 8 nombres de sector resuelven a un sector de producción, sin ningún NULL; suman 438 filas.
+- Comprobación 2b: 0 ids inexistentes, 304 ya iguales, 0 con otro sector, 0 en conflicto con el secundario, 134 por actualizar.
+- Respaldo `cpv_bk_sector_principal_20261216`: 454 filas, es decir, todas las empresas de producción.
+- La actualización y el COMMIT se ejecutaron en una sola ejecución, porque phpMyAdmin abre una conexión nueva en cada ejecución.
+- Verificación: **438/438** empresas de la hoja coinciden con su sector principal (304 previas + 134 nuevas). Las 16 empresas de producción que no están en la hoja no se tocaron.
+- En producción no hubo conflictos con el sector secundario: las 3 empresas que chocaban en staging no chocan allí.
+- Reversión disponible desde la tabla de respaldo, que se conserva hasta la confirmación del propietario.
 
 ## 6. Pendientes y dueños
 
