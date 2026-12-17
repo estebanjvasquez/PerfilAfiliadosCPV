@@ -13,12 +13,12 @@
 |---|---|---|---|
 | Laravel (staging) | `0716be5` | `3b1ec54` (workflow `49849422376`), luego `299c47a` (workflow `49873047776`, alta manual con correo de verificación) | imágenes `pre-t34-0716be5` y `pre-t34b-3b1ec54` + respaldo `t34-20261216T162235Z` en el servidor |
 | Worker CIRA | `ad065139` | `ad065139` (sin cambios) | versión `8ce4e0ff` (código `4599217`), ensayada 32/32 |
-| n8n CIRA Test (staging) | `2edd390a` | `7147cdc4` | respaldo previo fuera del repositorio; PUT ensayado en copia inactiva |
-| n8n CIRA producción (sitio de la Cámara) | `d6baef2f` | `d7ce40c7` | respaldo previo fuera del repositorio |
+| n8n CIRA Test (staging) | `2edd390a` | `7147cdc4`, luego `b24b8f8d` (sin aprendizajes, §5d) | respaldos previos fuera del repositorio; cada PUT se ensayó en una copia inactiva |
+| n8n CIRA producción (sitio de la Cámara) | `d6baef2f` | `d7ce40c7`, luego `706c8ca5` (sin aprendizajes, §5d) | respaldos previos fuera del repositorio |
 | n8n copia duplicada (producción) | activa | desactivada | reactivar |
 | Base de datos | — | sin cambios de esquema (0 migraciones pendientes) | — |
 
-Producción de Laravel, `main`, taxonomía, roles reales e infraestructura no se tocaron. El único cambio de datos de afiliados es el sector principal de las empresas (§5c), aplicado en staging y en producción por instrucción expresa del propietario.
+Producción de Laravel, `main`, taxonomía, roles reales e infraestructura no se tocaron. Los únicos cambios de datos de afiliados son el sector principal de las empresas (§5c) y el retiro del servicio «X» (§5e), por instrucción expresa del propietario.
 
 ## 2. Cambios entregados en staging (ciclo 1)
 
@@ -137,6 +137,81 @@ El script se probó completo en un MySQL 8 desechable con los datos previos de s
 - En producción no hubo conflictos con el sector secundario: las 3 empresas que chocaban en staging no chocan allí.
 - Reversión disponible desde la tabla de respaldo, que se conserva hasta la confirmación del propietario.
 
+## 5d. Retiro de la función de aprendizaje de n8n (2026-12-17)
+
+Decisión del propietario: se quitan los aprendizajes. Se verificó que el diccionario de términos **no** puede absorber las reglas que seguían vigentes:
+- el diccionario solo traduce palabras de servicio a categorías, y el Worker lo aplica únicamente al texto de búsqueda;
+- la ciudad o el estado son un filtro aparte, y la pregunta sobre el autor del asistente no es una búsqueda;
+- el flujo de producción no usa ni el Worker ni el diccionario.
+
+Prueba en copias aisladas de staging, con y sin aprendizajes:
+- «construcción en el lago»: con aprendizajes, 0 resultados (filtraba por la ciudad «lago»); sin ellos, resultados de todo el país;
+- «servicios a pozos en la faja»: sin aprendizajes, no filtra por lugar;
+- «¿quién te hizo?»: sin aprendizajes, el asistente respondía mal sobre su autor.
+
+Por eso, con aprobación del propietario:
+- se quitó el nodo que leía la tabla de aprendizajes, que se conserva sin cambios en la base;
+- las reglas vigentes quedaron como texto fijo del prompt;
+- **staging** (`7147cdc4` → `b24b8f8d`): autor del asistente, y «lago» → estado Zulia;
+- **producción** (`d7ce40c7` → `706c8ca5`): autor del asistente, «lago», «faja» (Anzoátegui, Guárico y Monagas), «holanda» y la consulta por sector de «servicios de pozos». Su comportamiento no cambia;
+- la regla del nombre «Venezuela» ya estaba en el código de las tarjetas.
+
+Verificación antes de publicar, en copias aisladas:
+- staging: «lago» → 27 empresas, todas del Zulia;
+- producción: «lago» → 26 empresas de Maracaibo, Cabimas y Ciudad Ojeda; «faja» → 17 empresas de Anzoátegui y Monagas;
+- ambos flujos: «¿quién te hizo?» → la respuesta institucional, y una búsqueda de servicio normal funciona;
+- 0 errores, y ningún nodo de aprendizajes se ejecuta.
+
+**Pendiente:** «faja» en staging. El filtro de lugar del Worker acepta un solo estado; resolverlo requiere zonas con nombre en el Worker, un cambio aparte.
+
+## 5e. Retiro del servicio marcador «X» (2026-12-17)
+
+Decisión de la Cámara, comunicada por el propietario: se quita «X» a las empresas y se elimina del catálogo, en staging y en producción. «X» eran 8 servicios, uno por sector, que significaban «sin servicio concreto en este sector».
+
+Efecto medido en staging antes del cambio:
+- 249 vínculos en 235 empresas;
+- 222 empresas tenían solo «X»;
+- casi siempre el sector ya quedaba cubierto por el sector principal cargado en §5c;
+- 17 empresas perdían 27 vínculos con un sector que no era ni su principal ni su secundario.
+
+Por decisión del propietario, a las 15 que tenían el secundario vacío y un solo sector perdido se les pasó ese sector al **secundario**. Las otras 2 pierden ese vínculo.
+
+**Staging (aplicado el 2026-12-17):**
+- Una sola transacción con conteos esperados: 15 secundarios, 249 vínculos y 8 servicios borrados, incluidos sus 8 embeddings;
+- quedan 0 servicios «X»;
+- quedan 259 empresas sin ningún servicio: las 222 que solo tenían «X», más las que ya no tenían servicios;
+- se regeneraron los 406 documentos del buscador (`empresas:build-search-documents`);
+- respaldo previo en el servidor: `/root/backups/x-20261217/x_antes.json`.
+
+**Producción:**
+- Script MySQL entregado al propietario, fuera del repositorio, con pasos de comprobación, respaldo en tablas, cambio en una sola ejecución, verificación y reversión;
+- probado en un MySQL 8 desechable con los datos de staging previos al cambio: mismos conteos (8 / 249 / 235 / 27 / 17 / 15), y la reversión devuelve la base exactamente al estado inicial (huella idéntica).
+- **Pendiente: ejecución en producción.**
+
+## 5f. Decisiones de la Cámara sobre los pendientes (2026-12-17, comunicadas por el propietario)
+
+| # | Pendiente | Decisión |
+|---|---|---|
+| 1 | Sector principal de cada empresa | Corregido según la hoja enviada (§5c) |
+| 2 | Servicio real en lugar de «X» | Se quita «X» a las empresas (§5e) |
+| 3 | Retiro de «X» del catálogo | Se elimina (§5e) |
+| 4 | Criterio de capacidades frente a experiencias | Sin decisión |
+| 5 | Glosario regional, términos en inglés y siglas | Sin decisión |
+| 6 | ¿La Cámara aparece como empresa? | Sí, se usa como ejemplo |
+| 7 | Señalar resultados que sobran o faltan | Sin decisión |
+| 8 | Solicitudes de categoría nuevas (3) | Fueron pruebas pedidas a empresas en staging; no pasan a producción |
+| 9 | Categorías fuera del alcance de la Cámara | Las decide el administrador |
+| 10 | Evaluadores definitivos | Lorenzo |
+| 11 | Fechas de la prueba de aceptación | Pendiente |
+| 12 | Canal de incidencias y firmante del acta | Pendiente |
+| 13 | Firma del acta de aceptación | Pendiente para el final |
+| 14 | Rol «administrador_perfil» para el usuario del administrador | Listo |
+| 15 | Aplicar al catálogo lo aprobado en la cola de propuestas | Autorizado |
+| 16 | Correspondencia de roles para usuarios migrados de producción | Aprobada |
+| 17 | ¿Conservar las categorías CPV curadas en pruebas para las empresas migradas? | **No** |
+| 18 | Ubicación y acceso del buscador en la web, y acceso al administrador de WordPress | Por aclarar |
+| 19 | Ventana de corte (producción en solo lectura unas horas) | Sin decisión |
+
 ## 6. Pendientes y dueños
 
 | # | Pendiente | Tipo | Dueño |
@@ -145,12 +220,13 @@ El script se probó completo en un MySQL 8 desechable con los datos previos de s
 | 2 | Descarga autenticada de PDF/XLS a través de Cloudflare, sin caché entre sesiones | Prueba | Propietario |
 | 3 | Tiempo hasta que una propuesta aplicada aparece en CIRA | Prueba | Propietario + agente |
 | 4 | Asociar G2-08, G4-02, G7-01 y G7-04 a empresas | Criterio | Propietario / Cámara |
-| 5 | Retirar la función de aprendizaje de n8n (ahora la controla el diccionario de términos) | Decisión | Propietario (2026-12-17) |
+| 5 | Ejecutar en producción el retiro de «X» (§5e) | Ejecución | Propietario |
+| 5b | «faja» en staging: zonas con nombre en el filtro de lugar del Worker (§5d) | Corrección | Agente, si el propietario lo autoriza |
 | 6 | F-SEC01-03 (permisos de catálogos del rol de afiliado) | Decisión | Propietario |
 | 7 | Cabeceras de endurecimiento HTTP | Decisión | Propietario |
 | 8 | T24-01 («Eliminar» de la lista de usuarios) | Decisión / corrección | Propietario |
 | 9 | Rotación de credenciales | Autorización | Propietario |
-| 10 | G4–G9 y decisiones D1–D6 | Validación | Propietario + Cámara |
+| 10 | G4–G9 y decisiones D2–D6; pendientes de la Cámara sin decisión (§5f: 4, 5, 7, 11, 12, 18, 19) | Validación | Propietario + Cámara |
 
 ## 7. Condiciones para el GO de producción
 
