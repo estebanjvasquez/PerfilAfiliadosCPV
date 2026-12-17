@@ -25,6 +25,16 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
+## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (fuente: instrucción del propietario en el chat)
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0036-prod-experiences-completion-hotfix.md`](tasks/0036-prod-experiences-completion-hotfix.md) |
+| Rama | `hotfix/prod-experiences-completion` desde `main` `27fb476`: fails-before `09ea8b5`, corrección `41aaf9c` |
+| Runbook y consultas | [`../deploy/HOTFIX_PRODUCCION_COMPLETADO_EXPERIENCIAS_2026-12-17.md`](../deploy/HOTFIX_PRODUCCION_COMPLETADO_EXPERIENCIAS_2026-12-17.md) |
+| Paso 6 (empresa 141) | No ejecutado: sin acceso del agente a MySQL de producción; consulta B para el propietario |
+| Siguiente | Revisión; merge a `main` y despliegue solo con autorización expresa. Staging tiene el mismo defecto (port aparte). STOP |
+
 ## 2026-12-17: **TASK-0035** — Paquete de hotfix para producción: eliminar/editar «Experiencia relevante» (port de `e67c3ca` a `main`) — **DEPLOYED — SMOKE PASS** (`27fb476` en producción, eliminar verificado por el propietario) (fuente: instrucción del propietario en el chat)
 
 | Campo | Valor |
