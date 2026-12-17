@@ -176,6 +176,11 @@ class ExperiencesRelationManager extends RelationManager
 
         $row = new Experience();
         $row->exists = false;
+        // La clave de la fila virtual es el UUID de la entrada. Con el tipo de clave por defecto (int),
+        // getKey() convertía «590067ab-…» en 590067 y «e1…» en 0, así que eliminar no encontraba la
+        // entrada (sin error) y editar agregaba otra en vez de reemplazarla (cherry-pick de e67c3ca).
+        $row->setKeyType('string');
+        $row->setIncrementing(false);
         $row->id = $key;
         $row->empresa_id = $this->ownerRecord->id;
         $row->created_at = $parent?->created_at;
