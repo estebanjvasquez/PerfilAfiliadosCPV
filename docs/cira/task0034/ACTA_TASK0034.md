@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-16 |
 | Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
-| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g), `7839883296` (latencia B y C), `7840063071` (B en vivo) |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g), `7839883296` (latencia B y C), `7840063071` (B en vivo), `7846812273` (benchmark con B en vivo) |
 | Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
 
 ## 1. Versiones antes y después

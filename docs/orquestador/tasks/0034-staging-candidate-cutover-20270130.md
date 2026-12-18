@@ -46,4 +46,4 @@
 - Opción B en vivo (2026-12-18, autorizada por el propietario). Worker `ad065139` → `03c3ca97`: mismo código `d836042` con `[placement] region="aws:us-west-2"` (commit local `e33147f`); `cf-placement: remote-SEA`.
   - Prueba de humo en copia aislada: 4/4 con los conteos esperados; Worker en 0,7–1,0 s.
   - Reversión: desplegar sin el bloque `[placement]`. Issue #2 `7840063071`.
-- Benchmark repetido con el Worker en vivo `03c3ca97` (2026-12-18, 80 búsquedas ficticias, 0 errores). Medianas: total 4,17 s en frío y 4,05 s con caché (antes 5,34–5,79 s y 4,17–4,50 s); Worker 0,74/0,50 s; modelo OpenAI 1,97/1,81 s, ya fuera del pico de la prueba de humo, aunque por encima de 1,50 s del 17-dic. Detalle en `EVALUACION_LATENCIA_Y_SENALES.md` §8.1.
+- Benchmark repetido con el Worker en vivo `03c3ca97` (2026-12-18, 80 búsquedas ficticias, 0 errores). Medianas: total 4,17 s en frío y 4,05 s con caché (antes 5,34–5,79 s y 4,17–4,50 s); Worker 0,74/0,50 s; modelo OpenAI 1,97/1,81 s, ya fuera del pico de la prueba de humo, aunque por encima de 1,50 s del 17-dic. Detalle en `EVALUACION_LATENCIA_Y_SENALES.md` §8.1. Issue #2 `7846812273`.
