@@ -79,7 +79,14 @@ class ProductionHotfixPortTest extends TestCase
         $row->update(['exp_year' => ['uuid-1' => self::ENTRY]]);
         $this->assertSame(['una empresa' => 100, 'en bloque' => 100], $this->experiencePercentages($empresa), 'Con una entrada.');
 
+        // Eliminar la última experiencia: el módulo vuelve a 0 y el porcentaje guardado sigue al cálculo fresco.
+        $withEntry = (int) DB::connection()->table('empresas')->where('id', $empresa->id)->value('completion_percentage');
         $row->update(['exp_year' => []]);
+        $this->assertSame(['una empresa' => 0, 'en bloque' => 0], $this->experiencePercentages($empresa), 'Sin la última entrada.');
+        $cached = (int) DB::connection()->table('empresas')->where('id', $empresa->id)->value('completion_percentage');
+        $this->assertSame(Empresa::query()->withCompletionData()->findOrFail($empresa->id)->completionPercentage(), $cached);
+        $this->assertLessThan($withEntry, $cached, 'El porcentaje guardado baja al quedar la fila vacía.');
+
         EmpresaModuleStatus::setStatus($empresa->id, EmpresaModuleStatus::MODULE_EXPERIENCIAS, true);
         $this->assertSame(['una empresa' => 100, 'en bloque' => 100], $this->experiencePercentages($empresa), '«No aplica» sigue contando.');
     }
