@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **ASSIGNED** (2026-12-18) |
+| Estado | **A: DEPLOYED_FOR_OWNER_UAT en CIRA Test** (2026-12-18; `zbVLoCdR09IA9yQK` 836a1649 → ddc6f128). B en la misma llamada: no cumple la latencia, no publicada. B en paralelo: pendiente |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó la respuesta de CIRA a «necesito saber que expresas operan en la faja del orinoco» (CIRA Test, 7,2 s) con la de ChatGPT y pidió que CIRA «interactúe de forma más amigable, cálida y profesional, que la experiencia sea la de un chat de IA, sin perder el enfoque en el perfil de afiliados y la Cámara Petrolera de Venezuela». Eligió las capas **A + B** de la propuesta («si crear la task con A+B para hacer pruebas, verifica a qué flujo se conecta cira-test para no tocar producción»). No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | TASK-0038 sigue siendo la tarea activa del agente de staging; esta tarea no la toca. TASK-0034 (latencia, Worker `03c3ca97`) fija la línea base de latencia: total p50 ~4,2 s en frío |
 
@@ -82,6 +82,22 @@ El flujo de producción `Z2OvMPk0zj2MSYwL` y los kioscos; `CIRA_log`, `chat_memo
 MCP; `feature/upgrade-filament-v3`, `main`, staging (Laravel) y producción; cambiar el modelo. Llevar esto a
 producción es una tarea aparte con autorización expresa.
 
+## Resultado (2026-12-18)
+
+Detalle en [`docs/cira/task0039/RESULTADOS.md`](../../cira/task0039/RESULTADOS.md).
+
+- **A + B en la misma llamada (rondas 1 y 2):** mismos resultados y golden, 0 voseo y la intro siempre válida, pero
+  suma +0,63 s y +0,90 s al p50 en frío. **No cumple** el criterio de ≤ +0,6 s. No se publicó.
+- **Decisión del propietario (chat):** «A ya, B en paralelo».
+- **A sola (ronda 3):** +0,02 s, golden 23/31 igual, 84/89 resultados iguales (las diferencias son variación del modelo)
+  y 0 voseo. Tras el ensayo en una copia inactiva, **publicada en el flujo de CIRA Test**: `zbVLoCdR09IA9yQK`
+  836a1649 → **ddc6f128**. Smoke E2E 4/4.
+- **Reversión:** `node docs/cira/task0039/publish_t39.mjs revertir %USERPROFILE%\.cpv\n8n_backups\zbVLoCdR09IA9yQK_836a1649_t39-base.json`.
+- **Sin tocar:** el flujo de producción `Z2OvMPk0zj2MSYwL`, los kioscos, `CIRA_log`, `chat_memory`, votos, el
+  Worker, Laravel y `main`.
+
 ## Siguiente
 
-Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test (o READY_FOR_REVIEW sin publicar si no cumple). STOP.
+1. El propietario prueba la capa A en CIRA Test (UAT).
+2. B como una llamada aparte, en paralelo con la búsqueda del Worker; medirla con el mismo corpus antes de publicarla.
+   STOP.

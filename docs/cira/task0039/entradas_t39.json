@@ -1,0 +1,363 @@
+{
+ "fuente": "corpus de TASK-0034 (docs/cira/task0034/benchmark_entradas.json) + consultas de tono de TASK-0039",
+ "corpus": [
+  {
+   "id": "L007-frio",
+   "input": "operadores"
+  },
+  {
+   "id": "L007-cache",
+   "input": "operadores"
+  },
+  {
+   "id": "L009-frio",
+   "input": "tratamiento de aguas de perforación"
+  },
+  {
+   "id": "L009-cache",
+   "input": "tratamiento de aguas de perforación"
+  },
+  {
+   "id": "L013-frio",
+   "input": "levantamiento artificial"
+  },
+  {
+   "id": "L013-cache",
+   "input": "levantamiento artificial"
+  },
+  {
+   "id": "L014-frio",
+   "input": "revestidor"
+  },
+  {
+   "id": "L014-cache",
+   "input": "revestidor"
+  },
+  {
+   "id": "L015-frio",
+   "input": "mecha"
+  },
+  {
+   "id": "L015-cache",
+   "input": "mecha"
+  },
+  {
+   "id": "L016-frio",
+   "input": "cabria"
+  },
+  {
+   "id": "L016-cache",
+   "input": "cabria"
+  },
+  {
+   "id": "L017-frio",
+   "input": "cabrias"
+  },
+  {
+   "id": "L017-cache",
+   "input": "cabrias"
+  },
+  {
+   "id": "L018-frio",
+   "input": "mechurrio"
+  },
+  {
+   "id": "L018-cache",
+   "input": "mechurrio"
+  },
+  {
+   "id": "L019-frio",
+   "input": "macolla"
+  },
+  {
+   "id": "L019-cache",
+   "input": "macolla"
+  },
+  {
+   "id": "L020-frio",
+   "input": "guaya fina"
+  },
+  {
+   "id": "L020-cache",
+   "input": "guaya fina"
+  },
+  {
+   "id": "L021-frio",
+   "input": "guaya eléctrica"
+  },
+  {
+   "id": "L021-cache",
+   "input": "guaya eléctrica"
+  },
+  {
+   "id": "L022-frio",
+   "input": "balancín"
+  },
+  {
+   "id": "L022-cache",
+   "input": "balancín"
+  },
+  {
+   "id": "L023-frio",
+   "input": "camión chupón"
+  },
+  {
+   "id": "L023-cache",
+   "input": "camión chupón"
+  },
+  {
+   "id": "L024-frio",
+   "input": "gandola"
+  },
+  {
+   "id": "L024-cache",
+   "input": "gandola"
+  },
+  {
+   "id": "L025-frio",
+   "input": "mantenimiento de cabrias"
+  },
+  {
+   "id": "L025-cache",
+   "input": "mantenimiento de cabrias"
+  },
+  {
+   "id": "L026-frio",
+   "input": "fabricantes de cabrias"
+  },
+  {
+   "id": "L026-cache",
+   "input": "fabricantes de cabrias"
+  },
+  {
+   "id": "L027-frio",
+   "input": "transporte de gandolas"
+  },
+  {
+   "id": "L027-cache",
+   "input": "transporte de gandolas"
+  },
+  {
+   "id": "L028-frio",
+   "input": "alquiler de gandolas"
+  },
+  {
+   "id": "L028-cache",
+   "input": "alquiler de gandolas"
+  },
+  {
+   "id": "L029-frio",
+   "input": "mantenimiento de levantamiento artificial"
+  },
+  {
+   "id": "L029-cache",
+   "input": "mantenimiento de levantamiento artificial"
+  },
+  {
+   "id": "L031-frio",
+   "input": "servicios petroleros"
+  },
+  {
+   "id": "L031-cache",
+   "input": "servicios petroleros"
+  },
+  {
+   "id": "L032-frio",
+   "input": "construcción"
+  },
+  {
+   "id": "L032-cache",
+   "input": "construcción"
+  },
+  {
+   "id": "L033-frio",
+   "input": "tratamiento de aguas de perforación en el lago"
+  },
+  {
+   "id": "L033-cache",
+   "input": "tratamiento de aguas de perforación en el lago"
+  },
+  {
+   "id": "L034-frio",
+   "input": "empresas que fabriquen y mantengan balancines"
+  },
+  {
+   "id": "L034-cache",
+   "input": "empresas que fabriquen y mantengan balancines"
+  },
+  {
+   "id": "L035-frio",
+   "input": "inspección y mantenimiento de guaya eléctrica"
+  },
+  {
+   "id": "L035-cache",
+   "input": "inspección y mantenimiento de guaya eléctrica"
+  },
+  {
+   "id": "L036-frio",
+   "input": "transporte de crudo por gandola"
+  },
+  {
+   "id": "L036-cache",
+   "input": "transporte de crudo por gandola"
+  },
+  {
+   "id": "L037-frio",
+   "input": "pipeline"
+  },
+  {
+   "id": "L037-cache",
+   "input": "pipeline"
+  },
+  {
+   "id": "L038-frio",
+   "input": "refinery"
+  },
+  {
+   "id": "L038-cache",
+   "input": "refinery"
+  },
+  {
+   "id": "L039-frio",
+   "input": "refinería"
+  },
+  {
+   "id": "L039-cache",
+   "input": "refinería"
+  },
+  {
+   "id": "L040-frio",
+   "input": "drilling"
+  },
+  {
+   "id": "L040-cache",
+   "input": "drilling"
+  },
+  {
+   "id": "L041-frio",
+   "input": "necesito arbolitos para pozos petroleros"
+  },
+  {
+   "id": "L041-cache",
+   "input": "necesito arbolitos para pozos petroleros"
+  },
+  {
+   "id": "L042-frio",
+   "input": "venta de zapatos"
+  },
+  {
+   "id": "L042-cache",
+   "input": "venta de zapatos"
+  },
+  {
+   "id": "E3-A01-frio",
+   "input": "Empresas de perforación"
+  },
+  {
+   "id": "E3-A01-cache",
+   "input": "Empresas de perforación"
+  },
+  {
+   "id": "E3-A02-frio",
+   "input": "balancín"
+  },
+  {
+   "id": "E3-A02-cache",
+   "input": "balancín"
+  },
+  {
+   "id": "E3-A03a-frio",
+   "input": "balacin"
+  },
+  {
+   "id": "E3-A03a-cache",
+   "input": "balacin"
+  },
+  {
+   "id": "E3-A03b-frio",
+   "input": "balancines"
+  },
+  {
+   "id": "E3-A03b-cache",
+   "input": "balancines"
+  },
+  {
+   "id": "E3-A04-frio",
+   "input": "macolla"
+  },
+  {
+   "id": "E3-A04-cache",
+   "input": "macolla"
+  },
+  {
+   "id": "E3-A05-frio",
+   "input": "gandola"
+  },
+  {
+   "id": "E3-A05-cache",
+   "input": "gandola"
+  },
+  {
+   "id": "E3-A06-frio",
+   "input": "camiones de transporte de maquinaria pesada"
+  },
+  {
+   "id": "E3-A06-cache",
+   "input": "camiones de transporte de maquinaria pesada"
+  },
+  {
+   "id": "E3-A08-frio",
+   "input": "International Offshore"
+  },
+  {
+   "id": "E3-A08-cache",
+   "input": "International Offshore"
+  },
+  {
+   "id": "E3-A09-frio",
+   "input": "venta de zapatos"
+  },
+  {
+   "id": "E3-A09-cache",
+   "input": "venta de zapatos"
+  }
+ ],
+ "extra": [
+  {
+   "id": "X-faja",
+   "input": "necesito saber que expresas operan en la faja del orinoco"
+  },
+  {
+   "id": "X-hola",
+   "input": "hola"
+  },
+  {
+   "id": "X-afiliacion",
+   "input": "como me afilio a la camara petrolera"
+  },
+  {
+   "id": "X-autor",
+   "input": "quien te hizo"
+  },
+  {
+   "id": "X-fuera",
+   "input": "zapatos de cuero"
+  },
+  {
+   "id": "X-ambigua",
+   "input": "soldar tuberias de plastico para agua potable"
+  },
+  {
+   "id": "X-costa",
+   "input": "empresas que han trabajado costa afuera"
+  },
+  {
+   "id": "X-ficha",
+   "input": "dame informacion sobre la empresa INELECTRA"
+  },
+  {
+   "id": "X-zona",
+   "input": "busco empresas de inspeccion de tuberias en anzoategui"
+  }
+ ]
+}
