@@ -4,6 +4,7 @@ namespace App\Filament\Resources\EmpresaResource\Pages;
 
 use Filament\Forms;
 use App\Filament\Resources\EmpresaResource;
+use App\Filament\Support\EmpresaProfileFields;
 use App\Models\City;
 use App\Models\Sector;
 use Filament\Resources\Pages\CreateRecord;
@@ -38,6 +39,7 @@ class CreateEmpresa extends CreateRecord
                             return $set($component, mb_strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $state)));
                         }),
                     Forms\Components\TextInput::make('name')->required()->label('Nombre de la empresa')
+                        ->maxLength(EmpresaProfileFields::NAME_MAX_LENGTH)
                         ->afterStateUpdated(function ($component, $state, $set) {
                             return $set($component, mb_strtoupper($state));
                         }),
@@ -62,12 +64,13 @@ class CreateEmpresa extends CreateRecord
                 ->schema([
                     Fieldset::make('Redes sociales')->schema([
                         Forms\Components\TextInput::make('website')->mask('http://**********************************'),
-                        Forms\Components\TextInput::make('linkedin_profile')->mask('@********************'),
-                        Forms\Components\TextInput::make('twitter_profile')->mask('@********************'),
-                        Forms\Components\TextInput::make('instagram_profile')->mask('@********************'),
-                        Forms\Components\TextInput::make('facebook_profile')->mask('@********************'),
-                        Forms\Components\TextInput::make('youtube_profile')->mask('@********************'),
-                        Forms\Components\TextInput::make('otros_profile'),
+                        // TASK-0038 (port de TASK-0037): sin máscara de 20 caracteres y con el límite de la columna (255).
+                        EmpresaProfileFields::link('linkedin_profile'),
+                        EmpresaProfileFields::link('twitter_profile'),
+                        EmpresaProfileFields::link('instagram_profile'),
+                        EmpresaProfileFields::link('facebook_profile'),
+                        EmpresaProfileFields::link('youtube_profile'),
+                        EmpresaProfileFields::link('otros_profile'),
                     ])->columns(['default' => 1, 'md' => 3]),
                 ]),
             Wizard\Step::make('3 - Operaciones')

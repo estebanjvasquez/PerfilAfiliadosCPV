@@ -5,6 +5,7 @@ namespace App\Filament\Resources\EmpresaResource\Pages;
 use Clorure;
 use Filament\Forms;
 use App\Filament\Resources\EmpresaResource;
+use App\Filament\Support\EmpresaProfileFields;
 //use App\Models\City;
 use App\Models\Country;
 use Closure;
@@ -273,6 +274,7 @@ class EditEmpresa extends EditRecord
                         ->columnSpan(['default' => 1, 'md' => 3]),
                     $this->rifField(),
                     Forms\Components\TextInput::make('name')->label(__('Nombre de la empresa'))->required()
+                        ->maxLength(EmpresaProfileFields::NAME_MAX_LENGTH)
                         ->afterStateUpdated(function ($component, $state, $set) {
                             return $set($component, mb_strtoupper($state));
                         }),
@@ -324,18 +326,14 @@ class EditEmpresa extends EditRecord
                             ->dehydrateStateUsing(fn (?string $state, ?Empresa $record): ?string => static::normalizeWebsite($state) === static::normalizeWebsite($record?->website)
                                 ? $record?->website
                                 : static::normalizeWebsite($state)),
-                        Forms\Components\TextInput::make('linkedin_profile')->mask('@********************')
-                            ->label('Perfil de LinkedIn'),
-                        Forms\Components\TextInput::make('twitter_profile')->mask('@********************')
-                            ->label('Perfil de Twitter'),
-                        Forms\Components\TextInput::make('instagram_profile')->mask('@********************')
-                            ->label('Perfil de Instagram'),
-                        Forms\Components\TextInput::make('facebook_profile')->mask('@********************')
-                            ->label('Perfil de Facebook'),
-                        Forms\Components\TextInput::make('youtube_profile')->mask('@********************')
-                            ->label('Youtube'),
+                        // TASK-0038 (port de TASK-0037): sin máscara de 20 caracteres y con el límite de la columna (255).
+                        EmpresaProfileFields::link('linkedin_profile', 'Perfil de LinkedIn'),
+                        EmpresaProfileFields::link('twitter_profile', 'Perfil de Twitter'),
+                        EmpresaProfileFields::link('instagram_profile', 'Perfil de Instagram'),
+                        EmpresaProfileFields::link('facebook_profile', 'Perfil de Facebook'),
+                        EmpresaProfileFields::link('youtube_profile', 'Youtube'),
 
-                        Forms\Components\TextInput::make('otros_profile')->label('Otros'),
+                        EmpresaProfileFields::link('otros_profile', 'Otros'),
                     ])->columns(['default' => 1, 'md' => 3])->id('dos'),
                     //Fieldset::make('Persona Contacto')->schema([]),
                 ]),

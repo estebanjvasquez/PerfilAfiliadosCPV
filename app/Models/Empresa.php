@@ -308,6 +308,17 @@ class Empresa extends Model
     }
 
     /**
+     * Si la empresa tiene al menos una experiencia registrada. No basta con que exista la fila
+     * `experiences`: queda vacía al eliminar la última experiencia (ver Experience::hasEntries()).
+     * Usa la relación ya cargada (withCompletionData()) o la carga una vez, como relationHasAny().
+     * TASK-0038, port de TASK-0036 (`main` `41aaf9c`).
+     */
+    public function hasExperienceEntries(): bool
+    {
+        return $this->experiences->contains(fn (Experience $experience) => $experience->hasEntries());
+    }
+
+    /**
      * Igual que relationHasAny() pero para relaciones hasOne consultadas con
      * withExists('relacion') en vez de eager-load completo.
      */
@@ -430,7 +441,7 @@ class Empresa extends Model
             ],
             EmpresaModuleStatus::MODULE_EXPERIENCIAS => [
                 'label' => EmpresaModuleStatus::MODULES[EmpresaModuleStatus::MODULE_EXPERIENCIAS],
-                'percentage' => ($this->relationHasAny('experiences') || $naFlags[EmpresaModuleStatus::MODULE_EXPERIENCIAS]) ? 100 : 0,
+                'percentage' => ($this->hasExperienceEntries() || $naFlags[EmpresaModuleStatus::MODULE_EXPERIENCIAS]) ? 100 : 0,
                 'detail' => null,
             ],
             EmpresaModuleStatus::MODULE_SOSTENIBILIDAD => [
@@ -462,7 +473,8 @@ class Empresa extends Model
             // puede asociar las filas cargadas a su empresa y la relacion queda vacia para TODAS
             // (bug real encontrado al verificar: sin empresa_id aqui, moduleBreakdown() daba
             // 'experiencias' => 0% para empresas que en realidad SI tenian experiencias).
-            'experiences:id,empresa_id',
+            // TASK-0038: exp_year hace falta para hasExperienceEntries(): el módulo cuenta las entradas, no la fila.
+            'experiences:id,empresa_id,exp_year',
             'sustainabilities:id,empresa_id',
             'moduleStatuses',
         ]);
