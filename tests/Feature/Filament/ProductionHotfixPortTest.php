@@ -139,7 +139,7 @@ class ProductionHotfixPortTest extends TestCase
         ];
 
         Livewire::actingAs($user)->test(EditEmpresa::class, ['record' => $empresa->getRouteKey()])
-            ->fillForm($links + ['city_id' => $this->catalog['city'], 'sector_principal_id' => $this->catalog['sector']])
+            ->fillForm($links + ['city_id' => $this->catalog['city'], 'sector_principal_id' => $this->catalog['sector'], 'status_id' => '1'])
             ->call('save')
             ->assertHasNoFormErrors();
 
@@ -154,7 +154,7 @@ class ProductionHotfixPortTest extends TestCase
         $empresa = $this->companyOf($user);
 
         Livewire::actingAs($user)->test(EditEmpresa::class, ['record' => $empresa->getRouteKey()])
-            ->fillForm(['otros_profile' => 'https://ejemplo.test/'.str_repeat('a', 240), 'city_id' => $this->catalog['city'], 'sector_principal_id' => $this->catalog['sector']])
+            ->fillForm(['otros_profile' => 'https://ejemplo.test/'.str_repeat('a', 240), 'city_id' => $this->catalog['city'], 'sector_principal_id' => $this->catalog['sector'], 'status_id' => '1'])
             ->call('save')
             ->assertHasFormErrors(['otros_profile' => 'max']);
 
