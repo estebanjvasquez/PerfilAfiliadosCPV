@@ -25,6 +25,17 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
+## 2026-12-18: **TASK-0039** — CIRA: voz más cálida y conversacional (A + B), solo en el flujo de CIRA Test — **ASSIGNED** (fuente: instrucción del propietario en el chat, 2026-12-18) ← tarea de esta sesión; TASK-0038 sigue activa para el agente de staging
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0039-cira-warmer-conversational-voice.md`](tasks/0039-cira-warmer-conversational-voice.md) |
+| Flujos | CIRA Test → `zbVLoCdR09IA9yQK` @ `836a1649` (solo staging). Producción (kioscos de `main`) → `Z2OvMPk0zj2MSYwL` @ `706c8ca5`, fuera de alcance. Verificado por la API de n8n el 2026-12-18 |
+| Alcance | A: voz de la plantilla `Format Cards2`. B: `intro`, `enfoque` y `sugerencias` del agente en la misma llamada; prompt sin voseo |
+| Autoriza | Respaldo, copias aisladas, corpus de TASK-0034, publicación solo en `zbVLoCdR09IA9yQK` si cumple los criterios |
+| No autoriza | Flujo de producción, `CIRA_log`, `chat_memory`, votos, Worker, Laravel, `main`, cambio de modelo |
+| Siguiente | Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test. STOP |
+
 ## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **ASSIGNED** (fuente: instrucción del propietario en el chat, 2026-12-18) ← **tarea activa para el agente de staging**
 
 | Campo | Valor |

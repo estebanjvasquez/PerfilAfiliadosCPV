@@ -1,0 +1,87 @@
+# TASK-0039 — CIRA: voz más cálida y conversacional (A + B), solo en el flujo de CIRA Test
+
+| Campo | Valor |
+|---|---|
+| Estado | **ASSIGNED** (2026-12-18) |
+| Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó la respuesta de CIRA a «necesito saber que expresas operan en la faja del orinoco» (CIRA Test, 7,2 s) con la de ChatGPT y pidió que CIRA «interactúe de forma más amigable, cálida y profesional, que la experiencia sea la de un chat de IA, sin perder el enfoque en el perfil de afiliados y la Cámara Petrolera de Venezuela». Eligió las capas **A + B** de la propuesta («si crear la task con A+B para hacer pruebas, verifica a qué flujo se conecta cira-test para no tocar producción»). No hay comentario del Issue #2: este archivo es la referencia versionada |
+| Relación | TASK-0038 sigue siendo la tarea activa del agente de staging; esta tarea no la toca. TASK-0034 (latencia, Worker `03c3ca97`) fija la línea base de latencia: total p50 ~4,2 s en frío |
+
+## Diagnóstico (2026-12-18)
+
+1. En una búsqueda, el modelo solo emite el JSON `{tool, params, humanSummary…}`; todo lo que lee el usuario lo arma la
+   plantilla del nodo `Format Cards2` (base: [`../../cira/task0030/n8n/format_cards2_vistas.js`](../../cira/task0030/n8n/format_cards2_vistas.js)).
+2. La plantilla habla como informe: «empresa(s)», «Solo capacidades», «puntaje», «≈ parecida», la advertencia de
+   experiencias repetida en cada tarjeta, fragmentos en mayúsculas y cortados.
+3. Una pregunta de lugar de operación («operan en la Faja») se trata como búsqueda de producto: abre la vista de
+   capacidades y no da contexto ni sugiere cómo seguir.
+4. El prompt del agente (`Build System Prompt`) está escrito con voseo («elegís», «podés», «vos»), que puede colarse en
+   las respuestas en texto libre (aclaraciones, rechazos). Regla del proyecto: español neutro o venezolano.
+
+## Verificación de flujos (2026-12-18, solo lectura por la API de n8n)
+
+| Cliente | Webhook | Workflow n8n | Estado |
+|---|---|---|---|
+| CIRA Test (`public/cira-test/index.html` en `feature/upgrade-filament-v3` @ `299c47a`, solo staging) | ruta `4882…` | **`zbVLoCdR09IA9yQK` «Chat CIRA V5 - MCP»** | activo, versión `836a1649`, editada 2026-12-18 12:27:33Z |
+| Votos de CIRA Test | ruta `4a8c…` | `iVDEEo0oaEHDOvlp` «CIRA votos (staging)» | activo; fuera de alcance |
+| Kioscos de producción (`public/kiosko-*/bot.html` en `main` @ `7948982`) | ruta `cira…` | **`Z2OvMPk0zj2MSYwL` «Chat CIRA V5»** | activo, versión `706c8ca5`, gpt-5.6-luna + Gemini, sin el Worker MCP |
+
+- Ningún otro workflow referencia el id ni la ruta del webhook de `zbVLoCdR09IA9yQK`. El workflow inactivo
+  `m0B93x2GUX7P8F0X` comparte la ruta de producción, pero está apagado.
+- Compartido entre los dos flujos: la tabla `chat_memory` (memoria por `sessionId`) y el subflujo `CIRA_log`
+  (`TwCZ9EawQGayFxlS`). **No se modifican.** Cambiar nodos propios de `zbVLoCdR09IA9yQK` (prompt, parseo, plantilla)
+  no alcanza a producción.
+- **Discrepancia:** el registro previo daba `zbVLoCdR09IA9yQK` en `b24b8f8d`; hoy está en `836a1649` (12:27:33Z, cambio
+  que no hizo esta tarea). La base de esta tarea es `836a1649`; antes de publicar se compara de nuevo.
+
+## Alcance
+
+### A. Voz de la plantilla (sin llamadas nuevas al modelo)
+
+- Encabezado en lenguaje natural que retoma la necesidad; singular y plural correctos (sin «empresa(s)»).
+- Cada tarjeta explica en una línea, en lenguaje llano, por qué aparece; fragmentos de experiencia sin mayúsculas
+  sostenidas y sin cortes a media palabra.
+- La advertencia de experiencias, una sola vez por vista. Puntaje, tipo de coincidencia y origen, dentro del desplegable.
+- Nombres de vistas más claros. Cierre con 2 o 3 sugerencias clicables (`sendPrompt`), además del voto.
+- Pregunta de lugar de operación («operan en», «trabajan en», «con experiencia en» + zona): la vista de experiencias
+  se abre primero, con un encabezado acorde («registran trabajos en…»).
+- Los mensajes de «sin resultados» y de rechazo, en el mismo tono.
+
+### B. Entrada redactada por el modelo, en la misma llamada
+
+- El agente agrega al JSON `intro` (1 o 2 frases, tono cálido y profesional, tuteo, español neutro o venezolano),
+  `enfoque` (`capacidad` | `experiencia`) y hasta 2 `sugerencias` de refinamiento.
+- `intro` da solo contexto general del término o la zona y dice que revisó el directorio de la Cámara. **Nunca**
+  nombra empresas, cifras, operadoras ni empresas mixtas, ni promete resultados; las empresas las pone la plantilla
+  con los datos devueltos.
+- Si `intro` falta o no pasa la validación del parseo (longitud, sin nombres en mayúsculas, sin cifras), se usa el
+  encabezado de A.
+- El prompt se pasa a español neutro (sin voseo) y se agrega una sección de tono para las respuestas en texto libre.
+
+## Método
+
+1. Respaldo de `zbVLoCdR09IA9yQK` @ `836a1649` en `%USERPROFILE%\.cpv\n8n_backups\` (fuera del repo).
+2. Construcción reproducible desde el respaldo (script en `docs/cira/task0039/`), sin secretos en el repo.
+3. Copia aislada con webhook propio y registro desactivado (método de TASK-0031/0034,
+   [`../../cira/task0031/bench/`](../../cira/task0031/bench/)); corpus de TASK-0034 contra la copia; la copia se
+   desactiva y se borra al terminar.
+4. Criterios para publicar: los mismos resultados (mismas empresas y orden) que la base en todo el corpus; latencia
+   p50 sin aumento mayor de 0,6 s; `intro` sin nombres de empresas ni cifras en todo el corpus; respuestas en texto
+   libre sin voseo.
+5. Si cumple: publicación en `zbVLoCdR09IA9yQK` (solo CIRA Test), con la versión anterior anotada y un rollback
+   probado (PUT del respaldo). Prueba E2E con la consulta de la Faja y otras del corpus.
+
+## Autoriza
+
+Respaldo del flujo de CIRA Test; copias aisladas temporales en n8n; corpus contra la copia; cambios de los nodos
+propios de `zbVLoCdR09IA9yQK` (prompt, parseo, plantilla) y su publicación **solo en ese flujo**, si cumple los
+criterios; documentos y scripts en el repo, sin secretos.
+
+## No autoriza (gates)
+
+El flujo de producción `Z2OvMPk0zj2MSYwL` y los kioscos; `CIRA_log`, `chat_memory` y el flujo de votos; el Worker
+MCP; `feature/upgrade-filament-v3`, `main`, staging (Laravel) y producción; cambiar el modelo. Llevar esto a
+producción es una tarea aparte con autorización expresa.
+
+## Siguiente
+
+Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test (o READY_FOR_REVIEW sin publicar si no cumple). STOP.
