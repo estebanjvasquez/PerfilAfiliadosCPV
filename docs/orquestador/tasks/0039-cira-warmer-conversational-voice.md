@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **A + B: DEPLOYED_FOR_OWNER_UAT en CIRA Test** (2026-12-18; `zbVLoCdR09IA9yQK` 836a1649 → ddc6f128 (A) → db4dfd08 (B en la misma llamada, costo aceptado por el propietario)). B en paralelo: medida, no publicada. Tuteo de la página: rama `fix/cira-test-tuteo`, pendiente de desplegar |
+| Estado | **A + B: DEPLOYED_FOR_OWNER_UAT en CIRA Test** (2026-12-18; `zbVLoCdR09IA9yQK` 836a1649 → ddc6f128 (A) → db4dfd08 (B en la misma llamada, costo aceptado por el propietario)). B en paralelo: medida, no publicada. Tuteo de la página desplegado en staging (`e77af77`) |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó la respuesta de CIRA a «necesito saber que expresas operan en la faja del orinoco» (CIRA Test, 7,2 s) con la de ChatGPT y pidió que CIRA «interactúe de forma más amigable, cálida y profesional, que la experiencia sea la de un chat de IA, sin perder el enfoque en el perfil de afiliados y la Cámara Petrolera de Venezuela». Eligió las capas **A + B** de la propuesta («si crear la task con A+B para hacer pruebas, verifica a qué flujo se conecta cira-test para no tocar producción»). No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | TASK-0038 sigue siendo la tarea activa del agente de staging; esta tarea no la toca. TASK-0034 (latencia, Worker `03c3ca97`) fija la línea base de latencia: total p50 ~4,2 s en frío |
 
@@ -107,9 +107,14 @@ Detalle en [`docs/cira/task0039/RESULTADOS.md`](../../cira/task0039/RESULTADOS.m
 - **Voseo de CIRA Test:** el flujo y el prompt ya no tienen voseo (la única mención es la regla que lo prohíbe). Quedaba
   en los textos fijos de la página: la bienvenida («Probá … usá»), «¿Qué querés probar?», «usá /debug-on» y «acá».
   Corregido en la rama `fix/cira-test-tuteo` (`e77af77`, sobre `feature/upgrade-filament-v3` @ `babdc20`).
-  **Pendiente de desplegar en staging** con autorización del propietario.
+  **Desplegado en staging** (autorizado por el propietario en el chat: «sí», 2026-12-18): avance directo de
+  `feature/upgrade-filament-v3` `babdc20` → **`e77af77`** a las 18:18Z, workflow «Deploy a Contabo» por push; el servidor
+  corre `e77af77` con la imagen `437275e50359`. `/`, `/admin/login` y `/cira-test/` responden 200, y la página sirve
+  «Prueba cualquier consulta o usa…» y «¿Qué quieres probar?», sin «Probá», «usá», «querés» ni «acá».
+  Reversión: en el servidor, `git reset --hard babdc20` y retag de `perfilafiliados-app:pre-t39-babdc20`
+  (`8281a0de9bca`) a `latest`, `docker compose up -d`; o `git revert e77af77` empujado a la rama.
 
 ## Siguiente
 
 1. El propietario prueba A + B en CIRA Test (UAT).
-2. Desplegar `fix/cira-test-tuteo` en staging cuando el propietario lo autorice. STOP.
+2. Sin pendientes técnicos en esta tarea. STOP.

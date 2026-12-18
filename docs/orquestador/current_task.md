@@ -36,7 +36,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | No autoriza | Flujo de producción y su webhook, `CIRA_log`, `chat_memory`, votos, Laravel, `main`, cambio de modelo del agente |
 | Siguiente | Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test. STOP |
 
-## 2026-12-18: **TASK-0039** — CIRA: voz más cálida y conversacional (A + B), solo en el flujo de CIRA Test — **A + B: DEPLOYED_FOR_OWNER_UAT** (`zbVLoCdR09IA9yQK` → db4dfd08; tuteo de la página en `fix/cira-test-tuteo`, sin desplegar; fuente: instrucción del propietario en el chat, 2026-12-18) ; TASK-0038 sigue activa para el agente de staging
+## 2026-12-18: **TASK-0039** — CIRA: voz más cálida y conversacional (A + B), solo en el flujo de CIRA Test — **A + B: DEPLOYED_FOR_OWNER_UAT** (`zbVLoCdR09IA9yQK` → db4dfd08; tuteo de la página desplegado en staging `e77af77`; fuente: instrucción del propietario en el chat, 2026-12-18) ; TASK-0038 sigue activa para el agente de staging
 
 | Campo | Valor |
 |---|---|
@@ -46,7 +46,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Autoriza | Respaldo, copias aisladas, corpus de TASK-0034, publicación solo en `zbVLoCdR09IA9yQK` si cumple los criterios |
 | No autoriza | Flujo de producción, `CIRA_log`, `chat_memory`, votos, Worker, Laravel, `main`, cambio de modelo |
 | Resultado | A+B en la misma llamada: +0,6 a +0,9 s, no publicada. Solo A: +0,02 s, mismo golden, 0 voseo, publicada en CIRA Test. Reversión con `publish_t39.mjs revertir` |
-| Siguiente | UAT del propietario sobre A + B (B en la misma llamada publicada con el costo aceptado). Desplegar `fix/cira-test-tuteo` en staging si el propietario lo autoriza. STOP |
+| Siguiente | UAT del propietario sobre A + B (B en la misma llamada publicada con el costo aceptado). Tuteo de la página desplegado en staging (`e77af77`). STOP |
 
 ## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **DEPLOYED en staging — SMOKE PASS** (2026-12-18; integrar y desplegar autorizado por el propietario en el chat)
 
