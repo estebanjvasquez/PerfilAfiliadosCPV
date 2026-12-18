@@ -20,16 +20,20 @@ if (-not $liveVer -or -not $esperada -or -not "$liveVer".StartsWith($esperada)) 
 
 $ids = @{}
 try {
-  if ($Variants -contains 'P') {
-    node "$Here\build_voz.mjs" $Backup copy "$Scratch\wf_voz.json"
-    if ($LASTEXITCODE) { throw 'build voz' }
-    $wv = Invoke-RestMethod -Method Post -Uri "$base/api/v1/workflows" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([IO.File]::ReadAllBytes("$Scratch\wf_voz.json"))
-    $ids['voz'] = $wv.id
+  $vozUrl = @{}
+  # Cada variante P tiene su copia del flujo de la voz: P = modelo del agente; P-mini y P-nano = gpt-5.4-mini/nano.
+  foreach ($v in @($Variants | Where-Object { $_ -match '^P(-\w+)?$' })) {
+    $env:VOZ_MODEL = switch ($v) { 'P-mini' { 'gpt-5.4-mini' } 'P-nano' { 'gpt-5.4-nano' } default { '' } }
+    node "$Here\build_voz.mjs" $Backup copy "$Scratch\wf_voz_$v.json"
+    if ($LASTEXITCODE) { throw "build voz $v" }
+    $wv = Invoke-RestMethod -Method Post -Uri "$base/api/v1/workflows" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([IO.File]::ReadAllBytes("$Scratch\wf_voz_$v.json"))
+    $ids["voz_$v"] = $wv.id
     Invoke-RestMethod -Method Post -Uri "$base/api/v1/workflows/$($wv.id)/activate" -Headers $h -ContentType 'application/json' -Body '{}' | Out-Null
-    $env:VOZ_URL = "$VozBase/webhook/" + (Get-Content "$Scratch\wf_voz.json.webhook_path.txt")
-    "copia voz = $($wv.id)"
+    $vozUrl[$v] = "$VozBase/webhook/" + (Get-Content "$Scratch\wf_voz_$v.json.webhook_path.txt")
+    "copia voz $v = $($wv.id)"
   }
   foreach ($v in $Variants) {
+    $env:VOZ_URL = $vozUrl[$v]
     node "$Here\build_t39.mjs" $Backup $v copy "$Scratch\wf_$v.json"
     if ($LASTEXITCODE) { throw "build $v" }
     $wf = Invoke-RestMethod -Method Post -Uri "$base/api/v1/workflows" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([IO.File]::ReadAllBytes("$Scratch\wf_$v.json"))
@@ -46,7 +50,7 @@ try {
 } finally {
   foreach ($id in $ids.Values) { Invoke-RestMethod -Method Post -Uri "$base/api/v1/workflows/$id/deactivate" -Headers $h -ContentType 'application/json' -Body '{}' | Out-Null }
 }
-foreach ($v in @($ids.Keys | Where-Object { $_ -ne 'voz' })) {
+foreach ($v in @($ids.Keys | Where-Object { $_ -notlike 'voz_*' })) {
   node "$Repo\docs\cira\task0031\bench\collect.mjs" $ids[$v] "$Scratch\run.json" "$Scratch\col_$v.json"
 }
 foreach ($id in $ids.Values) { $d = Invoke-RestMethod -Method Delete -Uri "$base/api/v1/workflows/$id" -Headers $h; "borrada $($d.id)" }

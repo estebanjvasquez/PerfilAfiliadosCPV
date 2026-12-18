@@ -5,6 +5,7 @@
 // repo porque contiene la ruta del webhook.
 //
 // Uso: node build_voz.mjs <respaldo de zbVLoCdR09IA9yQK> <copy|live> <salida.json>
+//   VOZ_MODEL=gpt-5.4-mini  modelo de la voz (por omisión, el del agente)
 //   VOZ_EXTRA='{...}'  parámetros de la llamada al modelo (por omisión, sin razonamiento: {"reasoning_effort":"none"})
 // Seguridad: el nodo HTTP de CIRA Test envía la credencial del Worker en todos sus ítems (n8n no permite elegirla por
 // ítem). Por eso este flujo solo atiende peticiones locales (Host 127.0.0.1 o localhost), no guarda ejecuciones (las
@@ -18,7 +19,7 @@ const raw = JSON.parse(fs.readFileSync(src, 'utf8'));
 const w = raw.activeVersion ?? raw;
 const model = w.nodes.find((n) => n.name === 'OpenAI Chat Model');
 if (!model?.credentials?.openAiApi) throw new Error('el respaldo no trae la credencial de OpenAI del agente');
-const MODEL = model.parameters.model.value;
+const MODEL = process.env.VOZ_MODEL || model.parameters.model.value; // VOZ_MODEL: otro modelo solo para la voz
 const EXTRA = JSON.parse(process.env.VOZ_EXTRA || '{"reasoning_effort":"none"}');
 
 const SYS = `Eres CIRA, asistente virtual de la Cámara Petrolera de Venezuela. El usuario acaba de buscar en el directorio de empresas afiliadas a la Cámara. El sistema mostrará las empresas reales y sus conteos; tu único trabajo es redactar la apertura de esa respuesta.

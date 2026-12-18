@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [src, variant, mode, out] = process.argv.slice(2);
-if (!['V0', 'A', 'T39', 'P'].includes(variant) || !['copy', 'live'].includes(mode)) throw new Error('uso: <respaldo> <V0|A|T39|P> <copy|live> <salida>');
+if (!(['V0', 'A', 'T39'].includes(variant) || /^P(-\w+)?$/.test(variant)) || !['copy', 'live'].includes(mode)) throw new Error('uso: <respaldo> <V0|A|T39|P> <copy|live> <salida>');
 const raw = JSON.parse(fs.readFileSync(src, 'utf8'));
 const w = raw.activeVersion ?? raw;
 const node = (name) => {
@@ -217,7 +217,7 @@ function patchParallel(vozUrl) {
 		"var VOZ = (function () { try { var v = $('Separar voz').first().json._voz; if (v) return v; } catch (e) {} return parseNode.voz || {}; })();", 'voz en la plantilla');
 }
 
-if (variant === 'P') {
+if (variant.startsWith('P')) { // P, P-mini, P-nano...: el modelo de la voz lo fija su flujo (build_voz.mjs)
 	patchPrompt({ campos: false });
 	patchParse();
 	patchTemplates();

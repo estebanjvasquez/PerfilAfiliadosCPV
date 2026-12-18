@@ -100,4 +100,44 @@ Lo que se comprobó en las copias:
   comprobación de versión de `bench_t39.ps1` no protegía en las rondas 1 a 3. Ahora la lee node. Los respaldos y la
   versión viva coincidían igual: la publicación de A la verificó `publish_t39.mjs`, que sí lee bien.
 
-La decisión sobre cómo seguir con B queda en manos del propietario.
+**Decisión del propietario (chat):** probar un modelo más rápido solo para la voz.
+
+## Ronda 5: B en paralelo con modelos rápidos (no publicada)
+
+Barrido previo en un flujo temporal: 6 consultas × 2 repeticiones, con el prompt de la voz y medido de ida y vuelta.
+Medianas: `gpt-5.4-nano` 1,42 s; `gpt-5.4-mini` 1,64 s; `gpt-4o-mini` 1,68 s; `gpt-4.1-mini` 1,78 s;
+`gpt-6-luna` 1,78 s; `gpt-6.1-terra` 2,61 s. `gpt-6-astra` no admite `reasoning_effort: none`. Después, el
+benchmark completo con las mismas 89 consultas, A y las dos variantes a la vez:
+
+| Medida | A | P-mini (`gpt-5.4-mini`) | P-nano (`gpt-5.4-nano`) |
+|---|---|---|---|
+| p50 n8n, todas | 3,87 s | 4,79 s (**+0,92**) | 4,68 s (**+0,82**) |
+| p50 en frío / con caché | 4,09 / 3,82 s | 4,81 / 5,03 s | 4,98 / 4,69 s |
+| p50 del nodo HTTP (búsqueda, o búsqueda y voz) | 0,85 s | 1,55 s | 1,43 s |
+| Mismas empresas y orden | — | 83/89 | 85/89 |
+| Golden (regla de TASK-0034) | 21/31 | 23/31 | 23/31 |
+| Intro mostrada / descartada | — | 79/79 / 0 | 79/79 / 0 |
+| Voseo | 0 | 0 | 0 |
+
+- **Latencia: ninguna cumple.** La búsqueda del Worker tarda ~0,85 s en la mediana y la voz, incluso con nano, ~1,4 s.
+  En esta ronda A sacó 21/31 en el golden (23 en la ronda 3): esa diferencia es variación entre corridas.
+- **Nombres:** las «intros con nombre de resultado» que marca el evaluador (7 con mini, 18 con nano) son palabras
+  comunes que también aparecen en nombres de empresas («construcción», «levantamiento artificial», «operadores»).
+  Ninguna intro nombra una empresa.
+- **Calidad:** mini redacta casi como el modelo del agente. Nano alarga las frases (pasa de 130 caracteres) y comete
+  errores de hecho: describe las macollas como «estructuras para la conexión de líneas, válvulas y tuberías».
+
+## Conclusión sobre B
+
+Todas las formas medidas de B suman entre +0,6 y +1,6 s en la mediana:
+
+| Forma de B | Costo en la mediana |
+|---|---|
+| En la misma llamada del agente | +0,63 a +0,90 s (frío) |
+| En paralelo, con el modelo del agente | +1,6 s (sonda) |
+| En paralelo, con `gpt-5.4-mini` | +0,92 s |
+| En paralelo, con `gpt-5.4-nano` | +0,82 s |
+
+El piso lo pone la primera respuesta del modelo (~1 s), y la búsqueda ya tarda menos que eso. Con el criterio de
+≤ +0,6 s, B no se publica. Si se acepta el costo, la opción más simple es B en la misma llamada: una sola llamada al
+modelo, sin flujo extra y sin que la credencial del Worker viaje a otro flujo.

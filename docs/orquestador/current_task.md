@@ -35,7 +35,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Autoriza | Respaldo, copias aisladas, corpus de TASK-0034, publicación solo en `zbVLoCdR09IA9yQK` si cumple los criterios |
 | No autoriza | Flujo de producción, `CIRA_log`, `chat_memory`, votos, Worker, Laravel, `main`, cambio de modelo |
 | Resultado | A+B en la misma llamada: +0,6 a +0,9 s, no publicada. Solo A: +0,02 s, mismo golden, 0 voseo, publicada en CIRA Test. Reversión con `publish_t39.mjs revertir` |
-| Siguiente | UAT del propietario sobre A; B como llamada paralela, medida antes de publicarla. STOP |
+| Siguiente | UAT del propietario sobre A. B en paralelo medida: +0,8 a +1,6 s, no publicada; decisión del propietario sobre B. STOP |
 
 ## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **DEPLOYED en staging — SMOKE PASS** (2026-12-18; integrar y desplegar autorizado por el propietario en el chat)
 
