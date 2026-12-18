@@ -25,7 +25,7 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **ASSIGNED** (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado) ← tarea de esta sesión
+## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **IN_PROGRESS**: mapa en borrador sin conectar (Worker `feat/t40-regiones-campos` @ `08d0614`) (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado) ← tarea de esta sesión
 
 | Campo | Valor |
 |---|---|

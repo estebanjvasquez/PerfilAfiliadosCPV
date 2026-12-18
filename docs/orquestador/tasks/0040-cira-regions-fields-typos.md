@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **ASSIGNED** (2026-12-18) |
+| Estado | **IN_PROGRESS** (2026-12-18). Mapa de lugares en borrador, probado (60/60) y **sin conectar ni desplegar**: Worker rama `feat/t40-regiones-campos` @ `08d0614`; revisión en [`docs/cira/task0040/MAPA_LUGARES.md`](../../cira/task0040/MAPA_LUGARES.md) |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó «eperadores en la fala» (errores de escritura intencionales) en CIRA de producción (2 empresas, «Operadores en la Faja del Orinoco») y en CIRA Test (0 resultados, «Operadores en Falcón»): «se supone que estamos trabajando para tener un mejor buscador y me parece que el primero sigue ganando». Después: «sí crea la TASK-0040 y autorizo en el Worker. El mapa por regiones es importante ya que los usuarios pueden hacer así también las búsquedas, también por campos». No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | Sigue a TASK-0039 (voz de CIRA Test, A + B publicadas en `zbVLoCdR09IA9yQK` @ `db4dfd08`). TASK-0038 sigue siendo del agente de staging |
 
@@ -79,6 +79,18 @@
 - `CIRA_log`, `chat_memory`, el flujo de votos.
 - Laravel, `main`, producción.
 - Cambiar el modelo del agente.
+
+## Avance (2026-12-18)
+
+- **Catálogo:** el propietario entregó `CIRA-catalogo-y-casos.json`, con 62 registros, regiones, áreas de la Faja, 1
+  pendiente y 22 casos de prueba. Su alcance dice: «No importar en sistemas activos sin revisión y autorización».
+- **Mapa:** construido en el Worker (`src/lugares/`) como reglas sobre ese catálogo sin cambiarlo. Calibrado en
+  solo lectura con las 961 experiencias de las 92 empresas activas que tienen experiencias; la exportación quedó
+  fuera del repo y se borró del servidor.
+- **Diseño de evidencia:** la sede nunca prueba trabajo en un campo (casos C02, C05 y C10); la evidencia es el texto
+  de las experiencias.
+- **Pendiente:** las decisiones del propietario listadas en `MAPA_LUGARES.md` y, después, conectar el mapa a la
+  búsqueda (parámetro `lugar`), al prompt y al respaldo sin ubicación, y medir.
 
 ## Siguiente
 
