@@ -3,9 +3,9 @@
 **Fecha:** 2026-12-18. **Para:** el agente que trabaja en staging (`feature/upgrade-filament-v3`, Filament v3, Laravel 12,
 PostgreSQL, pruebas.camarapetrolera.app).
 
-**Qué es esto:** un registro, no una asignación. Portar estas correcciones a staging requiere una tarea asignada por el
-propietario. Hay que hacerlo antes del corte a producción previsto para el 2027-01-30. Si no, el corte vuelve a llevar los
-defectos a producción.
+**Qué es esto:** el contexto de **[TASK-0038](tasks/0038-staging-port-prod-hotfixes.md)**, asignada por el propietario el
+2026-12-18. El alcance, lo que autoriza y los gates están en el archivo de la tarea. Hay que hacerlo antes del corte a
+producción previsto para el 2027-01-30. Si no, el corte vuelve a llevar los defectos a producción.
 
 ## Contexto
 

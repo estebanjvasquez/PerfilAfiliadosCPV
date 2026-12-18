@@ -25,7 +25,19 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **EN PRODUCCIÓN — SMOKE PASS** (`7948982`; 2026-12-18, la empresa 141 confirma que ya no tiene el error 500) (fuente: reporte del propietario en el chat + `laravel.log` de producción)
+## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **ASSIGNED** (fuente: instrucción del propietario en el chat, 2026-12-18) ← **tarea activa para el agente de staging**
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0038-staging-port-prod-hotfixes.md`](tasks/0038-staging-port-prod-hotfixes.md) |
+| Contexto | [`PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md) |
+| Base | `origin/feature/upgrade-filament-v3` @ `299c47a` (= staging) |
+| Alcance | A: completado de «Experiencia relevante» por entradas (port de `41aaf9c`). B: enlaces del perfil sin máscara de 20, con `maxLength` y una migración a 255 (port de `7948982`). C: preflight de solo lectura del esquema y de las vistas dependientes en PostgreSQL |
+| Autoriza | Rama, pruebas que fallan antes, corrección, migración como código, runner aislado, push de la rama, lecturas del esquema, ensayo en una copia aislada |
+| No autoriza | Integrar en `feature/upgrade-filament-v3`, desplegar en staging, DDL en la BD de staging, producción y `main`, datos de afiliados, n8n y Worker |
+| Siguiente | Ejecutar y llegar a READY_FOR_REVIEW. STOP |
+
+## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **EN PRODUCCIÓN — SMOKE PASS** (cPanel: último SHA desplegado `7948982`, 18/12/2026 12:47:16; la empresa 141 confirma que ya no tiene el error 500) (fuente: reporte del propietario en el chat + `laravel.log` de producción)
 
 | Campo | Valor |
 |---|---|
@@ -33,7 +45,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Rama | `hotfix/prod-profile-link-lengths` desde `main` `41aaf9c`: fails-before `f1f22c6`, corrección `7948982` (incluye migración) |
 | Runbook | [`../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md`](../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md) |
 | Producción | Solo `otros_profile` estaba en `VARCHAR(20)`; las otras cinco ya eran 255 por un cambio manual fuera de las migraciones |
-| **Para staging** | [`PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md): staging (`299c47a`) tiene TASK-0035 y le faltan TASK-0036 y TASK-0037. Port sin asignar, necesario antes del corte del 2027-01-30 |
+| **Para staging** | [`PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md): staging (`299c47a`) tiene TASK-0035 y le faltan TASK-0036 y TASK-0037. Port asignado como **TASK-0038** |
 | Siguiente | Cerrada en producción |
 
 ## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **DEPLOYED — SMOKE PASS** (`41aaf9c` en producción; empresa 141 en 0 %) (fuente: instrucción del propietario en el chat)
