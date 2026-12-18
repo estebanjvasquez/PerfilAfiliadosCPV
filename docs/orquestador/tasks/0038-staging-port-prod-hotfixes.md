@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **READY_FOR_REVIEW** (2026-12-18; acta al final). Rama `fix/staging-port-prod-hotfixes` @ `babdc20`, sin integrar ni desplegar |
+| Estado | **DEPLOYED en staging, smoke PASS** (2026-12-18). `feature/upgrade-filament-v3` `299c47a` → `babdc20`, workflow `50348821304`, migración a 255 en el batch 68. Acta y despliegue al final |
 | Fuente | Chat de Claude Code, 2026-12-18. Instrucción del propietario: «deja listo para que el agente de staging pueda iniciar la tarea». No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Contexto | [`../PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](../PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md): qué se corrigió en producción, el estado de staging y las lecciones aprendidas |
 | Base | `origin/feature/upgrade-filament-v3` @ `299c47a` (= staging, revisado el 2026-12-18). Antes de empezar, comprobar que sigue siendo el HEAD |
@@ -159,3 +159,32 @@ En las tres corridas, staging respondió 200 antes y después, y no quedó ning�
 2. Desplegar en staging. Incluye `migrate --force` (DDL sobre la BD compartida, a 255), respaldo, SHA y workflow, y smoke con una empresa de prueba: guardar un enlace largo y comprobar el completado de experiencias.
 
 **Estado: READY_FOR_REVIEW. STOP.**
+
+## Despliegue en staging (2026-12-18, autorizado por el propietario en el chat: «si, integra y despliega en staging») — DEPLOYED, smoke PASS
+
+| Paso | Resultado |
+|---|---|
+| Respaldo | `/root/backups/t38-20261218T172310Z`, con permisos 700/600 y fuera de git: `.env`, imagen `perfilafiliados-app:pre-t38-299c47a` (`467d060704c4`), `pg_dump -Fc -n public` (21,5 MB, 1181 entradas, 0 errores) y `pg_dump -Fc -t public.empresas`, con sha256. Antes del despliegue: columnas en `varchar(20)`, migraciones `67 140` (batch y total) y 407 empresas |
+| Integración | Avance directo de `feature/upgrade-filament-v3`: `299c47a` → **`babdc20`**. Sin commit de merge ni *force-push* |
+| Workflow | `Deploy a Contabo` run `50348821304`, **success**, de 17:23:42Z a 17:24:53Z |
+| Servidor | HEAD `babdc20`; imagen nueva `8281a0de9bca`; sin mantenimiento; 0 errores en `laravel.log` |
+| Migración | `2026_12_17_000001_widen_empresas_profile_link_columns` en el batch 68 (`68 141`); 0 pendientes; seis columnas `character varying(255)` que admiten NULL; siguen las 407 empresas |
+| Rutas | `/`, `/admin/login` y `/admin/register` responden 200 |
+| Smoke | Empresa de prueba «ZZZ» dentro de una transacción que siempre se revierte. Resultado: **7/7 PASS** (detalle abajo) |
+
+Detalle del smoke:
+- Guardó un enlace de 53 caracteres en «Otros» y uno largo en LinkedIn.
+- Experiencias: 0 % sin fila, 0 % con la fila vacía y 100 % con una entrada, tanto para una empresa como en bloque.
+- El caché de completado sigue al cálculo.
+- El campo queda sin máscara y con un máximo de 255.
+- Hay 1 empresa real con fila de experiencias y el módulo en 0, como anticipaba P8. Su `completion_percentage` lo corrige la reconciliación programada de cada 15 minutos.
+- Después del ROLLBACK quedan 0 empresas de prueba.
+
+**Reversión**
+- **R1, inmediata:** en el servidor, `git reset --hard 299c47a`; retag de `pre-t38-299c47a` a `latest`; `docker compose up -d`; `config:cache` y `view:cache`; reload de nginx.
+- **Columnas:** pueden quedarse en 255, porque el código anterior funciona igual con columnas anchas. Si hiciera falta bajarlas, la migración tiene un `down()` que se niega cuando un enlace pasa de 20 caracteres.
+- **R2, persistente:** `git revert` de `299c47a..babdc20` empujado a la rama, sin *force-push*.
+
+**Pendientes del propietario (datos de afiliados, fuera del alcance):** pedir a las 27 empresas de P6 que vuelvan a cargar los enlaces que la máscara cortó. Las observaciones fuera de alcance del acta siguen abiertas.
+
+**Estado: DEPLOYED en staging, smoke PASS. STOP.**

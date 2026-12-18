@@ -36,7 +36,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | No autoriza | Flujo de producción, `CIRA_log`, `chat_memory`, votos, Worker, Laravel, `main`, cambio de modelo |
 | Siguiente | Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test. STOP |
 
-## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **READY_FOR_REVIEW** (2026-12-18; fuente: instrucción del propietario en el chat)
+## 2026-12-18: **TASK-0038** — Staging: port de los *hotfixes* de producción de diciembre — **DEPLOYED en staging — SMOKE PASS** (2026-12-18; integrar y desplegar autorizado por el propietario en el chat)
 
 | Campo | Valor |
 |---|---|
@@ -46,9 +46,10 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Alcance | A: completado de «Experiencia relevante» por entradas (port de `41aaf9c`). B: enlaces del perfil sin máscara de 20, con `maxLength` y una migración a 255 (port de `7948982`). C: preflight de solo lectura del esquema y de las vistas dependientes en PostgreSQL |
 | Autoriza | Rama, pruebas que fallan antes, corrección, migración como código, runner aislado, push de la rama, lecturas del esquema, ensayo en una copia aislada |
 | No autoriza | Integrar en `feature/upgrade-filament-v3`, desplegar en staging, DDL en la BD de staging, producción y `main`, datos de afiliados, n8n y Worker |
-| Rama | `fix/staging-port-prod-hotfixes` @ `babdc20` (publicada; sin integrar ni desplegar). Corrección en `b889b65`; la migración es idéntica a la de `main` |
+| Rama | `fix/staging-port-prod-hotfixes` @ `babdc20`, integrada por avance directo: `feature/upgrade-filament-v3` `299c47a` → **`babdc20`**. Corrección en `b889b65`; la migración es idéntica a la de `main` |
 | Evidencia | Preflight de solo lectura: las seis columnas en `varchar(20)`, sin deriva ni vistas dependientes; 27 de 407 empresas con enlaces de exactamente 20 caracteres; 1 empresa baja a 0 % en experiencias. Fails-before RED en 12 de 12 pruebas, reproduce el error de PostgreSQL. Suite completa GREEN: 855 pruebas. Ensayo up/down/reaplicación en PostgreSQL aislado: PASS. Detalle en el acta del archivo de la tarea |
-| Siguiente | **Gates del propietario:** integrar en `feature/upgrade-filament-v3` y desplegar en staging con `migrate --force`, respaldo y smoke. STOP |
+| Despliegue | Workflow `50348821304` success. Migración en el batch 68: seis columnas en 255. Smoke 7/7 PASS con una empresa ZZZ y ROLLBACK. Respaldo `/root/backups/t38-20261218T172310Z`; reversión con la imagen `pre-t38-299c47a` |
+| Siguiente | Cerrada en staging. Pendiente del propietario: las 27 empresas con enlaces cortados en 20. STOP |
 
 ## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **EN PRODUCCIÓN — SMOKE PASS** (cPanel: último SHA desplegado `7948982`, 18/12/2026 12:47:16; la empresa 141 confirma que ya no tiene el error 500) (fuente: reporte del propietario en el chat + `laravel.log` de producción)
 
