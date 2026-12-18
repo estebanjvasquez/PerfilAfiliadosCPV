@@ -25,14 +25,16 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **MERGED A `main` (`7948982`, 2026-12-18) — DEPLOY PENDIENTE** (fuente: reporte del propietario en el chat + `laravel.log` de producción)
+## 2026-12-17: **TASK-0037** — Hotfix de producción: error 500 al guardar el perfil con un enlace largo — **EN PRODUCCIÓN — SMOKE PASS** (`7948982`; 2026-12-18, la empresa 141 confirma que ya no tiene el error 500) (fuente: reporte del propietario en el chat + `laravel.log` de producción)
 
 | Campo | Valor |
 |---|---|
 | Archivo | [`tasks/0037-prod-profile-link-lengths-hotfix.md`](tasks/0037-prod-profile-link-lengths-hotfix.md) |
 | Rama | `hotfix/prod-profile-link-lengths` desde `main` `41aaf9c`: fails-before `f1f22c6`, corrección `7948982` (incluye migración) |
 | Runbook | [`../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md`](../deploy/HOTFIX_PRODUCCION_ENLACES_PERFIL_2026-12-17.md) |
-| Siguiente | Despliegue en cPanel y smoke por el propietario (SQL manual equivalente en el runbook). STOP |
+| Producción | Solo `otros_profile` estaba en `VARCHAR(20)`; las otras cinco ya eran 255 por un cambio manual fuera de las migraciones |
+| **Para staging** | [`PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md): staging (`299c47a`) tiene TASK-0035 y le faltan TASK-0036 y TASK-0037. Port sin asignar, necesario antes del corte del 2027-01-30 |
+| Siguiente | Cerrada en producción |
 
 ## 2026-12-17: **TASK-0036** — Hotfix de producción: completado de «Experiencia relevante», limpieza de la empresa 141 y consulta de duplicados — **DEPLOYED — SMOKE PASS** (`41aaf9c` en producción; empresa 141 en 0 %) (fuente: instrucción del propietario en el chat)
 

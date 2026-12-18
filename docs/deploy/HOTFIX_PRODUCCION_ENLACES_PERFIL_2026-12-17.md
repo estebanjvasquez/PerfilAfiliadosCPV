@@ -1,7 +1,9 @@
 # Hotfix de producción: error 500 al guardar el perfil con un enlace largo (TASK-0037)
 
 **Paquete preparado:** 2026-12-17. **Estado:** **merge a `main` hecho el 2026-12-18** con autorización del propietario
-(*fast-forward* `41aaf9c` → `7948982`, push a GitHub); **despliegue en cPanel pendiente del propietario**. Trae una
+(*fast-forward* `41aaf9c` → `7948982`, push a GitHub). **En producción, smoke PASS:** el 2026-12-18 la empresa 141
+confirmó que ya no tiene el error 500. Port a staging:
+[`../orquestador/PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](../orquestador/PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md). Trae una
 **migración**: el despliegue de cPanel la aplica con `php artisan migrate --force`.
 
 ## Causa (confirmada con `laravel.log` de producción)
