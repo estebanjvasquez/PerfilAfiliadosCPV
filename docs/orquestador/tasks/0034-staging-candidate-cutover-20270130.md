@@ -35,3 +35,7 @@
   - Propuesta → tarjeta por el recorrido completo: visible en la primera consulta en 4 de 5 rondas; si la misma consulta se hizo en el último minuto, hasta ~60 s por el caché de Hyperdrive.
   - Todo retirado a las 21:40Z: puerto cerrado, Hyperdrive borrado, copias borradas; Worker en vivo `ad065139`.
   - Acta §5g y §6 n.º 3 y n.º 11; Issue #2 `7821988437`.
+- Decisión del propietario (2026-12-18): se acepta el caché de ~60 s. El nuevo encargo es acelerar el flujo y evaluar n8n en el VPS y la búsqueda con cuatro señales. Evaluación sin cambios en vivo: `docs/cira/task0034/EVALUACION_LATENCIA_Y_SENALES.md`.
+  - El Worker llamado desde el VPS tarda 0,44 s en frío (p50), frente a 2,56 s llamado desde n8n en Europa.
+  - Opciones: A (n8n en el VPS, total estimado ≈2,5–3 s) y B (ubicar el Worker cerca de la base, ≈3,2–3,5 s), frente a 4,85 s de hoy. C (cuatro señales) va en el arnés aislado con benchmark.
+  - Pendiente de autorización.
