@@ -1,6 +1,7 @@
 # Hotfix de producción: error 500 al guardar el perfil con un enlace largo (TASK-0037)
 
-**Paquete preparado:** 2026-12-17. **Estado:** listo para revisión, **sin merge a `main` y sin despliegue**. Trae una
+**Paquete preparado:** 2026-12-17. **Estado:** **merge a `main` hecho el 2026-12-18** con autorización del propietario
+(*fast-forward* `41aaf9c` → `7948982`, push a GitHub); **despliegue en cPanel pendiente del propietario**. Trae una
 **migración**: el despliegue de cPanel la aplica con `php artisan migrate --force`.
 
 ## Causa (confirmada con `laravel.log` de producción)
@@ -52,12 +53,60 @@ que **corta los enlaces sin avisar** (`https://www.linkedin`). Afecta a cualquie
    ORDER BY ORDINAL_POSITION;
    ```
 3. Respaldar la tabla `empresas` (phpMyAdmin → Exportar).
-4. Merge a `main` (*fast-forward* de `41aaf9c` a `7948982`) y, en cPanel, «Update from Remote» + «Deploy HEAD Commit». En el log,
+4. ~~Merge a `main` (*fast-forward* de `41aaf9c` a `7948982`)~~ (hecho el 2026-12-18) y, en cPanel, «Update from Remote» + «Deploy HEAD Commit». En el log,
    `migrate --force` debe mostrar **una sola** migración: `2026_12_17_000001_widen_empresas_profile_link_columns`.
 5. Repetir la consulta del paso 2: 6 filas `varchar(255)`, con el mismo juego de caracteres y la misma colación.
 6. Smoke: en la empresa 141, paso «Datos de contacto», poner el enlace de WhatsApp en «Otros» y un enlace completo de
    LinkedIn, y guardar. Debe guardar sin error y los enlaces deben quedar completos. Pedir después al usuario de la empresa
    que repita su cambio de teléfono, que se perdió con el error.
+
+## SQL manual equivalente a la migración (opcional)
+
+Solo si se prefiere aplicar el cambio a mano en phpMyAdmin en lugar de dejarlo al `migrate --force` del despliegue. Debe ejecutarse
+**antes** de desplegar, después del respaldo del paso 3. El código anterior funciona igual con las columnas anchas.
+
+- **Juego de caracteres y colación:** usar los que muestre la comprobación del paso 2. Abajo van `utf8mb4` y
+  `utf8mb4_unicode_ci`, los de `config/database.php`.
+- **Registro en `migrations`:** el `INSERT` registra la migración en el lote siguiente, para que el despliegue no la repita.
+  Repetirla tampoco haría daño. Si la migración ya está registrada, el `INSERT` no inserta nada.
+
+Probado el 2026-12-18 en un MySQL 8.0 desechable en modo estricto:
+- antes del cambio, el `UPDATE` con el enlace de 53 caracteres da 1406;
+- después del cambio, las seis columnas quedan en `varchar(255)`, `utf8mb4_unicode_ci`, `NULL`, los datos quedan intactos y el
+  enlace de 53 caracteres se guarda;
+- ejecutado dos veces, la migración queda registrada una sola vez.
+
+```sql
+ALTER TABLE `empresas`
+  MODIFY `linkedin_profile`  VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `twitter_profile`   VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `instagram_profile` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `facebook_profile`  VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `youtube_profile`   VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `otros_profile`     VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL;
+
+INSERT INTO `migrations` (`migration`, `batch`)
+SELECT '2026_12_17_000001_widen_empresas_profile_link_columns', MAX(`batch`) + 1
+FROM `migrations`
+HAVING SUM(`migration` = '2026_12_17_000001_widen_empresas_profile_link_columns') = 0;
+```
+
+Reversión manual, solo si la primera consulta da 0. Si da más de 0, alguna empresa ya guardó un enlace largo y volver a 20
+fallaría en modo estricto:
+```sql
+SELECT COUNT(*) FROM empresas
+WHERE CHAR_LENGTH(linkedin_profile) > 20 OR CHAR_LENGTH(twitter_profile) > 20 OR CHAR_LENGTH(instagram_profile) > 20
+   OR CHAR_LENGTH(facebook_profile) > 20 OR CHAR_LENGTH(youtube_profile) > 20 OR CHAR_LENGTH(otros_profile) > 20;
+
+ALTER TABLE `empresas`
+  MODIFY `linkedin_profile`  VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `twitter_profile`   VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `instagram_profile` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `facebook_profile`  VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `youtube_profile`   VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  MODIFY `otros_profile`     VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL;
+DELETE FROM `migrations` WHERE `migration` = '2026_12_17_000001_widen_empresas_profile_link_columns';
+```
 
 ## Después del despliegue (opcional, solo lectura)
 

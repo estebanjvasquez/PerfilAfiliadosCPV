@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → **READY_FOR_REVIEW — SIN MERGE NI DEPLOY** (2026-12-17) |
+| Estado | ~~ASSIGNED~~ → ~~IN_PROGRESS~~ → ~~READY_FOR_REVIEW~~ (2026-12-17) → **MERGED A `main` — DEPLOY PENDIENTE** (2026-12-18: el propietario autorizó en el chat «si, haz el merge y push»; *fast-forward* `41aaf9c` → `7948982`, push a GitHub) |
 | Fuente | Chat de Claude Code, 2026-12-17. El propietario reportó que el usuario de la empresa 141 recibe un error 500 al guardar su perfil. Se diagnosticó con el `laravel.log` de producción que aportó el propietario (`1406 Data too long for column 'otros_profile'`). El propietario aprobó preparar el paquete («si»). No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Antecedentes | TASK-0035 y TASK-0036 (cerradas, en producción) |
 | Autoriza | Rama desde `main` con migración, formularios y prueba; push de la rama; pruebas en contenedores locales desechables |
@@ -28,4 +28,5 @@ despliegue.
 
 ## Siguiente
 
-Revisión del propietario. Merge a `main` y despliegue solo con su autorización expresa. STOP.
+Despliegue en cPanel y smoke por el propietario. Si se prefiere aplicar el cambio a mano, el runbook trae el SQL equivalente,
+probado en MySQL 8.0, con el registro en `migrations` para que el despliegue no repita la migración. STOP.
