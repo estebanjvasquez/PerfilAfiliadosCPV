@@ -145,3 +145,26 @@ Hoy el Worker calcula **11 listas por frase** (TASK-0028, «Matriz fuente → co
    - después, medir en staging.
 2. **Cuatro señales:** no adoptar la variante actual. Si se mantiene el objetivo, recalibrar las compuertas y medir de nuevo.
 3. **Opción A**, solo si el propietario la pide: n8n temporal en el VPS, con copia aislada del flujo, A/B y retiro al terminar. Con B aplicada, A ahorraría sobre todo la memoria del agente y los viajes a OpenAI.
+
+## 8. Opción B aplicada en vivo (2026-12-18, autorizada por el propietario)
+
+**Despliegue**
+- Worker `ad065139` → **`03c3ca97`**.
+- Mismo código (`d836042`); se agregó `[placement] region = "aws:us-west-2"` en el commit local `e33147f` del repositorio del Worker.
+- La cabecera `cf-placement: remote-SEA` confirma que se ejecuta en Seattle.
+- Sin token, la respuesta sigue siendo 401.
+
+**Prueba de humo en vivo.** Se usó una copia aislada del flujo de staging `b24b8f8d`, con el registro desactivado y apuntando al Worker en vivo.
+
+| Consulta | Resultados (esperado) | Worker | Total |
+|---|---|---|---|
+| revestidor | 9 (9) | 1,03 s | 7,2 s |
+| balancín | 4 (4) | 0,73 s | 6,8 s |
+| macolla | 13 (13) | 0,87 s | 7,1 s |
+| venta de zapatos | 0, mensaje fuera del sector (0) | 0,69 s | 6,6 s |
+
+El Worker bajó de ≈2,5 s a 0,7–1,0 s. En esas cuatro ejecuciones el modelo de OpenAI tardó 4,3–4,7 s, frente a 1,5 s de mediana en el A/B. Esa variación es del proveedor, no del Worker.
+
+**Reversión.** Quitar el bloque `[placement]` y ejecutar `wrangler deploy` desde el mismo código. `wrangler rollback` a `ad065139` también sirve, pero la documentación no aclara si la ubicación va por versión; por eso es preferible volver a desplegar sin el bloque.
+
+**Producción no se afecta:** su flujo de CIRA usa MySQL y no llama al Worker.

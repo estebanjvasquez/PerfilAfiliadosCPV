@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-16 |
 | Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
-| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g), `7839883296` (latencia B y C) |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g), `7839883296` (latencia B y C), `7840063071` (B en vivo) |
 | Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
 
 ## 1. Versiones antes y después
@@ -12,7 +12,7 @@
 | Componente | Antes | Después | Reversión |
 |---|---|---|---|
 | Laravel (staging) | `0716be5` | `3b1ec54` (workflow `49849422376`), luego `299c47a` (workflow `49873047776`, alta manual con correo de verificación) | imágenes `pre-t34-0716be5` y `pre-t34b-3b1ec54` + respaldo `t34-20261216T162235Z` en el servidor |
-| Worker CIRA | `ad065139` | `ad065139` (sin cambios) | versión `8ce4e0ff` (código `4599217`), ensayada 32/32 |
+| Worker CIRA | `ad065139` | `03c3ca97` (2026-12-18: mismo código `d836042`, con ubicación cerca de la base; §6 de la evaluación de latencia) | versión `8ce4e0ff` (código `4599217`), ensayada 32/32 |
 | n8n CIRA Test (staging) | `2edd390a` | `7147cdc4`, luego `b24b8f8d` (sin aprendizajes, §5d) | respaldos previos fuera del repositorio; cada PUT se ensayó en una copia inactiva |
 | n8n CIRA producción (sitio de la Cámara) | `d6baef2f` | `d7ce40c7`, luego `706c8ca5` (sin aprendizajes, §5d) | respaldos previos fuera del repositorio |
 | n8n copia duplicada (producción) | activa | desactivada | reactivar |

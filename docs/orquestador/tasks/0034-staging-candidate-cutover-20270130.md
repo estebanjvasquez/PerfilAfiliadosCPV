@@ -43,3 +43,6 @@
   - B (placement `aws:us-west-2`, cerca de la base): Worker en frío 2,51 → 0,68 s; total en n8n en frío 5,79 → 4,79 s; resultados idénticos (67/67).
   - C (cuatro señales): golden 22 → 20 PASS (5 casos peores, 1 mejor), E3 9/9. No se recomienda sin recalibrar las compuertas; rama local `exp/t34-cuatro-senales`, sin publicar.
   - Issue #2 `7839883296`. Siguiente paso: B en vivo, pendiente de autorización.
+- Opción B en vivo (2026-12-18, autorizada por el propietario). Worker `ad065139` → `03c3ca97`: mismo código `d836042` con `[placement] region="aws:us-west-2"` (commit local `e33147f`); `cf-placement: remote-SEA`.
+  - Prueba de humo en copia aislada: 4/4 con los conteos esperados; Worker en 0,7–1,0 s.
+  - Reversión: desplegar sin el bloque `[placement]`. Issue #2 `7840063071`.
