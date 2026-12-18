@@ -94,7 +94,7 @@
 
   <div class="banner">
     🧪 <strong>Ambiente de pruebas — Fase MCP-2</strong>: conectado al flujo clonado de n8n
-    ("Chat CIRA V5 - MCP"), no al bot de producción. Las conversaciones acá no las ve ningún
+    ("Chat CIRA V5 - MCP"), no al bot de producción. Las conversaciones aquí no las ve ningún
     visitante real del sitio.
   </div>
 
@@ -158,7 +158,7 @@
     sid = newSid();
     renderSid();
     msgs.innerHTML = "";
-    addBot("Conversación reiniciada. ¿Qué querés probar?", null);
+    addBot("Conversación reiniciada. ¿Qué quieres probar?", null);
   };
 
   var QUICK_PROMPTS = [
@@ -482,7 +482,7 @@
         body: JSON.stringify({ query: text })
       });
       if(r.status === 401){
-        addBot("🔧 DEBUG: la clave guardada dejó de ser válida - usá /debug-on [clave] de nuevo.", "error");
+        addBot("🔧 DEBUG: la clave guardada dejó de ser válida: usa /debug-on [clave] de nuevo.", "error");
         sessionStorage.removeItem(DEBUG_KEY);
         return;
       }
@@ -547,7 +547,7 @@
   });
 
   refreshDebugBadge();
-  addBot("¡Hola! Este es el entorno de pruebas del flujo MCP-2. Probá cualquier consulta o usá los atajos de arriba. Comandos: /debug-on [clave], /debug-off, /debug-status.", null);
+  addBot("¡Hola! Este es el entorno de pruebas del flujo MCP-2. Prueba cualquier consulta o usa los atajos de arriba. Comandos: /debug-on [clave], /debug-off, /debug-status.", null);
 })();
 </script>
 </body>
