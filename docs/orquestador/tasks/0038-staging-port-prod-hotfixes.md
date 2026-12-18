@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **ASSIGNED** (2026-12-18) |
+| Estado | **READY_FOR_REVIEW** (2026-12-18; acta al final). Rama `fix/staging-port-prod-hotfixes` @ `babdc20`, sin integrar ni desplegar |
 | Fuente | Chat de Claude Code, 2026-12-18. Instrucción del propietario: «deja listo para que el agente de staging pueda iniciar la tarea». No hay comentario del Issue #2 asignado: este archivo es la referencia versionada |
 | Contexto | [`../PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md`](../PORT_STAGING_HOTFIXES_PRODUCCION_2026-12.md): qué se corrigió en producción, el estado de staging y las lecciones aprendidas |
 | Base | `origin/feature/upgrade-filament-v3` @ `299c47a` (= staging, revisado el 2026-12-18). Antes de empezar, comprobar que sigue siendo el HEAD |
@@ -88,3 +88,74 @@ Esa propuesta necesita su propio gate.
 - **Cierre:** un acta en este archivo y un bloque en `current_task.md`. Luego **READY_FOR_REVIEW** y STOP. Integrar y
   desplegar en staging requiere la autorización expresa del propietario. Por la migración, eso incluye respaldo, `SHA` y
   workflow, y smoke en staging con una empresa de prueba.
+
+## Acta de ejecución (2026-12-18) — READY_FOR_REVIEW
+
+**Rama:** `fix/staging-port-prod-hotfixes`, creada desde `origin/feature/upgrade-filament-v3` @ `299c47a`. Se comprobó que seguía siendo el HEAD. La rama está publicada; no se integró ni se desplegó.
+
+| Commit | Contenido |
+|---|---|
+| `c2da48c` | Pruebas que fallan antes y el preflight de solo lectura (`docs/deploy/preflight_task_0038.sql`) |
+| `b4327c5` | Las pruebas de guardado completan `status_id`, que el formulario exige |
+| `a4b0e4b` | Prueba: el porcentaje guardado sigue al cálculo cuando la fila de experiencias queda vacía |
+| `b889b65` | **Corrección** (A + B) y migración |
+| `babdc20` | Ensayo de la migración en PostgreSQL |
+
+### C. Preflight de solo lectura en la BD de staging
+
+Se ejecutó con `run_readonly_preflight.php`: transacción READ ONLY y ROLLBACK, a las 16:45Z. Resultado `COMPATIBLE`, código 0.
+
+| Bloque | Resultado |
+|---|---|
+| P2 tipos | Las seis columnas `*_profile` son `character varying(20)` y admiten NULL. **No hay deriva**, a diferencia de producción |
+| P3 `name` | `character varying(100)` |
+| P4 y P5 vistas | 0 dependencias, ni en `information_schema` ni en el catálogo (incluye las materializadas) |
+| P6 enlaces de 20 | 27 de 407 empresas tienen al menos un enlace de exactamente 20 caracteres: LinkedIn 18, Instagram 14, Facebook 11, YouTube 5, Twitter 2, Otros 0. Ningún valor pasa de 20 |
+| P7 migración | No está registrada. La última registrada es `2026_12_07_140100` |
+| P8 experiencias | `exp_year` es `json`, en 95 filas y 95 empresas. **1 empresa** tiene la fila vacía sin «no aplica» y pasará de 100 % a 0 % en el módulo |
+
+### Corrección
+
+**A. Experiencias.**
+- Se agregaron `Experience::hasEntries()` y `Empresa::hasExperienceEntries()`. `moduleBreakdown()` usa `hasExperienceEntries()` en lugar de `relationHasAny('experiences')`.
+- **Diferencia con `main`:** en staging, `withCompletionData()` cargaba `experiences:id,empresa_id`. Ahora también carga `exp_year`; sin él, los reportes y Gerencia darían 0 % a todas las empresas.
+- No hay otros sitios que calculen este módulo. El caché `completion_percentage` se recalcula con `EmpresaCompletionObserver` al guardar la fila, y la reconciliación de cada 15 minutos corrige el de la empresa de P8.
+
+**B. Enlaces.**
+- `App\Filament\Support\EmpresaProfileFields` es el mismo que en `main`; ya usaba la API de Filament v3.
+- Las seis columnas de enlaces quedan sin máscara y con `maxLength(255)` en alta, edición y `EmpresaResource`. «Nombre de la empresa» tiene `maxLength(100)` en los tres.
+- La migración `2026_12_17_000001_widen_empresas_profile_link_columns.php` es **idéntica** a la de `main` `7948982`; `git diff` está vacío. No choca con las migraciones de staging. Su `down()` baja a 20, que en staging es el estado real según P2.
+
+### Pruebas (runner aislado, PHP 8.2.35, PostgreSQL)
+
+| SHA | Alcance | Resultado |
+|---|---|---|
+| `b4327c5` (antes) | Filtro de las 3 clases nuevas | **RED como se esperaba:** 12 pruebas, 9 errores y 3 fallos. Guardar un enlace largo reproduce el error de producción en PostgreSQL: `value too long for type character varying(20)`. La fila vacía da 100 %. La máscara es `@********************` |
+| `b889b65` | Suite completa | **GREEN:** `OK (853 tests, 9213 assertions)` |
+| `babdc20` | Suite completa con el ensayo | **GREEN:** `OK (855 tests, 9220 assertions)` |
+
+En las tres corridas, staging respondió 200 antes y después, y no quedó ningún contenedor `cpvtest-*`.
+
+### Ensayo de la migración
+
+`tests/Feature/WidenProfileLinkColumnsMigrationTest.php` corre sobre la base aislada del runner, construida con las migraciones de staging. El DDL de PostgreSQL es transaccional y se deshace al terminar.
+
+| Paso | Resultado |
+|---|---|
+| Después de `migrate` | Seis columnas `character varying(255)`, que admiten NULL |
+| `down()` | Vuelven a `character varying(20)` |
+| `up()` y `up()` otra vez | Vuelven a 255; aplicarla dos veces no cambia nada |
+| `down()` con un enlace de 53 caracteres | Se niega con «1 empresa(s)…»; las columnas y el dato no cambian |
+
+### Observaciones fuera de alcance (no se cambiaron)
+
+- `CreateEmpresa` sigue con `->mask('http://**********************************')` en `website`. Puede cortar direcciones largas en el alta. En la edición ya está corregido.
+- `GerenciaMetrics` cuenta como «proyectos» las filas de `experiences`, que son una por empresa, y no las entradas.
+- Las 27 empresas de P6 probablemente tienen enlaces cortados por la máscara. Corregirlos es un cambio de datos de afiliados y queda para el propietario.
+
+### Gates pendientes (requieren autorización expresa del propietario)
+
+1. Integrar `fix/staging-port-prod-hotfixes` en `feature/upgrade-filament-v3`.
+2. Desplegar en staging. Incluye `migrate --force` (DDL sobre la BD compartida, a 255), respaldo, SHA y workflow, y smoke con una empresa de prueba: guardar un enlace largo y comprobar el completado de experiencias.
+
+**Estado: READY_FOR_REVIEW. STOP.**
