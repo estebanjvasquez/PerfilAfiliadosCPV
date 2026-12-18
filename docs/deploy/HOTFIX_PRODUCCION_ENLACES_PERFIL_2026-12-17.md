@@ -60,6 +60,33 @@ que **corta los enlaces sin avisar** (`https://www.linkedin`). Afecta a cualquie
    LinkedIn, y guardar. Debe guardar sin error y los enlaces deben quedar completos. Pedir después al usuario de la empresa
    que repita su cambio de teléfono, que se perdió con el error.
 
+### Resultado real de la comprobación previa (propietario, 2026-12-18)
+
+- **Columnas:** producción **no** coincide con las migraciones. `linkedin_profile`, `twitter_profile`, `instagram_profile`,
+  `facebook_profile` y `youtube_profile` ya son `varchar(255)`: alguien las cambió a mano fuera de las migraciones. Solo
+  `otros_profile` sigue en `varchar(20)`. Las seis columnas son `utf8mb4` / `utf8mb4_unicode_ci` y admiten `NULL`.
+- **Selección de base en phpMyAdmin:** `DATABASE()` devolvió `information_schema`, así que la consulta con `DATABASE()` sale
+  vacía. Hay que poner el nombre de la base como literal y seleccionar la base de la aplicación antes de ejecutar cualquier
+  `ALTER`.
+- **La migración:** deja el mismo estado final. Para las cinco columnas que ya están en 255 no cambia nada; solo ensancha
+  `otros_profile`.
+- **Los enlaces cortados:** con las columnas de redes sociales ya en 255, los enlaces a 20 caracteres (por ejemplo
+  `https://www.linkedin`) los cortaba solo la máscara del formulario. La corrección del formulario sigue siendo necesaria.
+- **Reversión:** **no usar** `migrate:rollback` de esta migración en producción. Su `down()` llevaría las seis columnas a 20,
+  también las cinco que en producción ya eran de 255. Si alguna vez hiciera falta revertir, devolver a 20 solo
+  `otros_profile`, y solo si ningún valor pasa de 20 caracteres.
+
+SQL mínimo para producción, con la base de la aplicación seleccionada. Este cambio y el registro en `migrations` bastan:
+```sql
+ALTER TABLE `empresas`
+  MODIFY `otros_profile` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL;
+
+INSERT INTO `migrations` (`migration`, `batch`)
+SELECT '2026_12_17_000001_widen_empresas_profile_link_columns', MAX(`batch`) + 1
+FROM `migrations`
+HAVING SUM(`migration` = '2026_12_17_000001_widen_empresas_profile_link_columns') = 0;
+```
+
 ## SQL manual equivalente a la migración (opcional)
 
 Solo si se prefiere aplicar el cambio a mano en phpMyAdmin en lugar de dejarlo al `migrate --force` del despliegue. Debe ejecutarse
