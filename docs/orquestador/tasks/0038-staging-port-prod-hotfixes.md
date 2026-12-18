@@ -187,4 +187,6 @@ Detalle del smoke:
 
 **Pendientes del propietario (datos de afiliados, fuera del alcance):** pedir a las 27 empresas de P6 que vuelvan a cargar los enlaces que la máscara cortó. Las observaciones fuera de alcance del acta siguen abiertas.
 
+Registro: Issue #2 `7848189937`.
+
 **Estado: DEPLOYED en staging, smoke PASS. STOP.**
