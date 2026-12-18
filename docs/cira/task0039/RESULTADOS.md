@@ -64,8 +64,40 @@ resultados y «mantenimiento de bombas en Maracaibo», 4/4 HTTP 200 con los text
 **Reversión:** `node publish_t39.mjs revertir <respaldo 836a1649>` (respaldo fuera del repo, en
 `%USERPROFILE%\.cpv\n8n_backups\`).
 
-## Siguiente: B en paralelo
+## Ronda 4 (sonda): B en paralelo con la búsqueda (no publicada)
 
-B se rehará como una llamada aparte, corta y en paralelo con la búsqueda del Worker, para recuperar la intro y las
-sugerencias. La validación de esos campos (`vozDelAgente` en `Parse Intent JSON3`) ya está publicada y no hace nada
-mientras el agente no los envíe. Se mide antes de publicarla.
+**Diseño (variante P).** La voz la redacta un flujo corto aparte ([`build_voz.mjs`](build_voz.mjs)): el mismo modelo,
+sin razonamiento (`reasoning_effort: none`), con un prompt corto y la salida en JSON. CIRA Test la llama como un
+ítem más del nodo HTTP de la búsqueda ([`build_t39.mjs`](build_t39.mjs) `P`), y n8n envía las dos peticiones a la vez.
+Lo que se comprobó en las copias:
+- **Envío simultáneo:** el flujo de la voz arranca unos 65 ms después que el nodo HTTP, y el nodo termina junto con
+  la voz.
+- **Credencial del Worker:** n8n no admite el tipo de autenticación calculado por ítem (con una expresión, ambas
+  peticiones fallan), así que esa credencial viaja también a la voz. Por eso la voz se llama por la red interna del
+  servidor (`127.0.0.1:5678`), su flujo no guarda ejecuciones y solo atiende peticiones locales.
+- **Validación:** el texto de la voz pasa por la misma validación (`vozDelAgente`) en un nodo nuevo, `Separar voz`.
+  Si falla la voz, la plantilla queda como en A. Si falla la búsqueda, el flujo falla como antes.
+- **Modelo:** `reasoning_effort: minimal` no es un valor válido para este modelo; `none` sí (0 tokens de razonamiento).
+
+**Sonda: 6 consultas, 5 de ellas búsquedas, A y P en copias aisladas.**
+
+| Consulta | Nodo HTTP A → P | Tokens de la voz |
+|---|---|---|
+| operadores | 1,25 → 3,15 s | 59 |
+| tratamiento de aguas de perforación | 1,12 → 2,75 s | 66 |
+| Faja del Orinoco | 1,16 → 2,08 s | 85 |
+| zapatos de cuero (fuera del sector) | 0,63 → 2,77 s | 57 |
+| operaciones costa afuera | 0,92 → 2,39 s | 56 |
+
+- **Latencia: no cumple.** Suma +1,6 s en la mediana del nodo HTTP, más que B en la misma llamada (+0,6 a +0,9 s).
+  La búsqueda del Worker tarda ~1 s con la caché actual, y la llamada aparte al modelo tarda 2 a 3 s aunque solo
+  escribe 55 a 85 tokens, así que no queda tiempo que aprovechar.
+- **Tono: muy bueno.** Las intros son cálidas, sin nombres ni cifras, y el enfoque «experiencia» abre la vista
+  correcta en la Faja y en costa afuera. Un ejemplo: «La Faja Petrolífera del Orinoco, al norte del río Orinoco, es la
+  principal zona de crudo extrapesado del país. Revisé el directorio de afiliados de la Cámara: ninguna empresa
+  declara la Faja Petrolífera del Orinoco en su catálogo, pero 4 tienen experiencia relacionada.»
+- **Hallazgo del método:** en PowerShell 5.1, `Invoke-RestMethod` devuelve texto con JSON tan grandes, así que la
+  comprobación de versión de `bench_t39.ps1` no protegía en las rondas 1 a 3. Ahora la lee node. Los respaldos y la
+  versión viva coincidían igual: la publicación de A la verificó `publish_t39.mjs`, que sí lee bien.
+
+La decisión sobre cómo seguir con B queda en manos del propietario.

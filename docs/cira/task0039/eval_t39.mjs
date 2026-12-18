@@ -3,7 +3,8 @@
 //  - mismos resultados: mismas empresas en el mismo orden, y mismos parámetros de búsqueda;
 //  - calidad golden (misma regla que TASK-0034);
 //  - tono: intro presente o descartada (y por qué), enfoque, sugerencias, voseo en textos y nombres de empresas en la intro.
-// Uso: node eval_t39.mjs <carpeta con run.json, col_V0.json y col_<variante>.json> [variante=T39]
+// Uso: node eval_t39.mjs <carpeta con run.json, col_<base>.json y col_<variante>.json> [variante=T39] [base=V0]
+// (en la salida, «V0» es la base y «T39» la variante, cualesquiera que sean)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,11 +12,13 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const S = process.argv[2];
 const VAR = process.argv[3] ?? 'T39';
+const BASE = process.argv[4] ?? 'V0';
+const real = (v) => (v === 'T39' ? VAR : v === 'V0' ? BASE : v);
 const load = (f) => JSON.parse(fs.readFileSync(path.join(S, f), 'utf8'));
 const run = load('run.json');
-const col = { V0: load('col_V0.json'), T39: load(`col_${VAR}.json`) };
+const col = { V0: load(`col_${BASE}.json`), T39: load(`col_${VAR}.json`) };
 const execOf = new Map();
-for (const v of ['V0', 'T39']) for (const r of col[v]) if (r.exec && r.variant === (v === 'T39' ? VAR : v)) execOf.set(r.sessionId, r.exec);
+for (const v of ['V0', 'T39']) for (const r of col[v]) if (r.exec && r.variant === real(v)) execOf.set(r.sessionId, r.exec);
 const entradas = JSON.parse(fs.readFileSync(path.join(here, '..', 'task0031', 'resultados', 'entradas.json'), 'utf8'));
 const golden = new Map(entradas.corpus.filter((c) => c.golden?.test_id).map((c) => [c.id, c.golden]));
 
@@ -27,7 +30,7 @@ const rows = run.map((r) => {
 		n8n_ms: e?.total_ms ?? null, modelo_ms: n['OpenAI Chat Model'] ?? null, tout: e?.tokens?.completion ?? null,
 		ids: (e?.rows ?? []).map((x) => x.id), grupos: (e?.rows ?? []).map((x) => x.grupo) };
 });
-const by = (v) => rows.filter((r) => r.variant === (v === 'T39' ? VAR : v));
+const by = (v) => rows.filter((r) => r.variant === real(v));
 function lat(v, cond) {
 	const x = by(v).filter((r) => !cond || r.cond === cond);
 	const k = (f) => ({ p50: pct(x.map(f), 50), p95: pct(x.map(f), 95) });

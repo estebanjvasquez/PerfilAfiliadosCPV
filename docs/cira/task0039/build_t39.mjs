@@ -2,11 +2,13 @@
 // Parte del respaldo del flujo de CIRA Test (zbVLoCdR09IA9yQK), que vive FUERA del repo (contiene el prompt completo y
 // el nodo «Admin Password»). La salida también contiene el flujo completo: se escribe FUERA del repo.
 //
-// Uso: node build_t39.mjs <respaldo.json> <V0|A|T39> <copy|live> <salida.json>
+// Uso: node build_t39.mjs <respaldo.json> <V0|A|T39|P> <copy|live> <salida.json>
 //   V0    línea base sin cambios
 //   A     solo la capa A: plantilla, mensajes sin resultados y tono del texto libre (prompt sin voseo); el JSON de
 //         búsqueda del agente no cambia y la plantilla usa su propio encabezado (sin intro ni sugerencias)
 //   T39   A + B (el agente redacta intro, tema, enfoque y sugerencias en la misma llamada: +0,7–0,9 s, no publicada)
+//   P     A + B en paralelo: la voz la redacta un flujo corto aparte (build_voz.mjs), en el mismo nodo HTTP que la
+//         búsqueda; requiere VOZ_URL=<URL del webhook de la voz>
 //   copy  copia aislada: otro nombre y webhook, `Log Search` y `Call 'CIRA_log'` desactivados, ids de nodo nuevos
 //   live  mismo flujo (ids, webhook y registro intactos), listo para PUT en zbVLoCdR09IA9yQK
 import fs from 'node:fs';
@@ -16,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [src, variant, mode, out] = process.argv.slice(2);
-if (!['V0', 'A', 'T39'].includes(variant) || !['copy', 'live'].includes(mode)) throw new Error('uso: <respaldo> <V0|T39> <copy|live> <salida>');
+if (!['V0', 'A', 'T39', 'P'].includes(variant) || !['copy', 'live'].includes(mode)) throw new Error('uso: <respaldo> <V0|A|T39|P> <copy|live> <salida>');
 const raw = JSON.parse(fs.readFileSync(src, 'utf8'));
 const w = raw.activeVersion ?? raw;
 const node = (name) => {
@@ -156,7 +158,71 @@ function patchTemplates() {
 	node('Code in JavaScript1').parameters.jsCode = fs.readFileSync(path.join(here, 'sin_resultados_t39.js'), 'utf8');
 }
 
-if (variant === 'T39') {
+// ── B en paralelo (P): la voz es otro ítem del mismo nodo HTTP que la búsqueda ─────────────────────
+// n8n ejecuta los nodos de uno en uno, pero el nodo HTTP envía a la vez las peticiones de todos sus ítems.
+// n8n no acepta la autenticación por ítem: la credencial del Worker viaja también en la petición de la voz. Por eso la
+// voz se llama por la red interna del servidor (VOZ_URL = http://127.0.0.1:5678/webhook/...), su flujo no guarda
+// ejecuciones y solo atiende peticiones locales (build_voz.mjs).
+const PREPARAR = (url) => `// TASK-0039: un ítem para la voz (flujo corto aparte) y otro para la búsqueda; el nodo HTTP los envía a la vez.
+const p = $input.first().json;
+const items = [];
+if (p.tool === 'search_empresas') {
+  const pre = $('Pre-Procesing3').first().json;
+  items.push({ json: { _voz: { url: ${JSON.stringify(url)}, body: { consulta: pre.chatInput, resumen: p.humanSummary, tipo: p.queryIntent } } }, pairedItem: { item: 0 } });
+}
+items.push({ json: p, pairedItem: { item: 0 } });
+return items;`;
+const SEPARAR = VOZ_FN + `
+// TASK-0039: separa la respuesta de la búsqueda (sigue al flujo de siempre) y la voz validada (la usa Format Cards2).
+const conVoz = $('Preparar voz').all().length === 2;
+const items = $input.all();
+const search = items[conVoz ? 1 : 0];
+// Si la búsqueda falla, el flujo falla como antes (el nodo HTTP sigue solo para no perder la búsqueda si falla la voz).
+if (!search || search.json.error) throw new Error('Búsqueda en el Worker: ' + (search && search.json.error ? (search.json.error.message || 'error') : 'sin respuesta'));
+let voz = null;
+const info = { conVoz };
+if (conVoz) {
+  try {
+    const v = items[0].json;
+    if (v.error) throw new Error('llamada a la voz');
+    const r = typeof v.data === 'string' ? JSON.parse(v.data) : v.data;
+    Object.assign(info, { auth: r.auth, tokens: r.tokens, razonamiento: r.razonamiento, error: r.error });
+    if (r.content) voz = vozDelAgente(Object.assign({}, JSON.parse(r.content), { tool: 'search_empresas' }));
+  } catch (e) {
+    info.error = info.error || String(e.message || e).slice(0, 80);
+  }
+}
+return [{ json: Object.assign({}, search.json, { _voz: voz, _vozInfo: info }), pairedItem: { item: conVoz ? 1 : 0 } }];`;
+function patchParallel(vozUrl) {
+	if (!/^https?:\/\/\S+\/webhook\/[0-9a-f-]{36}$/.test(vozUrl || '')) throw new Error('VOZ_URL: falta la URL del webhook de la voz');
+	const call = node('Call MCP Empresas');
+	const p = call.parameters;
+	const workerUrl = String(p.url).replace(/^=/, '');
+	if (/\{\{/.test(workerUrl)) throw new Error('la URL del Worker ya es una expresión');
+	p.url = `={{ $json._voz ? $json._voz.url : ${JSON.stringify(workerUrl)} }}`;
+	p.jsonBody = replaceOnce(p.jsonBody, '={{ JSON.stringify(', '={{ $json._voz ? JSON.stringify($json._voz.body) : JSON.stringify(', 'cuerpo de la búsqueda');
+	call.onError = 'continueRegularOutput';
+	const [x, y] = call.position;
+	w.nodes.push({ id: crypto.randomUUID(), name: 'Preparar voz', type: 'n8n-nodes-base.code', typeVersion: 2, position: [x - 200, y + 160], parameters: { jsCode: PREPARAR(vozUrl) } });
+	w.nodes.push({ id: crypto.randomUUID(), name: 'Separar voz', type: 'n8n-nodes-base.code', typeVersion: 2, position: [x + 200, y + 160], parameters: { jsCode: SEPARAR } });
+	const c = w.connections;
+	const ready = c['Is Search Ready?3'].main[0];
+	if (ready.length !== 1 || ready[0].node !== 'Call MCP Empresas') throw new Error('conexión inesperada en Is Search Ready?3');
+	ready[0] = { node: 'Preparar voz', type: 'main', index: 0 };
+	c['Preparar voz'] = { main: [[{ node: 'Call MCP Empresas', type: 'main', index: 0 }]] };
+	c['Separar voz'] = c['Call MCP Empresas'];
+	c['Call MCP Empresas'] = { main: [[{ node: 'Separar voz', type: 'main', index: 0 }]] };
+	const fc = node('Format Cards2');
+	fc.parameters.jsCode = replaceOnce(fc.parameters.jsCode, 'var VOZ = parseNode.voz || {};',
+		"var VOZ = (function () { try { var v = $('Separar voz').first().json._voz; if (v) return v; } catch (e) {} return parseNode.voz || {}; })();", 'voz en la plantilla');
+}
+
+if (variant === 'P') {
+	patchPrompt({ campos: false });
+	patchParse();
+	patchTemplates();
+	patchParallel(process.env.VOZ_URL);
+} else if (variant === 'T39') {
 	patchPrompt();
 	patchParse();
 	patchTemplates();

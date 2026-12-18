@@ -54,7 +54,8 @@ for (const id of ids) {
 		params: parse?.params ?? null,
 		search_ready: parse?.isSearchReady ?? null,
 		// TASK-0039 (aditivo): campos de voz validados y texto crudo del agente, para revisar el tono.
-		voz: parse?.voz ?? null,
+		voz: first('Separar voz')?._voz ?? parse?.voz ?? null,
+		voz_info: first('Separar voz')?._vozInfo ?? null,
 		agent_output: first('Interactive Intent Agent3')?.output ?? null,
 		rows: Array.isArray(unwrap?.rows) ? unwrap.rows.map((r) => ({ id: Number(r.id), grupo: r.grupo ?? null, origen: r.capacidad?.origen ?? null })) : null,
 		error: d.data?.resultData?.error?.message ?? null,
