@@ -168,3 +168,23 @@ El Worker bajó de ≈2,5 s a 0,7–1,0 s. En esas cuatro ejecuciones el modelo 
 **Reversión.** Quitar el bloque `[placement]` y ejecutar `wrangler deploy` desde el mismo código. `wrangler rollback` a `ad065139` también sirve, pero la documentación no aclara si la ubicación va por versión; por eso es preferible volver a desplegar sin el bloque.
 
 **Producción no se afecta:** su flujo de CIRA usa MySQL y no llama al Worker.
+
+### 8.1 Benchmark repetido con el Worker en vivo (2026-12-18, 12:22–12:29Z)
+
+Mismo corpus de 80 búsquedas ficticias (40 en frío y 40 con caché), en una copia aislada del flujo `b24b8f8d`, apuntando al Worker en vivo `03c3ca97`. La copia se borró al terminar. Medianas en segundos (p90 del total entre paréntesis):
+
+| Conjunto | Condición | Modelo OpenAI | Agente | Worker | Total |
+|---|---|---|---|---|---|
+| 17-dic, sin ubicación | frío | 1,50 | 2,30 | 2,56 | 5,34 (7,44) |
+| 18-dic 11:47Z, sin ubicación | frío | 1,86 | 2,80 | 2,51 | 5,79 (8,96) |
+| 18-dic 11:47Z, cerca de la base | frío | 1,86 | 3,16 | 0,68 | 4,79 (7,69) |
+| **18-dic, en vivo `03c3ca97`** | **frío** | **1,97** | **3,12** | **0,74** | **4,17 (6,47)** |
+| 17-dic, sin ubicación | caché | 1,57 | 2,80 | 0,77 | 4,17 (6,94) |
+| 18-dic 11:47Z, sin ubicación | caché | 1,93 | 2,93 | 0,58 | 4,50 (7,68) |
+| 18-dic 11:47Z, cerca de la base | caché | 2,08 | 3,18 | 0,51 | 4,31 (6,62) |
+| **18-dic, en vivo `03c3ca97`** | **caché** | **1,81** | **2,86** | **0,50** | **4,05 (5,75)** |
+
+- 80/80 ejecuciones emparejadas y 0 errores.
+- El modelo de OpenAI salió del pico de la prueba de humo (4,3–4,7 s) y volvió a ≈1,8–2,0 s. Sigue por encima de la mediana de 1,50 s del 17-dic.
+- El Worker en vivo mantiene lo medido en el A/B (≈0,7 s en frío, 0,5 s con caché).
+- El total en frío queda en 4,17 s, frente a 5,34–5,79 s sin la ubicación. La mejora de hoy viene del Worker. La parte del modelo depende del proveedor y varía de una hora a otra.
