@@ -141,3 +141,9 @@ Todas las formas medidas de B suman entre +0,6 y +1,6 s en la mediana:
 El piso lo pone la primera respuesta del modelo (~1 s), y la búsqueda ya tarda menos que eso. Con el criterio de
 ≤ +0,6 s, B no se publica. Si se acepta el costo, la opción más simple es B en la misma llamada: una sola llamada al
 modelo, sin flujo extra y sin que la credencial del Worker viaje a otro flujo.
+
+## Publicación de B (2026-12-18)
+
+Por decisión del propietario («sí, cierra y publica la capa B»), se publicó B en la misma llamada del agente, aceptando
+su costo (+0,63 a +0,90 s en frío en las rondas 1 y 2): `zbVLoCdR09IA9yQK` ddc6f128 → **db4dfd08**. El ensayo en una
+copia inactiva pasó, y el smoke E2E respondió 4/4 con la intro delante de los resultados.

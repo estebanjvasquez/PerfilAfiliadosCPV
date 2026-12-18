@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **A: DEPLOYED_FOR_OWNER_UAT en CIRA Test** (2026-12-18; `zbVLoCdR09IA9yQK` 836a1649 → ddc6f128). B en la misma llamada: no cumple la latencia, no publicada. B en paralelo (modelo del agente, mini y nano): +0,8 a +1,6 s, no publicada |
+| Estado | **A + B: DEPLOYED_FOR_OWNER_UAT en CIRA Test** (2026-12-18; `zbVLoCdR09IA9yQK` 836a1649 → ddc6f128 (A) → db4dfd08 (B en la misma llamada, costo aceptado por el propietario)). B en paralelo: medida, no publicada. Tuteo de la página: rama `fix/cira-test-tuteo`, pendiente de desplegar |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó la respuesta de CIRA a «necesito saber que expresas operan en la faja del orinoco» (CIRA Test, 7,2 s) con la de ChatGPT y pidió que CIRA «interactúe de forma más amigable, cálida y profesional, que la experiencia sea la de un chat de IA, sin perder el enfoque en el perfil de afiliados y la Cámara Petrolera de Venezuela». Eligió las capas **A + B** de la propuesta («si crear la task con A+B para hacer pruebas, verifica a qué flujo se conecta cira-test para no tocar producción»). No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | TASK-0038 sigue siendo la tarea activa del agente de staging; esta tarea no la toca. TASK-0034 (latencia, Worker `03c3ca97`) fija la línea base de latencia: total p50 ~4,2 s en frío |
 
@@ -99,7 +99,17 @@ Detalle en [`docs/cira/task0039/RESULTADOS.md`](../../cira/task0039/RESULTADOS.m
 - **B en paralelo (rondas 4 y 5):** probada con el modelo del agente (sonda: +1,6 s) y con `gpt-5.4-mini` y
   `gpt-5.4-nano` (benchmark completo: +0,92 s y +0,82 s). **No cumple; no publicada.** Ninguna copia quedó en n8n.
 
+- **Decisión del propietario (chat):** «sí, cierra y publica la capa B», aceptando el costo, y corregir el voseo que
+  CIRA Test sigue mostrando.
+- **B en la misma llamada publicada** en CIRA Test: `zbVLoCdR09IA9yQK` ddc6f128 → **db4dfd08** (ensayo PASS; smoke
+  E2E 4/4 con intro). Respaldo de A: `%USERPROFILE%\.cpv\n8n_backups\zbVLoCdR09IA9yQK_ddc6f128_t39-A.json`.
+  Para volver a A: `node docs/cira/task0039/publish_t39.mjs revertir <ese respaldo>`.
+- **Voseo de CIRA Test:** el flujo y el prompt ya no tienen voseo (la única mención es la regla que lo prohíbe). Quedaba
+  en los textos fijos de la página: la bienvenida («Probá … usá»), «¿Qué querés probar?», «usá /debug-on» y «acá».
+  Corregido en la rama `fix/cira-test-tuteo` (`e77af77`, sobre `feature/upgrade-filament-v3` @ `babdc20`).
+  **Pendiente de desplegar en staging** con autorización del propietario.
+
 ## Siguiente
 
-1. El propietario prueba la capa A en CIRA Test (UAT).
-2. B queda pendiente de una decisión del propietario: aceptar ~+0,7 s (B en la misma llamada) o cerrarla. STOP.
+1. El propietario prueba A + B en CIRA Test (UAT).
+2. Desplegar `fix/cira-test-tuteo` en staging cuando el propietario lo autorice. STOP.
