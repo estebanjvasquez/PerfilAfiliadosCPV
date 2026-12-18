@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-16 |
 | Encargo | Propietario, 2026-12-16 (archivo de tarea `docs/orquestador/tasks/0034-staging-candidate-cutover-20270130.md`) |
-| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g) |
+| Registro | Issue #2: `7778676310` (ciclo 1), `7779478190` (ciclo 2), `7780254134` (n8n staging), `7780456695` (n8n producción), `7781829582` (correo), `7818593172` (sector principal), `7820511343` (aprendizajes y «X»), `7821988437` (mediciones §5g), `7839883296` (latencia B y C) |
 | Veredicto | **Candidato de staging verificado. NO-GO a producción todavía**, por los pendientes de §6 |
 
 ## 1. Versiones antes y después
@@ -300,7 +300,7 @@ Los segundos se cuentan desde que se aplica o retira el alias hasta que termina 
 | 8 | T24-01 («Eliminar» de la lista de usuarios) | Decisión / corrección | Propietario |
 | 9 | Rotación de credenciales | Autorización | Propietario |
 | 10 | G4–G9 y decisiones D2–D6; pendientes de la Cámara sin decisión (§5f: 4, 5, 7, 11, 12, 19; del 18, el acceso a WordPress) | Validación | Propietario + Cámara |
-| 11 | Rendimiento: PostgreSQL en el mismo VPS que Laravel ahorra 0,8–1,9 s por pantalla del panel frente a Supabase (Issue #2 `7820719452`). Decidir si se acerca la base a Laravel. A/B de CIRA (§5g): los mismos resultados y 0,1–0,3 s menos en el Worker, sin cambio medible de punta a punta; para CIRA, la ubicación de la base es indiferente | Decisión | Propietario |
+| 11 | Rendimiento: PostgreSQL en el mismo VPS que Laravel ahorra 0,8–1,9 s por pantalla del panel frente a Supabase (Issue #2 `7820719452`). Decidir si se acerca la base a Laravel. A/B de CIRA (§5g): los mismos resultados y 0,1–0,3 s menos en el Worker, sin cambio medible de punta a punta; para CIRA, la ubicación de la base es indiferente. Acelerar el flujo: el Worker ubicado cerca de la base ahorra ≈1 s por búsqueda sin cambiar resultados; las cuatro señales bajan la calidad (22 → 20 PASS). Ver [EVALUACION_LATENCIA_Y_SENALES.md](EVALUACION_LATENCIA_Y_SENALES.md) §6 | Decisión | Propietario |
 | 12 | Corte de CIRA web: que `https://camarapetrolera.org/cira/` use el flujo nuevo y que el CORS de ese flujo admita el dominio de la Cámara (hoy solo admite staging). La página sigue pública | Corte | Agente + acceso a WordPress |
 
 ## 7. Condiciones para el GO de producción

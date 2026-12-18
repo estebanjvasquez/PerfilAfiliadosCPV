@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-12-18 |
 | Encargo | Propietario, 2026-12-18. Se acepta el caché de ~60 s; buscar que el flujo responda más rápido. Evaluar dos cosas: n8n en un contenedor del VPS solo para los flujos (el servidor actual está en Europa), y la consulta a Supabase, reducida a cuatro señales: sector, taxonomía CPV, servicio y texto de la empresa |
-| Estado | **Evaluación, sin cambios en vivo.** Ninguna de las opciones está autorizada |
+| Estado | **Evaluación, sin cambios en vivo.** B y C se probaron con autorización del propietario en Workers temporales, ya borrados (§6). Ninguna se aplicó en vivo |
 | Datos | A/B del acta §5g (155 búsquedas en n8n de staging) y sondeo del Worker desde el VPS del 2026-12-18 (39 consultas) |
 
 ## 1. Dónde está cada pieza
@@ -84,11 +84,64 @@ Hoy el Worker calcula **11 listas por frase** (TASK-0028, «Matriz fuente → co
 4. Medir la latencia del Worker en frío.
 5. Aceptar solo si la calidad no empeora.
 
-## 6. Próximos pasos propuestos (requieren autorización)
+## 6. Resultados de las pruebas autorizadas (2026-12-18)
 
-1. **Opción B**:
-   - subir una vista previa del Worker con su ubicación cerca de Oregón, sin tráfico;
-   - repetir el A/B de §5g con dos brazos: Worker actual y Worker cerca de la base;
-   - reportar los números.
-2. **Cuatro señales**: variante en el arnés aislado, benchmark de calidad y latencia, e informe sin desplegar.
-3. **Opción A**, solo si el propietario la pide: n8n temporal en el VPS con credenciales de prueba, copia aislada del flujo, A/B y retiro al terminar.
+**Por qué Workers aparte.** La documentación de Cloudflare no aclara si la ubicación se aplica por versión o al Worker entero. Por eso las dos pruebas usaron **Workers temporales aparte**, con el mismo código y la misma base de Supabase, sin tráfico. Al terminar se borraron y se comprobó que responden 404. El Worker en vivo siguió en `ad065139` al 100 %.
+
+### 6.1 Opción B: Worker ubicado cerca de la base
+
+**Configuración.** `[placement] region = "aws:us-west-2"`. La cabecera `cf-placement: remote-SEA` confirmó que se ejecutaba en Seattle.
+
+**A/B.** Se repitió el A/B de §5g con copias aisladas del flujo de staging: 80 búsquedas por brazo, intercaladas, en frío y con caché.
+
+| p50 | Worker actual | Worker cerca de la base |
+|---|---|---|
+| Worker, en frío | 2,51 s | **0,68 s** |
+| Worker, con caché | 0,58 s | 0,51 s |
+| Total en n8n, en frío | 5,79 s | **4,79 s** |
+| Total en n8n, con caché | 4,50 s | 4,31 s |
+
+**Resultados.**
+- En los 67 pares con los mismos parámetros, la lista de empresas fue idéntica.
+- Hubo 0 errores en los dos brazos.
+- El Worker baja 1,4 s de mediana por par (media 1,1 s).
+- El total en frío baja 1,0 s; el resto de la variación viene del agente de n8n.
+
+**Lectura: la opción B funciona.** Se gana alrededor de 1 s por búsqueda sin cambiar resultados, con un solo ajuste de configuración. Llevarla al Worker en vivo es un despliegue y requiere autorización.
+
+### 6.2 Opción C: cuatro señales
+
+**Variante.** Rama local `exp/t34-cuatro-senales` del repositorio del Worker, sin publicar:
+- `structured` queda solo con servicios y sectores;
+- se quitan las listas de experiencias (literal y por significado);
+- se quita el tipeo de nombre.
+
+**Medición.** Llamadas directas al Worker con los mismos parámetros fijos en los dos brazos, los del agente en el A/B anterior, para que la variación del modelo no influya. Se usaron 30 casos golden y 9 E3. Las reglas son las del benchmark de referencia: un relevante en el top 10 y como máximo un ruido conocido en el top 5.
+
+| | Worker actual | Cuatro señales |
+|---|---|---|
+| Golden PASS / FAIL | 22 / 8 | **20 / 10** |
+| Casos peores / mejores / iguales | — | **5 / 1 / 24** |
+| E3 | 9/9 | 9/9 |
+| Worker, primera llamada (p50) | 2,00 s | 1,62 s |
+
+**Casos que empeoran**
+- «camión chupón» y «refinery» pasan de PASS a FAIL:
+  - «camión chupón» deja de encontrar la única empresa relevante;
+  - «refinery» pasa de 1 resultado a 9, con 2 de ruido conocido en el top 5.
+- «tratamiento de aguas de perforación» (de 5 a 3 relevantes en el top 10), «levantamiento artificial» (de 2 a 1) y «arbolitos para pozos» (de 1 a 8 resultados, con 1 de ruido) siguen en PASS, pero peor.
+
+**Por qué empeora**
+- Las experiencias aportaban empresas que no tienen el servicio declarado.
+- Cuando faltan, las compuertas dejan de filtrar las coincidencias «similar a», porque ya no hay una evidencia fuerte que las haga actuar. Esas coincidencias entran como ruido.
+
+**Lectura: la variante C, tal como está, baja la calidad.** Solo ahorra unos 0,4 s, y con el Worker cerca de la base ese ahorro sería menor todavía. Si se quiere seguir por este camino, hay que recalibrar las compuertas para las cuatro señales y repetir la medición.
+
+## 7. Próximos pasos propuestos (requieren autorización)
+
+1. **Opción B en vivo:**
+   - agregar `[placement] region = "aws:us-west-2"` al Worker y desplegarlo;
+   - reversión: desplegar de nuevo `ad065139`;
+   - después, medir en staging.
+2. **Cuatro señales:** no adoptar la variante actual. Si se mantiene el objetivo, recalibrar las compuertas y medir de nuevo.
+3. **Opción A**, solo si el propietario la pide: n8n temporal en el VPS, con copia aislada del flujo, A/B y retiro al terminar. Con B aplicada, A ahorraría sobre todo la memoria del agente y los viajes a OpenAI.

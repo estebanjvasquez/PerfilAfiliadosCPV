@@ -39,3 +39,7 @@
   - El Worker llamado desde el VPS tarda 0,44 s en frío (p50), frente a 2,56 s llamado desde n8n en Europa.
   - Opciones: A (n8n en el VPS, total estimado ≈2,5–3 s) y B (ubicar el Worker cerca de la base, ≈3,2–3,5 s), frente a 4,85 s de hoy. C (cuatro señales) va en el arnés aislado con benchmark.
   - Pendiente de autorización.
+- Pruebas B y C (2026-12-18, autorizadas por el propietario). Se hicieron en Workers temporales aparte, ya borrados; el Worker en vivo sigue en `ad065139`.
+  - B (placement `aws:us-west-2`, cerca de la base): Worker en frío 2,51 → 0,68 s; total en n8n en frío 5,79 → 4,79 s; resultados idénticos (67/67).
+  - C (cuatro señales): golden 22 → 20 PASS (5 casos peores, 1 mejor), E3 9/9. No se recomienda sin recalibrar las compuertas; rama local `exp/t34-cuatro-senales`, sin publicar.
+  - Issue #2 `7839883296`. Siguiente paso: B en vivo, pendiente de autorización.
