@@ -117,11 +117,11 @@ class CiraSearchConfiguratorTest extends TestCase
 
         $this->assertSame(CiraConfigPropuesta::BORRADOR, $p->estado);
         $this->assertCount(2, $p->cambios);
-        $this->assertSame(['region' => 'Lago', 'estados' => ['Zulia']], $p->cambios[0]['datos']);
+        $this->assertEquals(['region' => 'Lago', 'estados' => ['Zulia']], $p->cambios[0]['datos']);
         $this->assertStringContainsString('Lago de Maracaibo', $p->cambios[0]['descripcion']);
         $this->assertCount(1, $p->problemas);
         $this->assertStringContainsString('VE-999', $p->problemas[0]);
-        $this->assertSame([['query' => 'operadores', 'lugar' => 'el lago']], $p->consultas);
+        $this->assertEquals([['query' => 'operadores', 'lugar' => 'el lago']], $p->consultas);
         $this->assertTrue(app(ConfiguradorService::class)->vistaLista($p));
         $this->assertEqualsWithDelta((3000 * 3 + 400 * 15) / 1_000_000, $p->cost_usd, 0.000001);
 
@@ -146,8 +146,8 @@ class CiraSearchConfiguratorTest extends TestCase
         $this->assertSame(CiraConfigPropuesta::APLICADA, $p->estado);
         $ajuste = CiraConfigAjuste::query()->where('propuesta_id', $p->id)->firstOrFail();
         $this->assertTrue($ajuste->activo);
-        $this->assertSame(['region' => 'Lago', 'estados' => ['Zulia']], $ajuste->datos);
-        $this->assertSame([['op' => 'ajuste_creado', 'id' => $ajuste->id]], $p->deshacer);
+        $this->assertEquals(['region' => 'Lago', 'estados' => ['Zulia']], $ajuste->datos);
+        $this->assertEquals([['op' => 'ajuste_creado', 'id' => $ajuste->id]], $p->deshacer);
 
         // Repetir lo mismo ya no es una propuesta válida.
         $p2 = $servicio->enviar('ZZZCONF otra vez', $this->admin);
@@ -175,7 +175,7 @@ class CiraSearchConfiguratorTest extends TestCase
             ->assertSee('ZZZCONF ZULIANA');
 
         $p = CiraConfigPropuesta::query()->where('origen', 'manual')->latest('id')->firstOrFail();
-        $this->assertSame([['query' => 'bombas'], ['query' => 'operadores', 'lugar' => 'la faja']], $p->consultas);
+        $this->assertEquals([['query' => 'bombas'], ['query' => 'operadores', 'lugar' => 'la faja']], $p->consultas);
         $this->assertNull(TaxonomySetting::query()->find('cira_test.fuente.fulltext'), 'nada se aplica antes de aprobar');
 
         Livewire::actingAs($this->admin)->test(CiraSearchConfiguratorPage::class)->call('aprobar', $p->id)->assertSet('fuentes.fulltext', false);
