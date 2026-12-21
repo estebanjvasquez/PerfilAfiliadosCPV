@@ -6,8 +6,8 @@ Estado: **DEPLOYED_FOR_OWNER_UAT** (2026-12-21). Solo CIRA Test: producción y `
 
 | Pieza | Antes | Ahora | Código |
 |---|---|---|---|
-| Worker `perfilafiliados-mcp` | `49fe01e3` | `36e78837` y luego **`0962a3f9`** | rama `feat/t41-configurador` (`9926162`, `ab9113b`), desde `feat/t40-regiones-campos` @ `57c52a0`, sin fusionar |
-| Laravel staging (`feature/upgrade-filament-v3`) | `e77af77` | `2a99b78` y luego **`3917628`** | rama `feat/t41-configurador-buscador`, avance rápido; workflows `50837996366` y `50839165232` |
+| Worker `perfilafiliados-mcp` | `49fe01e3` | `36e78837`, `0962a3f9` y luego **`d360014e`** | rama `feat/t41-configurador` (`9926162`, `ab9113b`, `f262815`), desde `feat/t40-regiones-campos` @ `57c52a0`, sin fusionar |
+| Laravel staging (`feature/upgrade-filament-v3`) | `e77af77` | `2a99b78`, `3917628` y luego **`c3d23a6`** | rama `feat/t41-configurador-buscador`, avance rápido; workflows `50837996366`, `50839165232` y `50847639802` |
 | Base de datos (Supabase de staging) | batch 68 (141 migraciones) | batch **69**: `cira_config_propuestas`, `cira_config_ajustes` (RLS activa, sin acceso de `anon`/`authenticated`) y el permiso `configure_cira_search` para `administrador_perfil` | |
 | CIRA Test `zbVLoCdR09IA9yQK` | `89b75a77` | **`ff553344`** | [`build_t41.mjs`](build_t41.mjs), [`publish_t41.mjs`](publish_t41.mjs) |
 
@@ -17,6 +17,21 @@ una credencial en uso. Se creó un token propio del configurador:
 - en el `.env` de staging, `CIRA_CONFIG_URL` y `CIRA_CONFIG_TOKEN`.
 
 Las rutas del panel aceptan ese token o el de `/embed`. El valor no se imprimió ni está en el repo.
+
+**Límite de frecuencia** (pedido del propietario, 2026-12-21). Si el token se filtra, el límite impide usar las rutas del
+panel para saturar el buscador, que también usa producción.
+
+- **Límites:** `/cira-config/vista-previa` 6 por minuto; `/cira-config/inventario` 20 por minuto. Se aplican con los
+  bindings `[[ratelimits]]` de Cloudflare; al pasarse, la ruta responde 429 con `Retry-After: 60`.
+- **En el panel:** la propuesta queda en borrador con el mensaje «Se alcanzó el límite de vistas previas por minuto…».
+- **Precisión:** el límite es **aproximado**. Cloudflare cuenta por ubicación y sincroniza con retraso. Medido desde
+  staging:
+  - 60 llamadas seguidas al inventario: 54 pasaron y 6 recibieron 429;
+  - 20 vistas previas seguidas en 28 s: 17 pasaron.
+
+  Corta los abusos sostenidos, no las ráfagas cortas. Un límite exacto requiere un Durable Object, lo que impide la
+  reversión directa del Worker a versiones anteriores (decisión pendiente del propietario).
+- **Pruebas:** Worker 33/33; filtro CIRA de Laravel en `c3d23a6`: OK (44 pruebas, 581 aserciones).
 
 ## Cómo funciona
 
@@ -79,7 +94,8 @@ En este orden (primero n8n, para que CIRA Test deje de pedir el perfil y las reg
 
 1. **CIRA Test:** `node docs/cira/task0041/publish_t41.mjs revertir <respaldo>`. El respaldo
    `zbVLoCdR09IA9yQK_89b75a77_t41-base.json` está en `~/.cpv/n8n_backups/`, fuera del repo.
-2. **Worker:** `npx wrangler rollback 49fe01e3-2e64-42e7-987a-527b65656639 --name perfilafiliados-mcp`. El secreto
+2. **Worker:** `npx wrangler rollback 49fe01e3-2e64-42e7-987a-527b65656639 --name perfilafiliados-mcp`. Para quitar solo el
+   límite de frecuencia: `npx wrangler rollback 0962a3f9-a1e7-4dce-b6b9-b2a4cffc0f22 --name perfilafiliados-mcp`. El secreto
    `CIRA_CONFIG_TOKEN` puede quedar; el código anterior lo ignora.
 3. **Laravel staging:**
    - `php artisan migrate:rollback --step=1` (batch 69: borra las dos tablas y retira el permiso);
