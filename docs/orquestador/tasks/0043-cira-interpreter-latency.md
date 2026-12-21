@@ -72,3 +72,25 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
   - SHA-256 del contenido (LF): `de32261dab3f42c0a4bed51af8a6fa9569acb053212d9c9a093dce294c7aa09c`.
   - El método, las claves nuevas y los criterios están en `docs/cira/task0043/ESQUEMA_CASOS.md`.
   - El lote queda fuera de los ajustes.
+- 2026-12-21: versiones congeladas para medir (n8n, comprobadas antes y después de cada publicación):
+  - B = copia del chat actual `9idnoVLqyx754Rra` @ `6f3099e0`;
+  - C = candidato de TASK-0042 `24jpSCEh8GmvJnVK` @ `705d012b`;
+  - las dos con `gpt-6-luna` y la misma copia del Worker, `perfilafiliados-mcp-t42-prueba` `9ec00e6c`.
+- 2026-12-21: candidato optimizado, en tres variantes para separar efectos. Las tres son flujos nuevos con webhook propio,
+  armados desde C con `docs/cira/task0043/build_t43.mjs`:
+  - O1: prompt (7,6 k → 5,0 k caracteres), contexto y salida compactos. La salida omite vacíos y valores por defecto, y
+    una expansión determinista (`o/expandir.js`) la convierte a `t42-intencion-1` antes de validar, así que el
+    compilador, la matriz, el estado y las acciones son los de C. Mismo nodo de agente y mismo modelo;
+  - O2: O1 con la llamada al modelo por HTTP (misma credencial, mismo modelo, JSON, una sola llamada), que expone los
+    tokens en caché y los de razonamiento;
+  - O3: O2 con `reasoning_effort: low`.
+  - Regla general añadida tras la prueba de humo, con familias visibles: un lugar o un sector solos son una búsqueda con
+    el lugar `sin_precisar`, no una ambigüedad.
+  - Pruebas sin red: `pruebas/probar_equivalencia.mjs` da 127/127 (cada escenario del compilador de TASK-0042 da la
+    misma decisión y el mismo estado en C con la forma canónica y en O con la compacta; además, fallo HTTP del
+    intérprete → fallo técnico y contexto compacto). Las pruebas del compilador de TASK-0042 dan 25/25 en O2.
+- 2026-12-21: evaluador `runner/evaluar_t43.mjs`, comprobado sobre la corrida final de TASK-0042 (reproduce B 81,0 % y
+  C 225/226). Añade:
+  - evidencia inventada: tarjeta o ficha de una empresa que el Worker no devolvió;
+  - latencia por etapa, primer contenido y tokens en caché y de razonamiento;
+  - regresiones caso por caso.
