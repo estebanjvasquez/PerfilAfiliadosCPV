@@ -83,3 +83,38 @@ cruzar sesiones o disfrazar errores de búsquedas vacías.
     - 32 técnicos (`scripts/fixtures/regression-cases.json` del Worker);
     - 35 institucionales (G1–G7 de `docs/uat/GOLDEN_SET_LOTE001.md`);
     - 9 E3 web (corpus de `docs/cira/task0039/entradas_t39.json`).
+- 2026-12-21: reproducción sintética, 9 de 9 reproducidos (`docs/cira/task0042/repro/repro_riesgos.mjs`, evidencia
+  `docs/cira/task0042/evidencia/repro_riesgos.json`).
+  - Usa el código real de `Parse Intent JSON3` de B con salidas simuladas del modelo, y el Worker vivo de solo lectura.
+  - Hallazgos de `Parse Intent JSON3`:
+    - P1: busca aunque `needsClarification` sea verdadero;
+    - P2: asume `SERVICE`;
+    - P3: deja pasar parámetros desconocidos;
+    - P4: con JSON malformado devuelve el texto crudo del modelo como conversación.
+  - Hallazgos del Worker:
+    - W1: descarta sin aviso `desde` y `excluir_sector` (28 resultados idénticos, 2 de ellos OPERADORES);
+    - W2: `tipo_oferta` sin `categoria_codigo` no hace nada;
+    - W3: «mantenimiento» con `lugar` Machiques pasa a `respaldo` con 49 resultados nacionales;
+    - W4: `lugar` Machiques solo queda como `como_texto`, con 1 empresa de sede en Maracaibo;
+    - W5: Cabimas queda en modo experiencia, ambiguo, con 0 resultados; con un servicio pasa a `respaldo` nacional.
+- 2026-12-21: datos de staging (lectura, para fijar expectativas sin mirar las respuestas de los motores):
+  - 406 empresas activas;
+  - 961 experiencias, todas con `exp_year` válido (1919–2026), 227 desde 2022. Filtrar por fecha es factible;
+  - Cabimas: 2 empresas con sede, 0 experiencias que la mencionen;
+  - Machiques: 0 empresas con sede, 3 experiencias de 1 empresa;
+  - Zulia, sedes por ciudad: Maracaibo 87, Ciudad Ojeda 7, San Francisco 3, Cabimas 2;
+  - no hay dato de «cobertura declarada» o zona atendida: `customers_country` guarda clientes. «Atiende zona» queda
+    como limitación explícita, no como filtro.
+- 2026-12-21: aislamiento de A.
+  - A (`Z2OvMPk0zj2MSYwL`) consulta la MySQL de producción en tres puntos: las herramientas `Catalog Sectores2` y
+    `Catalog Servicios2` del agente, y `MySQL Query3` (`ChatView`). n8n corre en otro servidor y no hay una MySQL
+    aislada alcanzable desde él.
+  - Vía elegida, sin exponer puertos ni crear credenciales:
+    - una copia de A con las herramientas de catálogo como herramientas de código (catálogo de staging) y memoria en
+      proceso;
+    - la copia se detiene antes de la consulta y devuelve la cláusula `WHERE`;
+    - el corredor ejecuta esa cláusula en una MySQL 8 desechable con datos de staging, sin puertos publicados;
+    - luego aplica el código real de `Format Cards2` o `Code in JavaScript1`.
+  - La memoria de A solo guarda la salida del agente, no los resultados, así que la conversación no cambia.
+  - `ChatView` no existe en staging y no hay acceso a la definición de producción. Se reconstruye por analogía con
+    `catalogoView` (sectores y servicios agregados, estado, ciudad). Es una aproximación declarada.

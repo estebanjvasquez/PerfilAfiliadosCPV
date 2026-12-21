@@ -1,0 +1,319 @@
+{
+  "fecha": "2026-12-21T17:01:28.553Z",
+  "worker": "perfilafiliados-mcp (vivo)",
+  "casos": [
+    {
+      "id": "P1",
+      "riesgo": "Parse acepta una búsqueda pese a needsClarification=true",
+      "entrada": "{\"tool\":\"search_empresas\",\"params\":{\"query\":\"bombas\"},\"queryIntent\":\"SERVICE\",\"needsClarification\":true,\"isSearchReady\":true,\"humanSummary\":\"¿Bombas de qué tipo?\"}",
+      "obtenido": {
+        "isSearchReady": "true",
+        "needsClarification": "false",
+        "tool": "search_empresas"
+      },
+      "reproducido": true,
+      "nota": "needsClarification no se lee: la salida fija needsClarification=false"
+    },
+    {
+      "id": "P2",
+      "riesgo": "Parse asume SERVICE si falta queryIntent",
+      "entrada": "{\"tool\":\"search_empresas\",\"params\":{\"query\":\"empresas en machiques\"},\"needsClarification\":false,\"isSearchReady\":true,\"humanSummary\":\"x\"}",
+      "obtenido": {
+        "queryIntent": "SERVICE"
+      },
+      "reproducido": true
+    },
+    {
+      "id": "P3",
+      "riesgo": "Parse deja pasar campos desconocidos en params",
+      "entrada": "{\"tool\":\"search_empresas\",\"params\":{\"query\":\"mantenimiento de compresores\",\"desde\":2022,\"excluir_sector\":\"operadores\"},\"queryIntent\":\"SERVICE\",\"needsClarification\":false,\"isSearchReady\":true,\"humanSummary\":\"x\"}",
+      "obtenido": {
+        "params": {
+          "query": "mantenimiento de compresores",
+          "desde": 2022,
+          "excluir_sector": "operadores",
+          "queryIntent": "SERVICE",
+          "explain": true
+        }
+      },
+      "reproducido": true,
+      "nota": "el prompt los prohíbe, pero el código no los rechaza"
+    },
+    {
+      "id": "P4",
+      "riesgo": "JSON mal formado: Parse reconstruye con params vacíos y responde como conversación",
+      "entrada": "{\"tool\":\"search_empresas\",\"params\":{\"query\":\"bombas\" \"lugar\":\"zulia\"},\"isSearchReady\":true}",
+      "obtenido": {
+        "isSearchReady": "false",
+        "conversationalText": "{\"tool\":\"search_empresas\",\"params\":{\"query\":\"bombas\" \"lugar\":\"zulia\"},\"isSearchReady\":true}"
+      },
+      "reproducido": true,
+      "nota": "no busca, pero devuelve el texto crudo del modelo como respuesta al usuario"
+    },
+    {
+      "id": "W1",
+      "riesgo": "Worker descarta en silencio campos desconocidos (fecha y exclusión)",
+      "entrada": {
+        "con": {
+          "desde": 2022,
+          "excluir_sector": "operadores"
+        }
+      },
+      "obtenido": {
+        "iguales": true,
+        "n": 28,
+        "con_operadores": 2
+      },
+      "reproducido": true,
+      "nota": "zod quita las claves que no conoce: la respuesta no avisa que la fecha y la exclusión se perdieron"
+    },
+    {
+      "id": "W2",
+      "riesgo": "tipo_oferta sin categoria_codigo no filtra",
+      "entrada": {
+        "tipo_oferta": "fabricante"
+      },
+      "obtenido": {
+        "iguales": true,
+        "n": 24
+      },
+      "reproducido": true
+    },
+    {
+      "id": "W3",
+      "riesgo": "Lugar sin empresas: el Worker amplía a todo el país (respaldo)",
+      "entrada": {
+        "query": "mantenimiento",
+        "lugar": "machiques"
+      },
+      "obtenido": {
+        "ms": 2272,
+        "ids": [
+          "78",
+          "107",
+          "122",
+          "92",
+          "88",
+          "155",
+          "193",
+          "74",
+          "140",
+          "73",
+          "75",
+          "194",
+          "94",
+          "300",
+          "428",
+          "458",
+          "207",
+          "467",
+          "313",
+          "141",
+          "425",
+          "487",
+          "208",
+          "524",
+          "229",
+          "214",
+          "305",
+          "322",
+          "95",
+          "100",
+          "76",
+          "573",
+          "265",
+          "115",
+          "83",
+          "85",
+          "81",
+          "72",
+          "333",
+          "480",
+          "536",
+          "391",
+          "177",
+          "489",
+          "137",
+          "96",
+          "433",
+          "382",
+          "157"
+        ],
+        "estados": [
+          "CARABOBO",
+          "LARA",
+          "DISTRITO CAPITAL",
+          "ZULIA",
+          "ANZOATEGUI",
+          "MONAGAS",
+          "GUARICO",
+          null,
+          "BOLIVAR",
+          "SUCRE"
+        ],
+        "ciudades": [
+          "VALENCIA",
+          "BARQUISIMETO",
+          "CARACAS",
+          "MARACAIBO",
+          "BARCELONA",
+          "CIUDAD OJEDA",
+          "ANACO",
+          "PUERTO LA CRUZ"
+        ],
+        "lugar": {
+          "modo": "sede",
+          "respaldo": true,
+          "como_texto": false,
+          "lugares": [],
+          "ambiguos": 0
+        },
+        "sectores_con_operadores": 3
+      },
+      "reproducido": true,
+      "nota": "la tarjeta muestra un aviso, pero presenta empresas de otros estados como resultado"
+    },
+    {
+      "id": "W4",
+      "riesgo": "«empresas en Machiques»: sin sede allí, busca el texto en los perfiles",
+      "entrada": {
+        "lugar": "machiques"
+      },
+      "obtenido": {
+        "ms": 1007,
+        "ids": [
+          "74"
+        ],
+        "estados": [
+          "ZULIA"
+        ],
+        "ciudades": [
+          "MARACAIBO"
+        ],
+        "lugar": {
+          "modo": "sede",
+          "respaldo": false,
+          "como_texto": true,
+          "lugares": [],
+          "ambiguos": 0
+        },
+        "sectores_con_operadores": 0
+      },
+      "reproducido": true,
+      "nota": "la coincidencia por texto no distingue sede, cobertura ni experiencia"
+    },
+    {
+      "id": "W5",
+      "riesgo": "«empresas en Cabimas»: se lee como zona petrolera sin precisar y no como ciudad",
+      "entrada": {
+        "lugar": "cabimas"
+      },
+      "obtenido": {
+        "solo_lugar": {
+          "ms": 271,
+          "ids": [],
+          "estados": [],
+          "ciudades": [],
+          "lugar": {
+            "modo": "experiencia",
+            "respaldo": false,
+            "como_texto": false,
+            "lugares": [
+              "Cabimas:grupo"
+            ],
+            "ambiguos": 1
+          },
+          "sectores_con_operadores": 0
+        },
+        "con_servicio": {
+          "ms": 1736,
+          "ids": [
+            "78",
+            "107",
+            "122",
+            "92",
+            "88",
+            "155",
+            "193",
+            "74",
+            "140",
+            "73",
+            "75",
+            "194",
+            "94",
+            "300",
+            "428",
+            "458",
+            "207",
+            "467",
+            "313",
+            "141",
+            "425",
+            "487",
+            "208",
+            "524",
+            "229",
+            "214",
+            "305",
+            "322",
+            "95",
+            "100",
+            "76",
+            "573",
+            "265",
+            "115",
+            "83",
+            "85",
+            "81",
+            "72",
+            "333",
+            "480",
+            "536",
+            "391",
+            "177",
+            "489",
+            "137",
+            "96",
+            "433",
+            "382",
+            "157"
+          ],
+          "estados": [
+            "CARABOBO",
+            "LARA",
+            "DISTRITO CAPITAL",
+            "ZULIA",
+            "ANZOATEGUI",
+            "MONAGAS",
+            "GUARICO",
+            null,
+            "BOLIVAR",
+            "SUCRE"
+          ],
+          "ciudades": [
+            "VALENCIA",
+            "BARQUISIMETO",
+            "CARACAS",
+            "MARACAIBO",
+            "BARCELONA",
+            "CIUDAD OJEDA",
+            "ANACO",
+            "PUERTO LA CRUZ"
+          ],
+          "lugar": {
+            "modo": "experiencia",
+            "respaldo": true,
+            "como_texto": false,
+            "lugares": [
+              "Cabimas:grupo"
+            ],
+            "ambiguos": 1
+          },
+          "sectores_con_operadores": 3
+        }
+      },
+      "reproducido": true,
+      "nota": "Cabimas es ciudad (sede) y nombre de campo; el catálogo la toma como campo y no prueba la sede"
+    }
+  ]
+}
