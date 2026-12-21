@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **IN_PROGRESS** (2026-12-21) |
+| Estado | **READY_FOR_REVIEW** (2026-12-21), sin despliegue. Resultados: [`docs/cira/task0042/RESULTADOS.md`](../../cira/task0042/RESULTADOS.md) |
 | Fuente | Issue #2, comentario **`7919814415`** (2026-12-21 16:55Z, «Asignación de implementación y validación en staging · CIRA conversacional»), por encargo expreso de Esteban. Es la fuente del encargo y de los criterios de aceptación. El mismo día el propietario pegó en el chat un resumen previo y la instrucción de ejecutar el comentario |
 | Relación | Sigue a TASK-0041 (CIRA Test `ff553344`, Worker `6db3ccd9`). No existe otra tarea con este alcance: TASK-0042 no aparece en `tasks/`, en `current_task.md` ni en los últimos 200 comentarios del Issue #2 (307 en total, revisados con una búsqueda de identificadores) |
 | Rama / HEAD / árbol al materializar | `fix/sec-01-r4-01-role-editor-preserve` @ `e661687c36bc86a1cd4e4390e2e3498b5799eeb0`. Cambios locales del propietario conservados sin tocar: `AGENTS.md`, `CLAUDE.md`, `docs/orquestador/PROTOCOL.md`, `docs/orquestador/SESSION_RESUME.md`, `docs/task.md`, `docs/sectores actualizado (1).xlsx`, `docs/uat/RESULTADOS_BUSCADOR_LOTE001.xlsx` |
@@ -123,3 +123,34 @@ cruzar sesiones o disfrazar errores de búsquedas vacías.
   - Reservado: R, 30 casos con 38 turnos (`casos/lote_reservado.json`). SHA-256 del contenido confirmado (LF):
     `3fc48a4c83aba1d1a0a140f53e17938df583157f0a763014955dac1603af3f6a`. Queda fuera del ajuste.
   - Los márgenes son propuestos, porque no hay objetivos vigentes.
+- 2026-12-21: copia aislada del Worker, `perfilafiliados-mcp-t42-prueba`, versión `9ec00e6c`.
+  - Repo del Worker, rama `feat/t42-filtros` @ `f0e0719`, base `e7112d3`. No está fusionada.
+  - Añade el parámetro opcional y estricto `filtros`: sede, sector, experiencia con lugar y años, lugar sin precisar, ids
+    y `sin_ampliar`. Se aplica antes del corte y cada fila trae la experiencia que lo prueba.
+  - `scripts/probar-filtros.mjs`: 19/19 PASS. Sin `filtros` es idéntica al vivo: 41/41, con perfil y sin él.
+  - El Worker vivo `perfilafiliados-mcp` no se tocó.
+- 2026-12-21: copias en n8n, nuevas y activas, con webhook propio, sin registros, con memoria en proceso y apuntadas a
+  la copia del Worker. Ids y rutas fuera del repo (`~/.cpv/t42/flujos/estado.json`):
+  - A `SZ9QLVqNbrnKxRZV`;
+  - B `9idnoVLqyx754Rra`;
+  - C `24jpSCEh8GmvJnVK`.
+  - A usa catálogos de staging y una MySQL 8 desechable (`t42-mysql`, `--network none`) con la `ChatView` reconstruida.
+  - Los flujos activos no cambiaron (comprobado en cada publicación).
+- 2026-12-21: ajuste de C solo con las familias visibles.
+  - Primera corrida: 80/83 casos.
+  - Dos reglas generales:
+    - la palabra de un sector seguida de una actividad es la relación, no el sector;
+    - como máximo una pregunta seguida («otro» = sustituir).
+  - Después: los 9 casos afectados pasan.
+  - Pruebas del compilador: 25/25.
+  - El lote reservado no se miró.
+- 2026-12-21: corrida final A/B/C sobre las 5 familias, en frío y en caliente con orden alterno: 798 turnos, 226 casos
+  por motor.
+  - Éxito global: C 99,6 %, B 81,0 %, A 65,5 %.
+  - Lote reservado: C 98,3 %, B 45 %, A 70,4 %.
+  - C sin bloqueantes. B: 28 turnos con requisitos perdidos y 4 errores disfrazados de vacío.
+  - Tokens por tarea resuelta: C 0,30 veces B.
+  - Latencia de C: p50 1,40 veces y p95 1,43 veces B. No cumple el margen propuesto.
+  - Veredicto: no se recomienda sustituir todavía; decide Esteban.
+  - Evidencia saneada en `docs/cira/task0042/evidencia/`.
+  - Reversión ensayada: copia inactiva creada y borrada; flujos activos y Worker vivo sin cambios.

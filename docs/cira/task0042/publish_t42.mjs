@@ -5,6 +5,7 @@
 //   node publish_t42.mjs crear      <dir>          crea y activa A, B y C (las que falten)
 //   node publish_t42.mjs actualizar <dir> <A|B|C>  sustituye una copia por su versión armada, conservando la ruta
 //   node publish_t42.mjs revertir   <dir>          desactiva y borra las copias; verifica que los activos no cambiaron
+//   node publish_t42.mjs ensayo     <dir>          crea y borra una copia inactiva de C (ensayo de reversión)
 //   node publish_t42.mjs estado     <dir>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,6 +59,14 @@ if (cmd === 'crear') {
 		delete estado[k];
 		guardar();
 	}
+} else if (cmd === 'ensayo') {
+	// Ensayo de reversión sin tocar las copias en uso: crea una copia INACTIVA de C, la borra y verifica que no queda.
+	const wf = conRuta(armado('C'), `ensayo-${Date.now()}`);
+	const creado = await api('POST', '/workflows', { ...wf, name: '[PRUEBA TASK-0042] ensayo de reversión (inactiva)' });
+	await api('DELETE', `/workflows/${creado.id}`);
+	let sigue = true;
+	try { await api('GET', `/workflows/${creado.id}`); } catch { sigue = false; }
+	console.log(`ensayo: copia ${creado.id} creada y borrada; sigue existiendo=${sigue}`);
 } else if (cmd === 'estado') {
 	for (const k of ['A', 'B', 'C']) if (estado[k]) { const w = await api('GET', `/workflows/${estado[k].id}`); console.log(`${k}: ${estado[k].id} activo=${w.active} versión=${w.versionId.slice(0, 8)} nodos=${w.nodes.length}`); }
 } else throw new Error('orden: crear | actualizar | revertir | estado');

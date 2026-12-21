@@ -25,14 +25,15 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-21: **TASK-0042** — CIRA conversacional: análisis de intención antes del JSON de ejecución, candidato y comparación A/B/C en staging aislado — **IN_PROGRESS** (fuente: Issue #2 `7919814415`) ← tarea de esta sesión
+## 2026-12-21: **TASK-0042** — CIRA conversacional: análisis de intención antes del JSON de ejecución, candidato y comparación A/B/C en staging aislado — **READY_FOR_REVIEW** (2026-12-21), sin despliegue: copias aisladas en n8n (A/B/C) y Worker `perfilafiliados-mcp-t42-prueba` `9ec00e6c` (fuente: Issue #2 `7919814415`) ← tarea de esta sesión
 
 | Campo | Valor |
 |---|---|
 | Archivo | [`tasks/0042-cira-intent-analysis.md`](tasks/0042-cira-intent-analysis.md) |
 | Autoriza | Candidato y pruebas en staging aislado, incluida una copia aislada del Worker |
 | No autoriza | Sustituir chats activos, producción, `main`/`master`, datos de afiliados, permisos, credenciales, taxonomía o reglas institucionales |
-| Siguiente | Reproducir los riesgos con pruebas sintéticas, congelar las bases A/B, construir C y comparar |
+| Resultado | [`docs/cira/task0042/RESULTADOS.md`](../cira/task0042/RESULTADOS.md). C: 98,3 % en el lote reservado (B 45 %, A 70,4 %), 0 bloqueantes y 0,30× los tokens por tarea resuelta. No cumple la latencia propuesta (p50 1,40× B). Sin recomendación de sustituir todavía |
+| Siguiente | Revisión de Esteban: decidir si se reduce la salida del intérprete y se mide con otro lote reservado, o si se retiran las copias (`publish_t42.mjs revertir`) |
 
 ## 2026-12-21: **TASK-0041** — CIRA Test: configurador del buscador (fuentes, pesos y chat de ajustes con IA) — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `49fe01e3` → `0962a3f9`, staging `e77af77` → `3917628` (batch 69), CIRA Test `89b75a77` → `ff553344` (fuente: instrucción del propietario en el chat, 2026-12-21; despliegue en staging autorizado)
 
