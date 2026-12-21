@@ -6,7 +6,7 @@ Estado: **DEPLOYED_FOR_OWNER_UAT** (2026-12-21). Solo CIRA Test: producción y `
 
 | Pieza | Antes | Ahora | Código |
 |---|---|---|---|
-| Worker `perfilafiliados-mcp` | `49fe01e3` | `36e78837`, `0962a3f9` y luego **`d360014e`** | rama `feat/t41-configurador` (`9926162`, `ab9113b`, `f262815`), desde `feat/t40-regiones-campos` @ `57c52a0`, sin fusionar |
+| Worker `perfilafiliados-mcp` | `49fe01e3` | `36e78837`, `0962a3f9`, `d360014e` y luego **`6db3ccd9`** | rama `feat/t41-configurador` (`9926162`, `ab9113b`, `f262815`, `e7112d3`), desde `feat/t40-regiones-campos` @ `57c52a0`, sin fusionar |
 | Laravel staging (`feature/upgrade-filament-v3`) | `e77af77` | `2a99b78`, `3917628` y luego **`c3d23a6`** | rama `feat/t41-configurador-buscador`, avance rápido; workflows `50837996366`, `50839165232` y `50847639802` |
 | Base de datos (Supabase de staging) | batch 68 (141 migraciones) | batch **69**: `cira_config_propuestas`, `cira_config_ajustes` (RLS activa, sin acceso de `anon`/`authenticated`) y el permiso `configure_cira_search` para `administrador_perfil` | |
 | CIRA Test `zbVLoCdR09IA9yQK` | `89b75a77` | **`ff553344`** | [`build_t41.mjs`](build_t41.mjs), [`publish_t41.mjs`](publish_t41.mjs) |
@@ -21,16 +21,17 @@ Las rutas del panel aceptan ese token o el de `/embed`. El valor no se imprimió
 **Límite de frecuencia** (pedido del propietario, 2026-12-21). Si el token se filtra, el límite impide usar las rutas del
 panel para saturar el buscador, que también usa producción.
 
-- **Límites:** `/cira-config/vista-previa` 6 por minuto; `/cira-config/inventario` 20 por minuto. Se aplican con los
+- **Límites:** `/cira-config/vista-previa` 3 por minuto (era 6; el propietario lo bajó y descartó el Durable Object); `/cira-config/inventario` 20 por minuto. Se aplican con los
   bindings `[[ratelimits]]` de Cloudflare; al pasarse, la ruta responde 429 con `Retry-After: 60`.
 - **En el panel:** la propuesta queda en borrador con el mensaje «Se alcanzó el límite de vistas previas por minuto…».
 - **Precisión:** el límite es **aproximado**. Cloudflare cuenta por ubicación y sincroniza con retraso. Medido desde
   staging:
   - 60 llamadas seguidas al inventario: 54 pasaron y 6 recibieron 429;
-  - 20 vistas previas seguidas en 28 s: 17 pasaron.
+  - 20 vistas previas seguidas en 28 s, con límite 6: 17 pasaron;
+  - 20 vistas previas seguidas en 32 s, con límite 3: 18 pasaron.
 
-  Corta los abusos sostenidos, no las ráfagas cortas. Un límite exacto requiere un Durable Object, lo que impide la
-  reversión directa del Worker a versiones anteriores (decisión pendiente del propietario).
+  Bajar el límite no cambió el resultado: corta tarde y solo frena abusos sostenidos. El propietario eligió el límite
+  aproximado y descartó el Durable Object, que sería exacto pero impide revertir el Worker con un solo comando.
 - **Pruebas:** Worker 33/33; filtro CIRA de Laravel en `c3d23a6`: OK (44 pruebas, 581 aserciones).
 
 ## Cómo funciona
