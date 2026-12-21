@@ -1,8 +1,10 @@
-# TASK-0040 — Mapa de regiones, campos e instalaciones para CIRA (borrador para revisión)
+# TASK-0040 — Mapa de regiones, campos e instalaciones para CIRA
 
-**Estado:** borrador construido y probado en el Worker (rama `feat/t40-regiones-campos`, commit `08d0614` de
-`perfilafiliados-mcp`). **Sin conectar a la búsqueda y sin desplegar.** El catálogo del propietario pide: «No importar
-en sistemas activos sin revisión y autorización».
+**Estado:** el propietario revisó el borrador y decidió las seis preguntas el 2026-12-18 (ver «Decisiones del
+propietario»). Con esas decisiones el mapa quedó conectado a `search_empresas` en la rama `feat/t40-regiones-campos`
+de `perfilafiliados-mcp` (commits `9df46c8`, `31ab74c` y `48ecd9e`). El resultado de la medición y el despliegue están
+en [`RESULTADOS.md`](RESULTADOS.md). El catálogo del propietario pide: «No importar en sistemas activos sin revisión y
+autorización»; esta revisión es la de sus decisiones.
 
 ## Qué hace
 
@@ -23,7 +25,7 @@ en sistemas activos sin revisión y autorización».
     «complejo». Se usa para los nombres que también son palabras comunes o pueblos: Centro, Oficina, La Paz, Mara,
     La Victoria, Las Mercedes, Jose, Morón y otros.
   - **Cortes:** «municipio», «estado», «ciudad», «servicio», «avenida»… anulan el contexto.
-  - **Exclusiones:** «Cardón IV» es el bloque de gas, no la refinería; «crudo Guafita blend» es un crudo, no trabajo
+  - **Exclusiones:** «Cardón IV» es el bloque de gas (registro `CPV-001`, decisión 5), no la refinería; «crudo Guafita blend» es un crudo, no trabajo
     en el campo; «faja transportadora» no es la Faja; «campo San José» no es Jose.
 
 ## Calibración con datos reales
@@ -136,37 +138,48 @@ Evidencias propuestas (fuera del catálogo), empresas con mención:
 
 Empresas con evidencia por región (sin contar propuestas): Occidente 24 · Lago 9 · Oriente 27 · Faja 20 · Centro Sur 3 · Centro 8
 
-## Para decidir (propietario o Cámara)
+## Decisiones del propietario (2026-12-18)
 
-1. **Evidencias fuera del catálogo.** Sin ellas, la Faja tiene evidencia en 20 empresas; con ellas, en 40. Son:
-   - las empresas mixtas Petropiar, Petrocedeño, Petromonagas, Sinovensa, Petro San Félix, Petroindependencia y
-     otras;
-   - Morichal y San Diego de Cabrutica, para la Faja;
-   - Anaco, San Tomé y Punta de Mata, para Oriente;
-   - METOR, FertiNitro y Superoctanos, para el complejo Jose.
+| # | Pregunta | Decisión | En el mapa |
+|---|---|---|---|
+| 1 | Evidencias fuera del catálogo: empresas mixtas, Morichal, San Diego de Cabrutica, Anaco, San Tomé, Punta de Mata, METOR, FertiNitro, Superoctanos | Sí | Cuentan como evidencia de su región o instalación (`complemento`). La Faja pasa de 20 a 40 empresas con evidencia |
+| 2 | «Hamaca» y «Cerro Negro» sueltos en la consulta | No | Siguen exigiendo contexto («proyecto Hamaca», «campo Cerro Negro»). Sueltos, se buscan como texto en los perfiles |
+| 3 | «Jose» suelto en la consulta | Sí | En la consulta, «Jose» solo es el complejo Jose. «San José», «José Gregorio» y similares no cuentan. En las experiencias sigue haciendo falta el contexto |
+| 4 | Santa Bárbara por su planta de extracción y su termoeléctrica | Sí | Cuentan como trabajo en Santa Bárbara |
+| 5 | Cardón IV como registro | Sí | Registro `CPV-001`: Occidente, Falcón, bloque costa afuera; alias «Cardón 4». Catálogo `+r1` |
+| 6 | Tía Juana, Lagunillas, Bachaquero, Cabimas y Urdaneta escritos solos | Sí | Quedan «sin precisar Tierra o Lago»: se muestran, pero no prueban un campo exacto. «Urdaneta» exige además contexto petrolero |
 
-   ¿Se aceptan como evidencia de su región o instalación?
-2. **«Hamaca» y «Cerro Negro» sueltos en la consulta** (casos C14 y C15). Hoy el mapa los exige con contexto
-   («proyecto Hamaca», «campo Cerro Negro»), porque «hamaca» es una palabra común. En las experiencias sí aparecen como
-   «proyecto Hamaca» y «mejorador Cerro Negro». ¿Leerlos sueltos en una consulta del sector?
-3. **«en Jose» sin «complejo»** (casos C12 y C13). Hoy solo se resuelve con «complejo», «polo» o el nombre de una
-   planta (METOR). ¿Leer «Jose» suelto en una consulta del sector?
-4. **Santa Bárbara (Monagas).** Las experiencias la mencionan por su planta de extracción y su termoeléctrica.
-   ¿Cuentan como trabajo en el campo?
-5. **Cardón IV** (gas costa afuera, Golfo de Venezuela) aparece en 15 experiencias y no está en el catálogo. ¿Se
-   agrega como registro?
-6. **Tierra y Lago sin precisar.** Tía Juana, Lagunillas, Bachaquero, Cabimas y Urdaneta escritos solos quedan como
-   «sin precisar»: se muestran, pero no prueban un campo exacto (casos C05 y C06).
+Después de las seis decisiones, el propietario pidió dos cosas más en el chat:
 
-## Cómo se conectará (siguiente paso de la tarea)
+- **«Operadores de la Faja».** Interpretar la consulta completa. Primero van las operadoras del sector con evidencia de
+  que operan un campo o bloque del lugar, con el campo indicado. Si no hay operadoras verificadas, CIRA lo dice: ese
+  espacio no se llena con contratistas. Después, en una sección aparte, «Contratistas con trabajos documentados en …»
+  con el trabajo y para quién, cuando consta.
+- **Regiones y sus estados.** «Faja» o «Faja del Orinoco» deben traer también las afiliadas con sede en los estados de
+  sus campos, y lo mismo para Occidente, Oriente, Centro y Centro Sur. Esas empresas van marcadas aparte, porque la sede
+  sola no prueba trabajo en la región.
+  - **Excepción, pendiente de confirmar con el propietario:** el Lago de Maracaibo. Los casos C04 y C20 del catálogo
+    piden no reinterpretar «Lago» como todo Zulia.
 
-- **`search_empresas`** recibirá un parámetro `lugar`, con el texto del usuario, y el Worker lo resolverá. Según el
-  lugar:
-  - **región, campo o instalación:** filtra por experiencias con evidencia de ese lugar. Cada empresa lleva la
-    frase que lo prueba;
-  - **estado:** sigue filtrando por la sede, como hoy `ciudad`;
-  - **caso ambiguo:** devuelve las opciones para que CIRA pregunte.
-- **El agente** pasará el lugar en `lugar`, corregirá la errata y mandará la palabra corregida en `query`.
-- **Sin resultados en el lugar:** CIRA mostrará lo que hay en el resto del país y lo explicará.
-- **Antes de publicar:** se medirá con los 22 casos del catálogo, el corpus de TASK-0034 (sin regresiones) y los
-  casos del chat.
+## Cómo quedó conectado
+
+- **`search_empresas` recibe `lugar`** con el texto del usuario, y el Worker lo resuelve:
+  - **región, campo o instalación:** filtra por las experiencias con evidencia de ese lugar. Cada empresa lleva la
+    frase que lo prueba, el lugar y, cuando consta, el cliente. En una región (salvo el Lago) se suman, marcadas
+    aparte, las afiliadas con sede en sus estados;
+  - **estado o ciudad:** filtra por la sede, como `ciudad`;
+  - **caso ambiguo:** devuelve las opciones y CIRA pregunta con botones («Carabobo»: el estado o el bloque);
+  - **pendiente** (Zuata Principal): devuelve la nota y CIRA no afirma nada;
+  - **lugar desconocido y sin afiliadas con sede allí:** se busca como texto en los perfiles;
+  - **0 empresas en el lugar:** se muestran las del resto del país y se explica (`respaldo`).
+- **Operadoras.** Con una consulta de operadoras y un lugar, la respuesta trae tres secciones:
+  - **operadoras verificadas:** sector Operadores y una experiencia que describe la operación de un campo, bloque o
+    yacimiento, o la participación en una empresa mixta. «Para la gerencia de operaciones» o «para las operaciones
+    del campo» no cuentan;
+  - **operadoras con sede en los estados de la región;**
+  - **contratistas** con trabajos documentados: los 20 primeros, con trabajo y cliente.
+
+  Con los datos de hoy, ninguna de las 9 empresas del sector Operadores tiene una experiencia que pruebe que opera un
+  campo, así que CIRA dice que no encontró operadoras verificadas.
+- **El agente de CIRA Test** pasa el lugar en `lugar`, corrige la errata («fala» es la Faja, nunca Falcón) y manda la
+  palabra corregida en `query`.

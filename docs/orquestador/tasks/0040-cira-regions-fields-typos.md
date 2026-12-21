@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **IN_PROGRESS** (2026-12-18). Mapa de lugares en borrador, probado (60/60) y **sin conectar ni desplegar**: Worker rama `feat/t40-regiones-campos` @ `08d0614`; revisión en [`docs/cira/task0040/MAPA_LUGARES.md`](../../cira/task0040/MAPA_LUGARES.md) |
+| Estado | **DEPLOYED_FOR_OWNER_UAT** (2026-12-21). Worker `perfilafiliados-mcp` `03c3ca97` → `1bcde896` (código `48ecd9e`, rama `feat/t40-regiones-campos`, sin fusionar); CIRA Test `zbVLoCdR09IA9yQK` `db4dfd08` → `e415caaf`. Resultados y reversión en [`docs/cira/task0040/RESULTADOS.md`](../../cira/task0040/RESULTADOS.md); mapa y decisiones en [`MAPA_LUGARES.md`](../../cira/task0040/MAPA_LUGARES.md) |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó «eperadores en la fala» (errores de escritura intencionales) en CIRA de producción (2 empresas, «Operadores en la Faja del Orinoco») y en CIRA Test (0 resultados, «Operadores en Falcón»): «se supone que estamos trabajando para tener un mejor buscador y me parece que el primero sigue ganando». Después: «sí crea la TASK-0040 y autorizo en el Worker. El mapa por regiones es importante ya que los usuarios pueden hacer así también las búsquedas, también por campos». No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | Sigue a TASK-0039 (voz de CIRA Test, A + B publicadas en `zbVLoCdR09IA9yQK` @ `db4dfd08`). TASK-0038 sigue siendo del agente de staging |
 
@@ -92,7 +92,24 @@
 - **Pendiente:** las decisiones del propietario listadas en `MAPA_LUGARES.md` y, después, conectar el mapa a la
   búsqueda (parámetro `lugar`), al prompt y al respaldo sin ubicación, y medir.
 
+## Avance (2026-12-18 a 2026-12-21)
+
+- **Decisiones del propietario** sobre las seis preguntas del mapa (todas «sí» salvo la 2: «Hamaca» y «Cerro Negro»
+  sueltos siguen exigiendo contexto). Después pidió en el chat:
+  - **«operadores de la Faja»:** primero las operadoras verificadas del sector, con el campo. Si no hay, decirlo sin
+    llenar ese espacio con contratistas. Aparte, «Contratistas con trabajos documentados en …», con el trabajo y el
+    cliente;
+  - **regiones:** que traigan también las afiliadas con sede en los estados de sus campos. Hecho para Faja, Occidente,
+    Oriente, Centro y Centro Sur. El Lago queda fuera por los casos C04/C20 del catálogo, pendiente de confirmar.
+- **Medición:** tres rondas en copias aisladas. En la final se cumplen todos los criterios:
+  - golden 23/31 igual que la base;
+  - p50 del corpus en frío +0,11 s;
+  - sin voseo;
+  - «eperadores en la fala» da la respuesta de operadoras de la Faja.
+- **Despliegue:** primero el Worker (compatible hacia atrás), luego el ensayo y la publicación del flujo. Se borraron
+  el Worker temporal y las copias de prueba.
+
 ## Siguiente
 
-Ejecutar hasta DEPLOYED_FOR_OWNER_UAT en CIRA Test (o READY_FOR_REVIEW con el mapa en borrador si requiere la
-revisión de la Cámara antes de publicar). STOP.
+UAT del propietario en CIRA Test y su respuesta sobre el Lago (`RESULTADOS.md`, «Para el propietario»). La fusión de
+la rama del Worker queda para una entrega autorizada. STOP.
