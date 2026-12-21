@@ -1,0 +1,1110 @@
+{
+ "fecha": "2026-12-21T23:32:40.682Z",
+ "k": 6,
+ "rondas": 3,
+ "resumen": {
+  "B": {
+   "estado_perdido": 15,
+   "sin_tarjetas_en_turno_1": 3
+  },
+  "C": {
+   "estado_perdido": 15,
+   "correcto": 3
+  },
+  "O3": {
+   "estado_perdido": 15,
+   "correcto": 3
+  }
+ },
+ "resultados": [
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 8155,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3801,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 7905,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3991,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 8151,
+    "n": 0
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4443,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "sin_tarjetas_en_turno_1"
+  },
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 7463,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4055,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 8829,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4248,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 7026,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4251,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 6005,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 9261,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 6558,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6985,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 5555,
+    "n": 0
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6983,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "sin_tarjetas_en_turno_1"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 6388,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 9565,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 6085,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7320,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 6531,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 9261,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 15006,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6337,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 14880,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5436,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 15215,
+    "n": 0
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6461,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "sin_tarjetas_en_turno_1"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 15065,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5469,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 15378,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6696,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 15116,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6141,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 10657,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8348,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 10568,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7830,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 11040,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7456,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 10985,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8945,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 11891,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7658,
+    "accion": "detalle",
+    "ids": [
+     487
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 11685,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 9089,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 16753,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6996,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 16665,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8213,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 17626,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6725,
+    "accion": "detalle",
+    "ids": [
+     78
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 16921,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7696,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 15793,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8572,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 16565,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 10770,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 7326,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7080,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 6544,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6272,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 6680,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5968,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 7378,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5467,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 7465,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5460,
+    "accion": "detalle",
+    "ids": [
+     487
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 7457,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5415,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 5307,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5375,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 5374,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5014,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 6047,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4989,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 7026,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4144,
+    "accion": "detalle",
+    "ids": [
+     122
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 6577,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5614,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 6470,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4527,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 13816,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 9626,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 13807,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8394,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 12948,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 7958,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 11962,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8258,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 13757,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6925,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 13320,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 8210,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 4722,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4632,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 1,
+   "estado": "Anzoátegui",
+   "turno1": {
+    "status": 200,
+    "ms": 5470,
+    "n": 9,
+    "primera": 194
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 5064,
+    "accion": "detalle",
+    "ids": [
+     194
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 2,
+   "estado": "Carabobo",
+   "turno1": {
+    "status": 200,
+    "ms": 4192,
+    "n": 7,
+    "primera": 78
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3546,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 3,
+   "estado": "Distrito Capital",
+   "turno1": {
+    "status": 200,
+    "ms": 5098,
+    "n": 13,
+    "primera": 122
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 2911,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 4,
+   "estado": "Monagas",
+   "turno1": {
+    "status": 200,
+    "ms": 3807,
+    "n": 1,
+    "primera": 487
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4290,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 5,
+   "estado": "Bolívar",
+   "turno1": {
+    "status": 200,
+    "ms": 4980,
+    "n": 1,
+    "primera": 85
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3439,
+    "accion": "aclarar",
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  }
+ ]
+}

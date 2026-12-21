@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **IN_PROGRESS** (2026-12-21) |
+| Estado | **READY_FOR_REVIEW** (2026-12-22), sin despliegue: solo copias aisladas en n8n (O1, O2, O3); revisión humana a ciegas pendiente |
 | Fuente | Issue #2, comentario **[`7924244231`](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-7924244231)** (2026-12-21 19:40Z, de `estebanjvasquez`, «Encargo de Esteban · Reducir la latencia del nuevo CIRA y repetir la validación en staging»). Es la fuente del alcance, las pruebas y los criterios de aceptación. El mismo día el propietario pegó en el chat la asignación y la orden de empezar la implementación en esta sesión |
 | Relación | Continúa TASK-0042 (informe `7923931666`, [`docs/cira/task0042/RESULTADOS.md`](../../cira/task0042/RESULTADOS.md)). No existe trabajo equivalente: TASK-0043 no aparece en `tasks/` ni en `current_task.md`, y TASK-0042 quedó en READY_FOR_REVIEW sin optimizar el intérprete |
 | Rama / HEAD / árbol al materializar | `fix/sec-01-r4-01-role-editor-preserve` @ `f9fb454`. Cambios locales del propietario conservados sin tocar: `AGENTS.md`, `CLAUDE.md`, `docs/orquestador/PROTOCOL.md`, `docs/orquestador/SESSION_RESUME.md`, `docs/task.md`, `docs/sectores actualizado (1).xlsx`, `docs/uat/RESULTADOS_BUSCADOR_LOTE001.xlsx` |
@@ -119,3 +119,29 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
   **Candidato optimizado = O3** (compacto + llamada directa + `reasoning_effort: low`). O2 queda como control de la
   compactación sola, para separar el efecto del razonamiento. La corrida final usa B, C, O2 y O3 con todas las familias,
   dos pasadas y orden rotado.
+- 2026-12-22: corrida final completa: 1.480 turnos (B, C, O2 y O3 × 185 turnos × 2 pasadas, frío y caliente), sin
+  reintentos. Resultados en [`docs/cira/task0043/RESULTADOS.md`](../../cira/task0043/RESULTADOS.md) y evidencia en
+  `docs/cira/task0043/evidencia/final.*`.
+  - Latencia O3: p50 4,04 s y p95 6,66 s; B: 5,26 s y 8,73 s; C: 6,18 s y 9,68 s. Frente a B, 0,77× y 0,76× (PASS);
+    frente a C, −34,7 % y −31,2 %.
+  - Calidad O3: 96,0 % (C 97,3 %, B 75,5 %). Sin evidencia inventada, sin búsquedas con aclaración pendiente y sin
+    fallos mostrados como vacíos.
+  - Regresiones frente a C: R-04 (2 de 2 pasadas), R-D3 (1 de 2) e I-G7-04 (1 de 2), por dos huecos de reglas
+    generales del prompt compacto. FAIL.
+  - Fallos comunes a C y O: el alias `LECHERIA`/`LECHERIAS` del catálogo de lugares y N-08.
+  - Picos atribuidos a contención de los nodos de código de n8n en staging (también en B) y un tiempo de espera de
+    OpenAI de 60 s en O2. Ningún extremo del Worker.
+- 2026-12-22: paquete a ciegas B frente a O3 (43 pares, N + D, pasada 0) generado fuera del repo y entregado por chat.
+  Huella de la clave: `3e845018a6941f330133ce46009676b2f29ce080f858cab1fe4fbf8a720c8cb1`. Páginas de acceso locales
+  generadas para O3 y para la copia del chat actual, con los votos desactivados. Ensayo de reversión correcto.
+- 2026-12-22: sesiones simultáneas (3 rondas × 6 sesiones por variante): 0 cruces de sesión en todas.
+  - C y O3 pierden el estado en 15 de 18, frente a 3 de 3 en secuencia, porque el estado de TASK-0042 vive en los
+    datos estáticos del flujo. Es un defecto heredado e impide promover.
+  - B no resuelve «la primera» ni en secuencia.
+- 2026-12-22: **READY_FOR_REVIEW**.
+  - Latencia: PASS frente a B y frente a C.
+  - Calidad frente a C: FAIL (3 regresiones, 1 requisito perdido).
+  - Concurrencia: FAIL, común a C.
+  - Revisión a ciegas: pendiente.
+  - Recomendación: no promover O3 tal como está. Antes, guardar el estado por sesión, reponer las dos reglas generales
+    y validar con un lote reservado nuevo.

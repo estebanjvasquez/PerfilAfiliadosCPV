@@ -1,0 +1,210 @@
+{
+ "fecha": "2026-12-21T23:34:51.675Z",
+ "k": 1,
+ "rondas": 3,
+ "resumen": {
+  "B": {
+   "estado_perdido": 3
+  },
+  "C": {
+   "correcto": 3
+  },
+  "O3": {
+   "correcto": 3
+  }
+ },
+ "resultados": [
+  {
+   "variante": "B",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 8440,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4020,
+    "accion": null,
+    "ids": [],
+    "pregunta": true
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 6392,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 2678,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "B",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 6755,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3257,
+    "accion": null,
+    "ids": [],
+    "pregunta": false
+   },
+   "veredicto": "estado_perdido"
+  },
+  {
+   "variante": "C",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 5305,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 4840,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "C",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 7164,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 6127,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "C",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 6301,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 3746,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 0,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 5010,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 2638,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 1,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 3382,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 2797,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  },
+  {
+   "variante": "O3",
+   "ronda": 2,
+   "sesion": 0,
+   "estado": "Zulia",
+   "turno1": {
+    "status": 200,
+    "ms": 2802,
+    "n": 14,
+    "primera": 92
+   },
+   "turno2": {
+    "status": 200,
+    "ms": 2529,
+    "accion": "detalle",
+    "ids": [
+     92
+    ],
+    "pregunta": false
+   },
+   "veredicto": "correcto"
+  }
+ ]
+}
