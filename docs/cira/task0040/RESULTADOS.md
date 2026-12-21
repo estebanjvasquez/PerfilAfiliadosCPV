@@ -6,11 +6,15 @@
 
 | Pieza | Antes (para revertir) | Ahora |
 |---|---|---|
-| Worker `perfilafiliados-mcp` | versión `03c3ca97` (código `e33147f`) | versión `1bcde896`, código `48ecd9e` (rama `feat/t40-regiones-campos`, sin fusionar) |
-| Flujo de CIRA Test `zbVLoCdR09IA9yQK` | `db4dfd08` (respaldo fuera del repo) | `e415caaf` |
+| Worker `perfilafiliados-mcp` | versión `03c3ca97` (código `e33147f`) | versión `49fe01e3`, código `57c52a0` (rama `feat/t40-regiones-campos`, sin fusionar) |
+| Flujo de CIRA Test `zbVLoCdR09IA9yQK` | `db4dfd08` (respaldo fuera del repo) | `89b75a77` |
+
+Versiones intermedias del mismo día: Worker `1bcde896` (`48ecd9e`), `8a16fa18` (`249feee`) y `cbd65040` (`0a3293c`);
+flujo `e415caaf` (también respaldado fuera del repo). Están detalladas en «Ajustes tras la decisión del Lago».
 
 - **Reversión:**
-  - flujo: `node docs/cira/task0040/publish_t40.mjs revertir <respaldo db4dfd08>`;
+  - flujo: `node docs/cira/task0040/publish_t40.mjs revertir <respaldo db4dfd08>` (o `<respaldo e415caaf>` para
+    volver solo al paso anterior);
   - Worker: `npx wrangler rollback 03c3ca97-07d6-413b-b5fe-15b6b0994885 --name perfilafiliados-mcp`.
 
   Revertir el Worker solo no rompe CIRA Test. Sin `lugar`, la respuesta del Worker sigue siendo la de antes. Con
@@ -30,7 +34,8 @@
   - respuestas con lugar: ambiguo, pendiente, respaldo y búsqueda como texto;
   - consultas de operadoras en tres secciones: operadoras verificadas, operadoras con sede en los estados de la región
     y contratistas;
-  - en las regiones (salvo el Lago), las afiliadas con sede en sus estados, marcadas aparte.
+  - en las regiones, incluido el Lago (Zulia), las afiliadas con sede en sus estados, marcadas aparte y después de
+    las que tienen trabajo documentado allí.
 - **Agente de CIRA Test:**
   - `lugar` reemplaza a `ciudad`;
   - «fala», «faya» y «fja» son la Faja, nunca Falcón;
@@ -110,6 +115,28 @@ Las otras dos, «soldar tuberías de plástico…» y C22, tampoco dan resultado
 - **«Cerro Negro» suelto** (decisión 2) ya no da 0: se busca como texto y CIRA lo explica.
 - **Gramática:** «de el Lago» pasa a «del Lago».
 
+## Ajustes tras la decisión del Lago (2026-12-21)
+
+El propietario respondió: «el lago si debe incluir zulia». Esto deja sin efecto, para la sede, lo que piden los casos C04
+y C20 del catálogo. Los campos y grupos (Tía Juana, Lagunillas…) siguen sin contar la sede (C02, C05, C10).
+
+| Worker | Código | Cambio |
+|---|---|---|
+| `8a16fa18` | `249feee` | El Lago suma las afiliadas con sede en Zulia, aparte |
+| `cbd65040` | `0a3293c` | Con lugar, en cada grupo van primero las empresas con trabajo documentado allí y después las que entran por su sede. Sin esto, «servicios para el lago» mostraba primero empresas de Zulia sin trabajo en el Lago |
+| `49fe01e3` | `57c52a0` | «Proyecto Rafael Urdaneta» (gas costa afuera, Golfo de Venezuela) ya no cuenta como el campo Urdaneta. Afectaba a 2 experiencias |
+
+- **Flujo `89b75a77`:** «estado de» en singular cuando la región tiene un solo estado: «Operadoras con sede en Zulia
+  (estado del Lago de Maracaibo)». Se publicó con ensayo previo, desde el respaldo `e415caaf`.
+- **Comprobación con el Worker en vivo:**
+  - el humo sin `lugar` da los mismos resultados que antes;
+  - «operadores en el lago» ahora muestra a Shell (sede en Maracaibo) como operadora con sede en Zulia, y después 6
+    contratistas;
+  - «empresas en el lago»: 6 con trabajo documentado y 95 con sede en Zulia;
+  - «servicios para el lago» empieza por las empresas con trabajo en el Lago.
+- **Medición:** estos ajustes solo cambian búsquedas con lugar. El golden y el corpus de TASK-0034 no usan lugar, así
+  que no se repitió la medición completa.
+
 ## Para el propietario
 
 1. **UAT en CIRA Test.** Probar, entre otras:
@@ -118,9 +145,7 @@ Las otras dos, «soldar tuberías de plástico…» y C22, tampoco dan resultado
    - «servicios en Carabobo»;
    - «operadores en Falcón»;
    - «empresas en oriente».
-2. **Pregunta abierta: el Lago y la sede en Zulia.** Los casos C04 y C20 de su catálogo piden no reinterpretar «Lago»
-   como todo Zulia, así que el Lago no suma las afiliadas con sede en Zulia, a diferencia de las otras regiones. ¿Se
-   mantiene así?
+2. **El Lago y la sede en Zulia:** resuelto el 2026-12-21. Ver «Ajustes tras la decisión del Lago».
 3. **Datos.** Ninguna empresa del sector Operadores tiene una experiencia que diga que opera un campo o bloque. Para
    que CIRA las muestre como operadoras verificadas, esas empresas tendrían que registrar esa experiencia en su perfil.
 4. **Integración.** La rama del Worker `feat/t40-regiones-campos` está desplegada, pero no fusionada en su rama

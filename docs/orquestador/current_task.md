@@ -25,7 +25,7 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `03c3ca97` → `1bcde896` (código `48ecd9e`), CIRA Test `db4dfd08` → `e415caaf` (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado) ← tarea de esta sesión
+## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `03c3ca97` → `49fe01e3` (código `57c52a0`), CIRA Test `db4dfd08` → `89b75a77` (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado) ← tarea de esta sesión
 
 | Campo | Valor |
 |---|---|
@@ -35,7 +35,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Autoriza | Worker (rama nueva, despliegue si cumple), nodos de `zbVLoCdR09IA9yQK` |
 | No autoriza | Flujo de producción y su webhook, `CIRA_log`, `chat_memory`, votos, Laravel, `main`, cambio de modelo del agente |
 | Resultados | [`docs/cira/task0040/RESULTADOS.md`](../cira/task0040/RESULTADOS.md): golden 23/31 sin pérdidas, p50 frío +0,11 s, sin voseo; reversión documentada |
-| Siguiente | UAT del propietario; confirmar si el Lago suma la sede en Zulia (C04/C20 lo excluyen). Fusión de la rama del Worker: entrega aparte. STOP |
+| Siguiente | UAT del propietario (el Lago ya suma la sede en Zulia, decisión del 2026-12-21). Fusión de la rama del Worker: entrega aparte. STOP |
 
 ## 2026-12-18: **TASK-0039** — CIRA: voz más cálida y conversacional (A + B), solo en el flujo de CIRA Test — **A + B: DEPLOYED_FOR_OWNER_UAT** (`zbVLoCdR09IA9yQK` → db4dfd08; tuteo de la página desplegado en staging `e77af77`; fuente: instrucción del propietario en el chat, 2026-12-18) ; TASK-0038 sigue activa para el agente de staging
 

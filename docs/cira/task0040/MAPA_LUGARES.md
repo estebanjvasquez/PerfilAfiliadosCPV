@@ -158,15 +158,16 @@ Después de las seis decisiones, el propietario pidió dos cosas más en el chat
 - **Regiones y sus estados.** «Faja» o «Faja del Orinoco» deben traer también las afiliadas con sede en los estados de
   sus campos, y lo mismo para Occidente, Oriente, Centro y Centro Sur. Esas empresas van marcadas aparte, porque la sede
   sola no prueba trabajo en la región.
-  - **Excepción, pendiente de confirmar con el propietario:** el Lago de Maracaibo. Los casos C04 y C20 del catálogo
-    piden no reinterpretar «Lago» como todo Zulia.
+  - **El Lago de Maracaibo** también suma la sede en Zulia. El propietario lo decidió el 2026-12-21 («el lago si debe
+    incluir zulia»), aunque los casos C04 y C20 del catálogo pedían lo contrario. Las empresas con trabajo documentado
+    en el Lago van primero.
 
 ## Cómo quedó conectado
 
 - **`search_empresas` recibe `lugar`** con el texto del usuario, y el Worker lo resuelve:
   - **región, campo o instalación:** filtra por las experiencias con evidencia de ese lugar. Cada empresa lleva la
-    frase que lo prueba, el lugar y, cuando consta, el cliente. En una región (salvo el Lago) se suman, marcadas
-    aparte, las afiliadas con sede en sus estados;
+    frase que lo prueba, el lugar y, cuando consta, el cliente. En una región se suman, marcadas aparte y después,
+    las afiliadas con sede en sus estados;
   - **estado o ciudad:** filtra por la sede, como `ciudad`;
   - **caso ambiguo:** devuelve las opciones y CIRA pregunta con botones («Carabobo»: el estado o el bloque);
   - **pendiente** (Zuata Principal): devuelve la nota y CIRA no afirma nada;

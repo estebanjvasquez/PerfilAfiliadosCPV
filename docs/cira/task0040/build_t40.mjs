@@ -131,7 +131,7 @@ function lugarAvisoBase() {
   var grupo = (LUGAR.lugares || []).some(function (l) { return l.tipo === 'grupo'; });
   var sedes = LUGAR.estados_sede || [];
   return '<div style="' + SMALL + ';margin:0 0 8px">&#128205; Empresas con trabajos documentados en <strong>' + lugarNombre() + '</strong>'
-    + (sedes.length ? ' y, marcadas aparte, las que tienen sede en ' + txt(listaY(sedes)) + ' (estados de ' + lugarNombre() + '); la sede sola no prueba trabajo all&iacute;.' : '; la sede no cuenta como prueba.')
+    + (sedes.length ? ' y, marcadas aparte, las que tienen sede en ' + txt(listaY(sedes)) + ' (' + estadosDe(lugarNombre()) + '); la sede sola no prueba trabajo all&iacute;.' : '; la sede no cuenta como prueba.')
     + (grupo ? ' Si la experiencia no precisa Tierra o Lago, la marco &laquo;sin precisar&raquo;.' : '') + '</div>';
 }
 // Dónde: el lugar del mapa y, si la experiencia lo escribe distinto, la mención tal cual («Faja (Petrocedeño)»).
@@ -141,6 +141,10 @@ function donde(e) {
   var plano = function (s) { return String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); };
   return txt(e.lugar) + (m && plano(e.lugar).indexOf(plano(m)) < 0 ? ' (' + txt(m) + ')' : '');
 }
+// Singular cuando la región tiene un solo estado (el Lago: Zulia).
+function unEstado() { return (LUGAR && LUGAR.estados_sede || []).length === 1; }
+function estadosDe(l) { return (unEstado() ? 'estado de ' : 'estados de ') + l; }
+function susEstados() { return unEstado() ? 'su estado' : 'sus estados'; }
 function listaY(xs) { return xs.length > 1 ? xs.slice(0, -1).join(', ') + ' o ' + xs[xs.length - 1] : (xs[0] || ''); }
 function sedeLine(r) {
   var s = r.lugar_sede;
@@ -189,15 +193,15 @@ function renderOperadoras() {
       }).join('') + '</div>';
     } else {
       html += para(REVISE + ' y no encontr&eacute; operadoras afiliadas con evidencia documentada de operar un campo o bloque de <strong>' + lugar + '</strong>.'
-        + (opsSede.length ? ' S&iacute; hay <strong>' + opsSede.length + '</strong> ' + pl(opsSede.length, 'operadora', 'operadoras') + ' con sede en sus estados.' : ''));
+        + (opsSede.length ? ' S&iacute; hay <strong>' + opsSede.length + '</strong> ' + pl(opsSede.length, 'operadora', 'operadoras') + ' con sede en ' + susEstados() + '.' : ''));
       bloqueOps = notice(dir
         ? 'En el directorio hay ' + dir + ' ' + pl(dir, 'empresa', 'empresas') + ' del sector Operadores, pero ' + pl(dir, 'su perfil no documenta', 'sus perfiles no documentan') + ' que ' + pl(dir, 'opere', 'operen') + ' en ' + lugar + '.'
         : 'El directorio no tiene empresas afiliadas del sector Operadores.');
     }
     html += seccion('Operadoras en ' + lugar, bloqueOps);
     if (opsSede.length) {
-      html += seccion('Operadoras con sede en ' + txt(listaY(sedes)) + ' (estados de ' + lugar + ')',
-        '<div style="' + SMALL + ';margin:0 0 6px">Son del sector Operadores y tienen su sede en esos estados; la sede sola no prueba que operen en ' + lugar + '.</div>'
+      html += seccion('Operadoras con sede en ' + txt(listaY(sedes)) + ' (' + estadosDe(lugar) + ')',
+        '<div style="' + SMALL + ';margin:0 0 6px">Son del sector Operadores y tienen su sede en ' + (unEstado() ? 'ese estado' : 'esos estados') + '; la sede sola no prueba que operen en ' + lugar + '.</div>'
         + '<div style="display:flex;flex-direction:column;gap:6px">' + opsSede.map(function (r, i) {
           var c = norm(r), e = r.lugar_evidencia;
           return opRow(r, i, linea('Sede', txt([c.ciudad, c.estado].filter(Boolean).join(', ')))
@@ -232,7 +236,7 @@ function renderSoloLugar() {
   var n = rows.length;
   var nT = rows.filter(function (r) { return r.lugar_evidencia; }).length, nS = n - nT;
   var html = introHtml() + para(REVISE + ' y encontr&eacute; <strong>' + nT + ' ' + pl(nT, 'empresa', 'empresas') + '</strong> con trabajos documentados en <strong>' + lugar + '</strong>'
-    + (nS ? ' y <strong>' + nS + '</strong> con sede en sus estados' : '') + '. <span style="' + SMALL + '">Toca una empresa para ver su perfil.</span>');
+    + (nS ? ' y <strong>' + nS + '</strong> con sede en ' + susEstados() : '') + '. <span style="' + SMALL + '">Toca una empresa para ver su perfil.</span>');
   var grupo = (LUGAR.lugares || []).some(function (l) { return l.tipo === 'grupo'; });
   if (grupo) html += '<div style="' + SMALL + ';margin:0 0 6px">Si la experiencia no precisa Tierra o Lago, la marco &laquo;sin precisar&raquo;.</div>';
   var conTrabajo = rows.filter(function (r) { return r.lugar_evidencia; });
@@ -242,7 +246,7 @@ function renderSoloLugar() {
     return opRow(r, i, linea('Trabajo', calm(e.fragmento, 190)) + linea('D&oacute;nde', donde(e)) + (e.cliente ? linea('Para', txt(e.cliente)) : ''));
   }).join('') + '</div>';
   if (soloSede.length) {
-    html += seccion('Con sede en ' + txt(listaY(LUGAR.estados_sede || [])) + ' (estados de ' + lugar + ')',
+    html += seccion('Con sede en ' + txt(listaY(LUGAR.estados_sede || [])) + ' (' + estadosDe(lugar) + ')',
       '<div style="' + SMALL + ';margin:0 0 6px">Sus perfiles no documentan trabajos en ' + lugar + ': aparecen por su sede.</div>'
       + '<div style="display:flex;flex-direction:column;gap:6px">' + soloSede.map(function (r, i) {
         var c = norm(r);

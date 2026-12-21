@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **DEPLOYED_FOR_OWNER_UAT** (2026-12-21). Worker `perfilafiliados-mcp` `03c3ca97` → `1bcde896` (código `48ecd9e`, rama `feat/t40-regiones-campos`, sin fusionar); CIRA Test `zbVLoCdR09IA9yQK` `db4dfd08` → `e415caaf`. Resultados y reversión en [`docs/cira/task0040/RESULTADOS.md`](../../cira/task0040/RESULTADOS.md); mapa y decisiones en [`MAPA_LUGARES.md`](../../cira/task0040/MAPA_LUGARES.md) |
+| Estado | **DEPLOYED_FOR_OWNER_UAT** (2026-12-21). Worker `perfilafiliados-mcp` `03c3ca97` → `49fe01e3` (código `57c52a0`, rama `feat/t40-regiones-campos`, sin fusionar); CIRA Test `zbVLoCdR09IA9yQK` `db4dfd08` → `89b75a77`. Resultados y reversión en [`docs/cira/task0040/RESULTADOS.md`](../../cira/task0040/RESULTADOS.md); mapa y decisiones en [`MAPA_LUGARES.md`](../../cira/task0040/MAPA_LUGARES.md) |
 | Fuente | Chat de Claude Code, 2026-12-18. El propietario comparó «eperadores en la fala» (errores de escritura intencionales) en CIRA de producción (2 empresas, «Operadores en la Faja del Orinoco») y en CIRA Test (0 resultados, «Operadores en Falcón»): «se supone que estamos trabajando para tener un mejor buscador y me parece que el primero sigue ganando». Después: «sí crea la TASK-0040 y autorizo en el Worker. El mapa por regiones es importante ya que los usuarios pueden hacer así también las búsquedas, también por campos». No hay comentario del Issue #2: este archivo es la referencia versionada |
 | Relación | Sigue a TASK-0039 (voz de CIRA Test, A + B publicadas en `zbVLoCdR09IA9yQK` @ `db4dfd08`). TASK-0038 sigue siendo del agente de staging |
 
@@ -100,7 +100,8 @@
     llenar ese espacio con contratistas. Aparte, «Contratistas con trabajos documentados en …», con el trabajo y el
     cliente;
   - **regiones:** que traigan también las afiliadas con sede en los estados de sus campos. Hecho para Faja, Occidente,
-    Oriente, Centro y Centro Sur. El Lago queda fuera por los casos C04/C20 del catálogo, pendiente de confirmar.
+    Oriente, Centro, Centro Sur y, por decisión del propietario del 2026-12-21, también el Lago (Zulia). Las
+    empresas con trabajo documentado van primero.
 - **Medición:** tres rondas en copias aisladas. En la final se cumplen todos los criterios:
   - golden 23/31 igual que la base;
   - p50 del corpus en frío +0,11 s;
@@ -111,5 +112,5 @@
 
 ## Siguiente
 
-UAT del propietario en CIRA Test y su respuesta sobre el Lago (`RESULTADOS.md`, «Para el propietario»). La fusión de
+UAT del propietario en CIRA Test (`RESULTADOS.md`, «Para el propietario»). La fusión de
 la rama del Worker queda para una entrega autorizada. STOP.
