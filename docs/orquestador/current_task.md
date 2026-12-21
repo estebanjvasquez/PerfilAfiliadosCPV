@@ -25,7 +25,15 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-21: **TASK-0042** — CIRA conversacional: análisis de intención antes del JSON de ejecución, candidato y comparación A/B/C en staging aislado — **READY_FOR_REVIEW** (2026-12-21), sin despliegue: copias aisladas en n8n (A/B/C) y Worker `perfilafiliados-mcp-t42-prueba` `9ec00e6c` (fuente: Issue #2 `7919814415`) ← tarea de esta sesión
+## 2026-12-21: **TASK-0043** — CIRA: reducir la latencia del nuevo CIRA (intérprete) y repetir la validación en staging aislado — **IN_PROGRESS** (fuente: Issue #2 `7924244231`) ← tarea de esta sesión
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0043-cira-interpreter-latency.md`](tasks/0043-cira-interpreter-latency.md) |
+| Autoriza | Implementar y probar en copias aisladas de staging |
+| No autoriza | Flujos activos (chat actual y producción), producción, sustituir el chat activo, `main`/`master` |
+| Siguiente | Congelar versiones, medir etapas, compactar el intérprete, lote reservado nuevo, corrida emparejada y paquete a ciegas |
+## 2026-12-21: **TASK-0042** — CIRA conversacional: análisis de intención antes del JSON de ejecución, candidato y comparación A/B/C en staging aislado — **READY_FOR_REVIEW** (2026-12-21), sin despliegue: copias aisladas en n8n (A/B/C) y Worker `perfilafiliados-mcp-t42-prueba` `9ec00e6c` (fuente: Issue #2 `7919814415`)
 
 | Campo | Valor |
 |---|---|
