@@ -50,3 +50,25 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
 ## Avance
 
 - 2026-12-21: asignación registrada.
+- 2026-12-21: latencia por etapa confirmada con las ejecuciones de la corrida final de TASK-0042 (266 turnos por
+  variante):
+  - el intérprete de C tiene un p50 de 4,57 s (modelo 4,47 s) con 390 tokens de salida y 2.028 de entrada;
+  - el agente de B tiene un p50 de 3,17 s (modelo 2,29 s) con 208 de salida y 6.437 de entrada;
+  - en ambos el tiempo del modelo sigue a los tokens de salida, a unos 11 ms por token;
+  - el JSON visible de C ocupa unos 190 tokens: el resto es razonamiento oculto de `gpt-6-luna`, que n8n no desglosa;
+  - Worker: p50 1,08 s en C y 1,15 s en B.
+- 2026-12-21: extremo de latencia del Worker en E3 investigado: E3-A06, caliente, `Call MCP` de 103,6 s.
+  - Analítica de Cloudflare: la invocación duró 103,2 s de reloj con un máximo de 34 ms de CPU, es decir, estuvo
+    esperando una respuesta externa.
+  - Workers AI registra una inferencia de `@cf/baai/bge-m3`, el embedding de la consulta, de 102.730 ms y sin código de
+    error. Las 25 consultas a Postgres por Hyperdrive se completaron justo después, en 0,6 s.
+  - En toda la ventana de la corrida hubo 910 inferencias de `bge-m3`: p50 394 ms, p99 1,23 s y solo esa por encima de
+    5 s.
+  - n8n no cortó a los 30 s porque el Worker enviaba comentarios SSE `: keepalive`, y el límite de n8n es de inactividad
+    del socket, no de duración total.
+  - El valor se conserva en las métricas.
+- 2026-12-21: lote reservado nuevo N fijado **antes de construir el candidato optimizado**: 36 casos y 52 turnos
+  (`docs/cira/task0043/casos/lote_reservado_n.json`). Las expectativas salen de la instantánea de staging.
+  - SHA-256 del contenido (LF): `de32261dab3f42c0a4bed51af8a6fa9569acb053212d9c9a093dce294c7aa09c`.
+  - El método, las claves nuevas y los criterios están en `docs/cira/task0043/ESQUEMA_CASOS.md`.
+  - El lote queda fuera de los ajustes.
