@@ -154,3 +154,4 @@ cruzar sesiones o disfrazar errores de búsquedas vacías.
   - Veredicto: no se recomienda sustituir todavía; decide Esteban.
   - Evidencia saneada en `docs/cira/task0042/evidencia/`.
   - Reversión ensayada: copia inactiva creada y borrada; flujos activos y Worker vivo sin cambios.
+- 2026-12-21: resumen publicado en el Issue #2, comentario `7923931666`.
