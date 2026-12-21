@@ -7,15 +7,16 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * TASK-0041: llamadas del panel al Worker del buscador (solo lectura). Usa la misma URL base y el mismo token que el
- * panel ya tiene para los embeddings (`services.mcp.embed_url` y `services.mcp.embed_token`): no hace falta otra
- * credencial. Los errores salen saneados: nunca se copia la respuesta ni el token.
+ * TASK-0041: llamadas del panel al Worker del buscador (solo lectura). Usa la URL base y el token propios del
+ * configurador (`services.cira_config.url` y `services.cira_config.token`); si faltan, los de los embeddings
+ * (`services.mcp.embed_url` y `services.mcp.embed_token`). Los errores salen saneados: nunca se copia la respuesta ni
+ * el token.
  */
 class WorkerClient
 {
     public function base(): ?string
     {
-        $url = (string) config('services.mcp.embed_url');
+        $url = (string) (config('services.cira_config.url') ?: config('services.mcp.embed_url'));
         if ($url === '') {
             return null;
         }
@@ -25,7 +26,12 @@ class WorkerClient
 
     public function disponible(): bool
     {
-        return $this->base() !== null && filled(config('services.mcp.embed_token'));
+        return $this->base() !== null && filled($this->token());
+    }
+
+    private function token(): string
+    {
+        return (string) (config('services.cira_config.token') ?: config('services.mcp.embed_token'));
     }
 
     /** Fuentes, mapa vigente (registros y regiones) y estados. Caché corta: cambia solo al aprobar ajustes. */
@@ -53,12 +59,12 @@ class WorkerClient
 
     private function get(string $ruta, int $timeout): array
     {
-        return $this->send(fn () => Http::withToken((string) config('services.mcp.embed_token'))->acceptJson()->timeout($timeout)->get($this->base().$ruta));
+        return $this->send(fn () => Http::withToken($this->token())->acceptJson()->timeout($timeout)->get($this->base().$ruta));
     }
 
     private function post(string $ruta, array $cuerpo, int $timeout): array
     {
-        return $this->send(fn () => Http::withToken((string) config('services.mcp.embed_token'))->acceptJson()->timeout($timeout)->post($this->base().$ruta, $cuerpo));
+        return $this->send(fn () => Http::withToken($this->token())->acceptJson()->timeout($timeout)->post($this->base().$ruta, $cuerpo));
     }
 
     private function send(\Closure $request): array

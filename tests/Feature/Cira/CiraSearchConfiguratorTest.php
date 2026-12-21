@@ -104,6 +104,17 @@ class CiraSearchConfiguratorTest extends TestCase
     }
 
     #[Test]
+    public function the_worker_client_prefers_the_configurator_url_and_token(): void
+    {
+        config(['services.cira_config.url' => 'https://otro.zzz.test', 'services.cira_config.token' => 'zzz-config']);
+
+        app(\App\Services\CiraConfig\WorkerClient::class)->inventario(true);
+
+        Http::assertSent(fn (Request $r) => $r->url() === 'https://otro.zzz.test/cira-config/inventario'
+            && $r->hasHeader('Authorization', 'Bearer zzz-config'));
+    }
+
+    #[Test]
     public function an_instruction_becomes_a_validated_proposal_with_preview_and_nothing_is_applied_yet(): void
     {
         $this->provider->usage = [3000, 400];

@@ -43,4 +43,11 @@ return [
         'embed_token' => env('MCP_EMBED_TOKEN'),
     ],
 
+    // TASK-0041: configurador del buscador de CIRA Test. URL base del Worker y token propio del panel; si faltan,
+    // se usan los de los embeddings (`mcp`).
+    'cira_config' => [
+        'url' => env('CIRA_CONFIG_URL'),
+        'token' => env('CIRA_CONFIG_TOKEN'),
+    ],
+
 ];
