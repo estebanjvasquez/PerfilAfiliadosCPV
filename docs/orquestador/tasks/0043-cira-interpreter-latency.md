@@ -138,7 +138,7 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
   - C y O3 pierden el estado en 15 de 18, frente a 3 de 3 en secuencia, porque el estado de TASK-0042 vive en los
     datos estáticos del flujo. Es un defecto heredado e impide promover.
   - B no resuelve «la primera» ni en secuencia.
-- 2026-12-22: **READY_FOR_REVIEW**.
+- 2026-12-22: **READY_FOR_REVIEW**. Resumen publicado en el Issue #2, comentario [`7930484046`](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-7930484046) (respuesta al encargo `7924244231`).
   - Latencia: PASS frente a B y frente a C.
   - Calidad frente a C: FAIL (3 regresiones, 1 requisito perdido).
   - Concurrencia: FAIL, común a C.

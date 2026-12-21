@@ -25,7 +25,7 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-21: **TASK-0043** — CIRA: reducir la latencia del nuevo CIRA (intérprete) y repetir la validación en staging aislado — **READY_FOR_REVIEW** (2026-12-22), sin despliegue: copias aisladas en n8n O1/O2/O3, candidato O3 `FIL6y8t0iyuioxoh` @ `e38e65b9` (fuente: Issue #2 `7924244231`) ← tarea de esta sesión
+## 2026-12-21: **TASK-0043** — CIRA: reducir la latencia del nuevo CIRA (intérprete) y repetir la validación en staging aislado — **READY_FOR_REVIEW** (2026-12-22), sin despliegue: copias aisladas en n8n O1/O2/O3, candidato O3 `FIL6y8t0iyuioxoh` @ `e38e65b9` (fuente: Issue #2 `7924244231`; informe `7930484046`) ← tarea de esta sesión
 
 | Campo | Valor |
 |---|---|
