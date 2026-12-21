@@ -159,7 +159,7 @@ class CiraSearchInsightTest extends TestCase
     public function the_profile_admin_can_analyze_from_the_panel_and_outsiders_cannot(): void
     {
         $role = Role::query()->where('name', 'administrador_perfil')->where('guard_name', 'web')->firstOrFail();
-        $this->assertEqualsCanonicalizing(['view_cira_search_panel', 'analyze_cira_search_ai', 'review_cira_ai_proposals'], $role->permissions->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['view_cira_search_panel', 'analyze_cira_search_ai', 'review_cira_ai_proposals', 'configure_cira_search'], $role->permissions->pluck('name')->all());
         $profileAdmin = User::factory()->create();
         $profileAdmin->assignRole($role);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
