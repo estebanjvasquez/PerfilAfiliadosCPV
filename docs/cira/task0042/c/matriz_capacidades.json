@@ -1,0 +1,31 @@
+{
+ "version": "t42-matriz-1",
+ "nota": "Matriz de capacidades del compilador de C. Dice, para cada requisito de la intención, con qué soporte tipado se ejecuta, o si es una limitación. Los requisitos obligatorios se aplican en el Worker antes de ordenar y cortar (parámetro «filtros», copia aislada perfilafiliados-mcp-t42-prueba). Nunca se simulan con similitud, recorte o texto.",
+ "acciones": ["buscar", "detalle", "aclarar", "conversar", "limitacion", "fuera_alcance"],
+ "requisitos": {
+  "actividad": { "soporte": "query", "clase": "pertinencia" },
+  "relacion": { "soporte": "query (se antepone al texto)", "clase": "pertinencia", "nota": "no hay un campo estructurado que pruebe fabricar, vender, alquilar o reparar; se dice en la respuesta" },
+  "sector": { "soporte": "filtros.sectores", "clase": "obligatorio", "valores": "los 8 sectores" },
+  "lugar.sede": { "estado": "filtros.sede_estados", "region": "lugar + filtros.sin_ampliar", "otro": "filtros.sede_ciudades", "clase": "obligatorio" },
+  "lugar.trabajos": { "estado": "filtros.experiencia.estados", "region": "lugar + filtros.sin_ampliar", "otro": "filtros.experiencia.textos", "clase": "obligatorio" },
+  "lugar.sin_precisar": { "estado": "filtros.lugar_cualquiera", "region": "lugar + filtros.sin_ampliar", "otro": "filtros.lugar_cualquiera", "clase": "obligatorio" },
+  "lugar.zona_atendida": { "soporte": null, "accion": "limitacion", "oferta": ["sede", "trabajos"], "motivo": "el directorio no registra zonas atendidas" },
+  "periodo": { "soporte": "filtros.experiencia.desde/hasta", "clase": "obligatorio", "nota": "la misma experiencia cumple lugar, texto y años" },
+  "requiere_trabajos_documentados": { "soporte": "filtros.experiencia (sin otra condición: cualquier experiencia con año)", "clase": "obligatorio" },
+  "excluir.sector": { "soporte": "filtros.excluir_sectores", "clase": "obligatorio" },
+  "excluir.sede": { "estado": "filtros.excluir_sede_estados", "otro": null, "accion_sin_soporte": "limitacion" },
+  "excluir.empresa": { "en_tarjetas": "filtros.excluir_ids", "otro": null, "accion_sin_soporte": "limitacion" },
+  "excluir.actividad": { "soporte": null, "accion": "limitacion", "motivo": "no hay exclusión semántica fiable" },
+  "empresa.posicion_tarjeta": { "soporte": "get_empresa.id con las tarjetas de la sesión", "sin_tarjeta": "aclarar" },
+  "empresa.rif": { "soporte": "get_empresa.rif" },
+  "empresa.nombre": { "soporte": "get_empresa.nombre (hasta 5 coincidencias)" },
+  "mas": { "soporte": "filtros.excluir_ids con las empresas ya mostradas" }
+ },
+ "catalogos": {
+  "estados": ["AMAZONAS", "ANZOATEGUI", "APURE", "ARAGUA", "BARINAS", "BOLIVAR", "CARABOBO", "COJEDES", "DELTA AMACURO", "DISTRITO CAPITAL", "FALCON", "GUARICO", "LA GUAIRA", "LARA", "MERIDA", "MIRANDA", "MONAGAS", "NUEVA ESPARTA", "PORTUGUESA", "SUCRE", "TACHIRA", "TRUJILLO", "YARACUY", "ZULIA"],
+  "alias_estados": { "VARGAS": "LA GUAIRA", "DTTO CAPITAL": "DISTRITO CAPITAL", "DISTRITO FEDERAL": "DISTRITO CAPITAL" },
+  "regiones": ["OCCIDENTE", "ORIENTE", "LAGO", "LAGO DE MARACAIBO", "FAJA", "FAJA DEL ORINOCO", "FAJA PETROLIFERA DEL ORINOCO", "CENTRO", "CENTRO SUR"],
+  "sectores": ["INGENIERÍA Y SERVICIOS INTEGRADOS", "SERVICIOS TECNOLÓGICOS", "SERVICIOS ASOCIADOS", "SERVICIOS A POZOS", "OPERADORES", "FABRICANTES", "SUPLIDORES", "CONSTRUCCIÓN"],
+  "relacion_a_texto": { "fabrica": ["fabricación de", "fabric"], "vende": ["venta de", "vend|venta|suminist|suplid"], "alquila": ["alquiler de", "alquil|arrend|renta"], "repara": ["reparación de", "repar|manten|rehabilit"], "transporta": ["transporte de", "transport|traslad"], "instala": ["instalación de", "instal|montaje"] }
+ }
+}
