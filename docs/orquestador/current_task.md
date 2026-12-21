@@ -25,7 +25,19 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `03c3ca97` → `49fe01e3` (código `57c52a0`), CIRA Test `db4dfd08` → `89b75a77` (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado) ← tarea de esta sesión
+## 2026-12-21: **TASK-0041** — CIRA Test: configurador del buscador (fuentes, pesos y chat de ajustes con IA) — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `49fe01e3` → `0962a3f9`, staging `e77af77` → `3917628` (batch 69), CIRA Test `89b75a77` → `ff553344` (fuente: instrucción del propietario en el chat, 2026-12-21; despliegue en staging autorizado) ← tarea de esta sesión
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0041-cira-search-configurator.md`](tasks/0041-cira-search-configurator.md) |
+| Origen | «crea un menú configurador del buscador donde el administrador pueda apagar y prender las fuentes de búsqueda, también dar instrucciones al agente de IA (estilo chat)» |
+| Alcance | Pantalla CIRA → «Configurador del buscador»: interruptores y pesos de las fuentes, y chat con la IA que propone ajustes (mapa de lugares, vocabulario, fuentes, reglas del agente) con vista previa, Aprobar y Revertir. Solo perfil `test` (CIRA Test) |
+| Autoriza | Worker (rama nueva), Laravel staging (migración en el batch 69), nodos de `zbVLoCdR09IA9yQK` |
+| No autoriza | Flujo de producción y su webhook, `CIRA_log`, `chat_memory`, votos, producción, `main`, cambio de modelo, fusión de la rama del Worker |
+| Resultados | [`docs/cira/task0041/RESULTADOS.md`](../cira/task0041/RESULTADOS.md): sin perfil 41/41 iguales al Worker anterior; p50 n8n dentro de +0,3 s; golden 23/31 sin cambios; de punta a punta aprobado y revertido; credencial nueva `CIRA_CONFIG_TOKEN` |
+| Siguiente | UAT del propietario. STOP |
+
+## 2026-12-18: **TASK-0040** — CIRA Test: regiones y campos petroleros, errores de escritura y respaldo sin ubicación — **DEPLOYED_FOR_OWNER_UAT** (2026-12-21): Worker `03c3ca97` → `49fe01e3` (código `57c52a0`), CIRA Test `db4dfd08` → `89b75a77` (fuente: instrucción del propietario en el chat, 2026-12-18; Worker autorizado)
 
 | Campo | Valor |
 |---|---|
