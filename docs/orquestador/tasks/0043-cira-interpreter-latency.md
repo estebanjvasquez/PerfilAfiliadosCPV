@@ -94,3 +94,28 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
   - evidencia inventada: tarjeta o ficha de una empresa que el Worker no devolvió;
   - latencia por etapa, primer contenido y tokens en caché y de razonamiento;
   - regresiones caso por caso.
+- 2026-12-21: ablación con familias visibles (T, E3 y D; 48 casos, 60 turnos por variante, una pasada, orden rotado),
+  en `evidencia/ablacion.md`.
+
+  | Variante | p50 (s) | p95 (s) | Intérprete p50 (s) | Salida por turno (tokens) |
+  |---|---|---|---|---|
+  | B | 5,91 | 8,84 | 3,37 | 238 |
+  | C | 7,11 | 10,69 | 3,92 | 428 |
+  | O1 | 4,94 | 8,02 | 2,33 | 220 |
+  | O2 | 5,04 | 8,10 | 2,63 | 224 |
+  | O3 | 4,47 | 6,90 | 1,98 | 167 |
+
+  - La compactación (O1) explica la mayor parte de la ganancia. La llamada directa (O2) no cambia la latencia. El
+    razonamiento bajo (O3) quita otros 0,5 s de p50 y 1,2 s de p95.
+  - Calidad: las tres variantes O regresaron en T-B12 («caballito»), donde preguntaron en vez de buscar.
+  - Regla general añadida: un mensaje de una o dos palabras sin más pistas es una búsqueda con esa actividad, aunque
+    el término sea coloquial; no se pregunta qué significa.
+  - Comprobación posterior sobre T y D (`evidencia/ajuste2.md`): O2 y O3 dan 39/39.
+- 2026-12-21: variantes congeladas para la corrida final:
+  - O1 `R7vyuAimx3on0SYV` @ `075e0506`;
+  - O2 `2RzX30nlVA5eqUZ7` @ `724af197`;
+  - O3 `FIL6y8t0iyuioxoh` @ `e38e65b9`.
+
+  **Candidato optimizado = O3** (compacto + llamada directa + `reasoning_effort: low`). O2 queda como control de la
+  compactación sola, para separar el efecto del razonamiento. La corrida final usa B, C, O2 y O3 con todas las familias,
+  dos pasadas y orden rotado.
