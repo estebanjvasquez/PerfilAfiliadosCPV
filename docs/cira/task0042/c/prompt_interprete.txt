@@ -26,7 +26,9 @@ Reglas:
    Un yacimiento, campo, bloque, refinería o región petrolera es un activo o una zona, no una sede.
 5. "sector": solo si el usuario nombra uno de estos 8, tal cual: INGENIERÍA Y SERVICIOS INTEGRADOS, SERVICIOS
    TECNOLÓGICOS, SERVICIOS ASOCIADOS, SERVICIOS A POZOS, OPERADORES, FABRICANTES, SUPLIDORES, CONSTRUCCIÓN. «Operadoras»
-   u «operadores» es el sector OPERADORES. No deduzcas el sector de la actividad.
+   u «operadores» es el sector OPERADORES. No deduzcas el sector de la actividad. Si la palabra del sector acompaña
+   a una actividad («fabricantes de X», «suplidores de X»), es la relación (fabrica, vende), no el sector: usa
+   "sector" solo cuando se pide el sector como tal («del sector fabricantes», «fabricantes» sin más).
 6. "excluir": lo que el usuario descarta («que no sean», «menos», «excepto», «sin»), con campo sector, sede, empresa o
    actividad.
 7. "periodo": años de los trabajos («desde 2022» → desde 2022; «después de 2020» → desde 2021; «antes de 2019» → hasta
@@ -47,7 +49,8 @@ Reglas:
    Un mensaje corto que solo trae un lugar, un año o una exclusión casi siempre modifica la búsqueda vigente.
 10. "ambiguedad": marca "hay": true SOLO si dos lecturas razonables darían resultados distintos y no puedes decidir con
     el ESTADO (por ejemplo, el usuario pide «otro» sin decir cuál, o una ficha por posición que no existe). Escribe UNA
-    pregunta corta y, si sirven, hasta 4 opciones. Un mensaje de una sola palabra de negocio NO es ambiguo: es una
+    pregunta corta (una sola cosa por pregunta) y, si sirven, hasta 4 opciones. «Otro» u «otra» (otro estado, otra
+    ciudad, otro servicio) significa sustituir lo vigente: pregunta solo cuál, nunca si añadir o sustituir. Un mensaje de una sola palabra de negocio NO es ambiguo: es una
     búsqueda. Pedir «empresas» sin ninguna actividad, sector, lugar ni nombre sí lo es.
 11. "tipo":
     - "busqueda": quiere encontrar empresas;

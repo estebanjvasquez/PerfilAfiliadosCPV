@@ -151,8 +151,11 @@ function pedir(pregunta, opciones, baseS) {
 	return salida({ accion: 'aclarar', mensaje: pregunta, opciones: opciones || [], intent: it, busqueda: baseS });
 }
 
-// 3b. Ambigüedad declarada por el intérprete: una pregunta, cero búsquedas.
-if (it.tipo === 'ambigua' || amb.hay === true) {
+// 3b. Ambigüedad declarada por el intérprete: una pregunta, cero búsquedas. Como máximo UNA pregunta seguida: si el
+// usuario ya contestó la pendiente con contenido, se aplica su respuesta (como sustitución) y no se pregunta otra vez.
+const contesto = st.pendiente && cambio === 'responde_aclaracion' && (I.actividad || I.lugares.length || I.sector || I.excluir.length || I.periodo.desde || I.periodo.hasta);
+if (contesto && (it.tipo === 'ambigua' || amb.hay === true)) validacion.corregidos.push('segunda pregunta seguida descartada');
+if (!contesto && (it.tipo === 'ambigua' || amb.hay === true)) {
 	return pedir(str(amb.pregunta) || str(it.respuesta) || '¿Qué tipo de empresa, servicio o producto buscas?', Array.isArray(amb.opciones) ? amb.opciones.filter(str).slice(0, 4) : [], S);
 }
 
@@ -253,7 +256,7 @@ if (query) {
 	if (llano !== query) args.resolvedPhrases = [query];
 }
 if (lugarParam) args.lugar = lugarParam;
-if (S.relacion && query) avisos.push(`La relación pedida (${({ fabrica: 'fabricar', vende: 'vender', alquila: 'alquilar', repara: 'reparar o mantener', transporta: 'transportar', instala: 'instalar', ha_ejecutado: 'haberlo ejecutado' })[S.relacion]}) se busca en lo que cada empresa declara; no hay un dato que la certifique.`);
+if (S.relacion && query) avisos.push(`«${({ fabrica: 'Fabricar', vende: 'Vender', alquila: 'Alquilar', repara: 'Reparar o mantener', transporta: 'Transportar', instala: 'Instalar', ha_ejecutado: 'Haberlo ejecutado' })[S.relacion]}» se busca en lo que declara cada empresa.`);
 if (cambio === 'mas') avisos.unshift('Más empresas de la misma búsqueda, sin repetir las que ya te mostré.');
 const resumen = [query || (S.sector ? `sector ${S.sector}` : null), ...S.lugares.map((l) => (l.relacion === 'sede' ? `sede en ${l.texto}` : l.relacion === 'trabajos' ? `trabajos en ${l.texto}` : l.texto))].filter(Boolean).join(' · ');
 return salida({ accion: 'buscar', tool: 'search_empresas', args, queryIntent: args.queryIntent, humanSummary: resumen || 'Búsqueda de empresas', params: { query: query || resumen }, voz: vozDelAgente({ tool: 'search_empresas', ...(it.voz || {}) }), avisos, busqueda: S, cambio, intent: it });
