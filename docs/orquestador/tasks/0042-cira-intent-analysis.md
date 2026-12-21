@@ -118,3 +118,8 @@ cruzar sesiones o disfrazar errores de búsquedas vacías.
   - La memoria de A solo guarda la salida del agente, no los resultados, así que la conversación no cambia.
   - `ChatView` no existe en staging y no hay acceso a la definición de producción. Se reconstruye por analogía con
     `catalogoView` (sectores y servicios agregados, estado, ciudad). Es una aproximación declarada.
+- 2026-12-21: casos, expectativas y márgenes fijados **antes de construir el candidato** (`docs/cira/task0042/ESQUEMA_CASOS.md`).
+  - Visibles: T 32, I 35, E3 9 (`casos/casos_visibles.json`) y D, 7 diálogos con 19 turnos (`casos/dialogos_visibles.json`).
+  - Reservado: R, 30 casos con 38 turnos (`casos/lote_reservado.json`). SHA-256 del contenido confirmado (LF):
+    `3fc48a4c83aba1d1a0a140f53e17938df583157f0a763014955dac1603af3f6a`. Queda fuera del ajuste.
+  - Los márgenes son propuestos, porque no hay objetivos vigentes.

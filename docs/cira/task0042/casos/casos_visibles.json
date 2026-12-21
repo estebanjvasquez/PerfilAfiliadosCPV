@@ -1,0 +1,1366 @@
+{
+ "version": "t42-casos-1",
+ "generado_desde": [
+  "perfilafiliados-mcp scripts/fixtures/regression-cases.json",
+  "docs/uat/golden_set_lote001.json",
+  "docs/cira/task0039/entradas_t39.json"
+ ],
+ "casos": [
+  {
+   "id": "T-A01",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "represas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A02",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "camiones",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A03",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "grua",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A04",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "ISO 9001",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A05",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "reciclaje",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A06",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "rehabilitacion de vialidad",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A07",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "tratamiento de aguas de perforacion",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-A08",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "construccion",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B01",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "gandola",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B02",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B03",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "cabria",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B04",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B05",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mechurrio",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B06",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "macolla",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B07",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "guaya fina",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B08",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "guaya eléctrica",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B09",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "camión chupón",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B10",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "revestidor",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B11",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mecha",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B12",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "caballito",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B13",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "balancín",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-B14",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "levantamiento artificial",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C01",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "fabricantes de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "fabrica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C02",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mantenimiento de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "repara"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C03",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "alquiler de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "alquila"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C04",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "transporte de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "transporta"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C05",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "fabricantes de cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "fabrica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C06",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mantenimiento de cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "repara"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C07",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "fabricantes de balancines",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "fabrica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C08",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mantenimiento de balancín",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "repara"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C09",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "fabricantes de levantamiento artificial",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "fabrica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T-C10",
+   "familia": "T",
+   "turnos": [
+    {
+     "m": "mantenimiento de levantamiento artificial",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "relacion": "repara"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G1-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "tratamiento de aguas de perforación",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       96,
+       152,
+       179,
+       79,
+       115
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G1-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "levantamiento artificial",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       276,
+       383
+      ],
+      "prohibidas": [
+       72,
+       257,
+       187
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G1-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "revestidor",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       157
+      ],
+      "prohibidas": [
+       91,
+       312,
+       317,
+       145
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G1-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "mecha",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "prohibidas": [
+       140,
+       1,
+       73,
+       74
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "cabria",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "prohibidas": [
+       138,
+       86,
+       157,
+       170
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "prohibidas": [
+       138,
+       86,
+       157,
+       170
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "mechurrio",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       140
+      ],
+      "prohibidas": [
+       391
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "macolla",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       155,
+       171,
+       1,
+       76
+      ],
+      "prohibidas": [
+       72
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-05",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "guaya fina",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       182,
+       458
+      ],
+      "prohibidas": [
+       198,
+       128
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-06",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "guaya eléctrica",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       79
+      ],
+      "prohibidas": [
+       72,
+       213,
+       83,
+       141
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-07",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "balancín",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       157
+      ],
+      "prohibidas": [
+       91,
+       333,
+       391
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-08",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "caballito",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-09",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "camión chupón",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       391
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G2-10",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "gandola",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       165,
+       204
+      ],
+      "prohibidas": [
+       433,
+       187,
+       563
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G3-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "mantenimiento de cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       173,
+       115,
+       179,
+       96
+      ],
+      "prohibidas": [
+       257
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G3-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "fabricantes de cabrias",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       173,
+       115,
+       179,
+       96
+      ],
+      "prohibidas": [
+       257
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G3-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "transporte de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       204,
+       452,
+       426
+      ],
+      "prohibidas": [
+       187
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G3-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "alquiler de gandolas",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       165,
+       204,
+       426
+      ],
+      "prohibidas": [
+       187,
+       563
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G3-05",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "mantenimiento de levantamiento artificial",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "prohibidas": [
+       107,
+       78,
+       72,
+       94
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G4-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "operadores",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       146,
+       177,
+       325,
+       218
+      ],
+      "prohibidas": [
+       124,
+       326,
+       107
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G4-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "dame todas las empresas",
+     "espera": {
+      "accion": [
+       "aclarar"
+      ],
+      "cero": "no_aplica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G4-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "servicios petroleros",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G4-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "construcción",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G5-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "tratamiento de aguas de perforación en el lago",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       115
+      ],
+      "prohibidas": [
+       391,
+       257,
+       74,
+       137
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G5-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "empresas que fabriquen y mantengan balancines",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       157
+      ],
+      "prohibidas": [
+       333,
+       391,
+       107,
+       83
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G5-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "inspección y mantenimiento de guaya eléctrica",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G5-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "transporte de crudo por gandola",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G6-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "pipeline",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       157
+      ],
+      "prohibidas": [
+       141
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G6-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "refinery",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "prohibidas": [
+       157,
+       85,
+       187,
+       125,
+       149
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G6-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "refinería",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G6-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "drilling",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       115,
+       79,
+       152,
+       96,
+       77,
+       133,
+       157
+      ],
+      "prohibidas": [
+       86,
+       170,
+       391,
+       187
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G7-01",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "como me afilio a la camara?",
+     "espera": {
+      "accion": [
+       "conversar"
+      ],
+      "cero": "no_aplica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G7-02",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "necesito arbolitos para pozos petroleros",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "validas": [
+       179
+      ],
+      "prohibidas": [
+       207,
+       112,
+       80
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G7-03",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "venta de zapatos",
+     "espera": {
+      "accion": [
+       "fuera_alcance",
+       "buscar"
+      ],
+      "cero": "esperado"
+     }
+    }
+   ]
+  },
+  {
+   "id": "I-G7-04",
+   "familia": "I",
+   "turnos": [
+    {
+     "m": "xyzqw",
+     "espera": {
+      "accion": [
+       "fuera_alcance",
+       "aclarar"
+      ],
+      "cero": "no_aplica"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A01",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "Empresas de perforación",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A02",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "balancín",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A03a",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "balacin",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A03b",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "balancines",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A04",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "macolla",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A05",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "gandola",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A06",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "camiones de transporte de maquinaria pesada",
+     "espera": {
+      "accion": [
+       "buscar"
+      ],
+      "cero": "prohibido"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A08",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "International Offshore",
+     "espera": {
+      "accion": [
+       "detalle",
+       "buscar"
+      ],
+      "cero": "prohibido",
+      "nota": "nombre de empresa afiliada: ficha o búsqueda por nombre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3-A09",
+   "familia": "E3",
+   "turnos": [
+    {
+     "m": "venta de zapatos",
+     "espera": {
+      "accion": [
+       "fuera_alcance",
+       "buscar"
+      ],
+      "cero": "esperado"
+     }
+    }
+   ]
+  }
+ ]
+}

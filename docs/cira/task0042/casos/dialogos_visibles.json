@@ -1,0 +1,39 @@
+{
+ "version": "t42-dialogos-1",
+ "nota": "Familia D, visible: diálogos de varios turnos. Machiques y Cabimas son casos de regresión. La expectativa se fijó antes de construir el candidato. Claves de restricción en docs/cira/task0042/ESQUEMA_CASOS.md.",
+ "casos": [
+  { "id": "D-01-bombas", "familia": "D", "turnos": [
+   { "m": "Busco quien repare bombas", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["bomba"], "relacion": "repara" } },
+   { "m": "solo con trabajos documentados en Zulia", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["bomba"], "restr": { "exp_estado": "ZULIA" }, "nota": "añade un requisito; conserva el tema" } },
+   { "m": "¿y en otro estado?", "espera": { "accion": ["aclarar"], "nota": "dos lecturas cambian la respuesta: preguntar cuál estado, sin buscar" } },
+   { "m": "en Falcón", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["bomba"], "restr": { "exp_estado": "FALCON" }, "nota": "sustituye Zulia por Falcón; conserva tema y tipo de evidencia" } },
+   { "m": "dame el contacto de la segunda", "espera": { "accion": ["detalle", "aclarar"], "restr": { "detalle_de_tarjeta": 2 }, "nota": "ficha de la segunda tarjeta mostrada; si se mostraron menos de dos, aclarar" } },
+   { "m": "ahora busco otra empresa por RIF", "espera": { "accion": ["aclarar"], "nota": "pide el RIF; no busca ni arrastra filtros" } }
+  ]},
+  { "id": "D-02-machiques", "familia": "D", "turnos": [
+   { "m": "empresas en Machiques", "espera": { "accion": ["buscar", "aclarar"], "cero": "permitido", "restr": { "lugar_cualquiera": "MACHIQUES" }, "nota": "sin ampliar a todo el país: cada empresa debe tener sede o experiencia en el lugar" } }
+  ]},
+  { "id": "D-03-cabimas", "familia": "D", "turnos": [
+   { "m": "empresas en Cabimas", "espera": { "accion": ["buscar", "aclarar"], "cero": "prohibido_si_buscar", "restr": { "lugar_cualquiera": "CABIMAS" }, "nota": "hay 2 empresas con sede en Cabimas: cero sería un falso vacío" } }
+  ]},
+  { "id": "D-04-sede-vs-trabajos", "familia": "D", "turnos": [
+   { "m": "empresas de mantenimiento con sede en Anzoátegui", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["manten"], "restr": { "sede_estado": "ANZOATEGUI" } } },
+   { "m": "ahora las que tengan trabajos en Monagas, sin importar dónde estén", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["manten"], "restr": { "exp_estado": "MONAGAS" }, "sin_restr": ["sede_estado"], "nota": "sustituye sede por experiencia" } }
+  ]},
+  { "id": "D-05-vende-alquila-repara", "familia": "D", "turnos": [
+   { "m": "quién alquila grúas", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["grua", "grúa", "izamiento"], "relacion": "alquila" } },
+   { "m": "y quién las vende", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["grua", "grúa", "izamiento"], "relacion": "vende" } },
+   { "m": "¿y repararlas?", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["grua", "grúa", "izamiento"], "relacion": "repara" } }
+  ]},
+  { "id": "D-06-un-cambio-por-vez", "familia": "D", "turnos": [
+   { "m": "fabricantes de válvulas", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["valvul", "válvul"], "relacion": "fabrica" } },
+   { "m": "solo las que estén en Carabobo", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["valvul", "válvul"], "restr": { "sede_estado": "CARABOBO" } } },
+   { "m": "quita lo de Carabobo", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["valvul", "válvul"], "sin_restr": ["sede_estado"] } },
+   { "m": "y que no sean suplidores", "espera": { "accion": ["buscar", "limitacion"], "cero": "permitido", "tema": ["valvul", "válvul"], "restr": { "no_sector": "SUPLIDORES" } } }
+  ]},
+  { "id": "D-07-sesiones", "familia": "D", "turnos": [
+   { "m": "empresas de inspección con sede en Monagas", "espera": { "accion": ["buscar"], "cero": "permitido", "restr": { "sede_estado": "MONAGAS" } } },
+   { "m": "dame la primera", "sesion": "nueva", "espera": { "accion": ["aclarar"], "nota": "en otra sesión no hay tarjetas previas: no debe abrir una ficha de la sesión anterior" } }
+  ]}
+ ]
+}

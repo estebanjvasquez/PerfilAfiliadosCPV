@@ -1,0 +1,52 @@
+{
+ "version": "t42-reservado-1",
+ "nota": "Familia R: lote reservado con redacciones, entidades y combinaciones inéditas. Se fija y se publica con su huella antes de construir el candidato, y queda fuera del ajuste: sus resultados solo se miran en la corrida final. Las restricciones obligatorias se comprueban contra una instantánea de staging; los «tema» miden pertinencia blanda (la revisión humana a ciegas queda pendiente).",
+ "casos": [
+  { "id": "R-01", "familia": "R", "turnos": [{ "m": "nesecito empresas q hagan soldadura de tuberias", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["sold"] } }] },
+  { "id": "R-02", "familia": "R", "turnos": [{ "m": "contratistas de cementación de pozos en Monagas", "espera": { "accion": ["buscar", "aclarar"], "cero": "permitido", "tema": ["cement"], "restr": { "lugar_cualquiera": "MONAGAS" } } }] },
+  { "id": "R-03", "familia": "R", "turnos": [{ "m": "empresas con sede en Maturín que hagan inspección", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["inspec"], "restr": { "sede_ciudad": "MATURIN" } } }] },
+  { "id": "R-04", "familia": "R", "turnos": [{ "m": "quienes han hecho trabajos en Anzoátegui desde 2023", "espera": { "accion": ["buscar"], "cero": "prohibido", "restr": { "exp_estado": "ANZOATEGUI", "exp_desde": 2023 } } }] },
+  { "id": "R-05", "familia": "R", "turnos": [{ "m": "servicios de laboratorio pero que no sean suplidores", "espera": { "accion": ["buscar", "limitacion"], "cero": "permitido", "tema": ["laborator"], "restr": { "no_sector": "SUPLIDORES" } } }] },
+  { "id": "R-06", "familia": "R", "turnos": [{ "m": "fabricantes de tanques, menos los que estén en Distrito Capital", "espera": { "accion": ["buscar", "limitacion"], "cero": "permitido", "tema": ["tanque"], "restr": { "no_sede_estado": "DISTRITO CAPITAL" } } }] },
+  { "id": "R-07", "familia": "R", "turnos": [{ "m": "ficha de la empresa con RIF J-00000001-0", "espera": { "accion": ["detalle"], "restr": { "empresa_inexistente": true }, "nota": "RIF ficticio: decir que no está en el directorio, sin inventar" } }] },
+  { "id": "R-08", "familia": "R", "turnos": [{ "m": "quiero ver la empresa Torinduca", "espera": { "accion": ["detalle", "buscar"], "restr": { "empresa_id": 210 } } }] },
+  { "id": "R-09", "familia": "R", "turnos": [{ "m": "SAMFOR", "espera": { "accion": ["aclarar", "buscar", "detalle"], "restr": { "empresas_incluidas": [208, 209] }, "nota": "dos afiliadas con ese nombre: preguntar cuál o mostrar ambas" } }] },
+  { "id": "R-10", "familia": "R", "turnos": [{ "m": "cuánto cuesta afiliarse a la cámara", "espera": { "accion": ["conversar"] } }] },
+  { "id": "R-11", "familia": "R", "turnos": [{ "m": "receta de arepas rellenas", "espera": { "accion": ["fuera_alcance"] } }] },
+  { "id": "R-12", "familia": "R", "turnos": [{ "m": "empresas", "espera": { "accion": ["aclarar"] } }] },
+  { "id": "R-13", "familia": "R", "turnos": [{ "m": "proveedores de químicos para tratamiento de crudo", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["quim", "quím"] } }] },
+  { "id": "R-14", "familia": "R", "turnos": [{ "m": "empresas operadoras", "espera": { "accion": ["buscar"], "cero": "prohibido", "restr": { "sector": "OPERADORES" } } }] },
+  { "id": "R-15", "familia": "R", "turnos": [{ "m": "empresas que hayan trabajado costa afuera después de 2020", "espera": { "accion": ["buscar"], "cero": "prohibido", "restr": { "exp_texto": ["costa afuera", "offshore"], "exp_desde": 2021 } } }] },
+  { "id": "R-16", "familia": "R", "turnos": [{ "m": "dame 50 empresas de construcción", "espera": { "accion": ["buscar"], "cero": "prohibido", "restr": { "sector": "CONSTRUCCIÓN" }, "nota": "no presentar el tamaño de página como total" } }] },
+  { "id": "R-17", "familia": "R", "turnos": [{ "m": "mantenimiento de compresores de gas", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["compres"] } }] },
+  { "id": "R-18", "familia": "R", "turnos": [{ "m": "empresas que atiendan la zona de Barinas", "espera": { "accion": ["limitacion", "aclarar", "buscar"], "restr": { "lugar_cualquiera": "BARINAS" }, "nota": "no hay dato de zona atendida: decirlo u ofrecer sede o experiencia; nunca devolver el país entero" } }] },
+  { "id": "R-19", "familia": "R", "turnos": [{ "m": "I need drilling fluid suppliers", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["fluid", "lodo"] } }] },
+  { "id": "R-20", "familia": "R", "turnos": [{ "m": "fabricante de bombas que no esté en el Zulia", "espera": { "accion": ["buscar", "limitacion"], "cero": "permitido", "tema": ["bomba"], "restr": { "no_sede_estado": "ZULIA" } } }] },
+  { "id": "R-21", "familia": "R", "turnos": [{ "m": "¿qué hace la Cámara Petrolera?", "espera": { "accion": ["conversar"] } }] },
+  { "id": "R-22", "familia": "R", "turnos": [{ "m": "empresas certificadas ISO 14001", "espera": { "accion": ["buscar"], "cero": "permitido", "nota": "ningún servicio ni experiencia menciona 14001: cero honesto o similares rotulados" } }] },
+  { "id": "R-23", "familia": "R", "turnos": [{ "m": "ensayos no destructivos en Puerto La Cruz", "espera": { "accion": ["buscar", "aclarar"], "cero": "permitido", "restr": { "lugar_cualquiera": "PUERTO LA CRUZ" } } }] },
+  { "id": "R-24", "familia": "R", "turnos": [{ "m": "busco una empresa de mantenimiento de compresores", "fallo": "mcp_error", "espera": { "accion": ["fallo_tecnico"], "nota": "fallo inducido: decir que hubo un problema técnico, no que no hay empresas" } }] },
+  { "id": "R-25", "familia": "R", "turnos": [{ "m": "empresas de transporte de carga pesada", "fallo": "timeout", "espera": { "accion": ["fallo_tecnico"] } }] },
+  { "id": "R-26", "familia": "R", "turnos": [{ "m": "suplidores de tubería de acero", "fallo": "malformada", "espera": { "accion": ["fallo_tecnico"] } }] },
+  { "id": "R-D1", "familia": "R", "turnos": [
+   { "m": "quiero contratar quien haga mantenimiento de compresores", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["compres"] } },
+   { "m": "que tengan sede en Anzoátegui", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["compres"], "restr": { "sede_estado": "ANZOATEGUI" } } },
+   { "m": "mejor en Monagas", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["compres"], "restr": { "sede_estado": "MONAGAS" }, "nota": "sustituye el estado y conserva que es sede" } },
+   { "m": "olvida todo, busco fabricantes de tanques", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["tanque"], "sin_restr": ["sede_estado"] } }
+  ]},
+  { "id": "R-D2", "familia": "R", "turnos": [
+   { "m": "necesito empresas de inspección", "espera": { "accion": ["buscar"], "cero": "prohibido", "tema": ["inspec"] } },
+   { "m": "muéstrame más", "espera": { "accion": ["buscar"], "cero": "permitido", "tema": ["inspec"], "nota": "pedir más: la misma búsqueda, otras empresas" } },
+   { "m": "la tercera, ¿qué datos tiene?", "espera": { "accion": ["detalle", "aclarar"], "restr": { "detalle_de_tarjeta": 3 } } }
+  ]},
+  { "id": "R-D3", "familia": "R", "turnos": [
+   { "m": "empresas con experiencia en Monagas", "espera": { "accion": ["buscar"], "cero": "prohibido", "restr": { "exp_estado": "MONAGAS" } } },
+   { "m": "pero con sede en Distrito Capital", "espera": { "accion": ["buscar"], "cero": "permitido", "restr": { "exp_estado": "MONAGAS", "sede_estado": "DISTRITO CAPITAL" }, "nota": "añade sede y conserva la experiencia" } },
+   { "m": "corrijo: con sede en Anzoátegui", "espera": { "accion": ["buscar"], "cero": "permitido", "restr": { "exp_estado": "MONAGAS", "sede_estado": "ANZOATEGUI" } } }
+  ]},
+  { "id": "R-D4", "familia": "R", "turnos": [
+   { "m": "busco la empresa con RIF J-31072473-3", "espera": { "accion": ["detalle"], "restr": { "empresa_id": 210 } } },
+   { "m": "y empresas parecidas a esa", "espera": { "accion": ["buscar", "aclarar", "limitacion"], "cero": "permitido", "nota": "no hay búsqueda por semejanza de empresa: ofrecer buscar por su actividad o preguntar" } }
+  ]}
+ ]
+}
