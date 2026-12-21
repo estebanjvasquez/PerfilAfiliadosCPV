@@ -41,6 +41,9 @@ class CiraSearchConfiguratorTest extends TestCase
     /** @var list<array> cuerpos enviados a la vista previa */
     private array $previas = [];
 
+    /** El Worker responde 429 (límite de frecuencia) a la vista previa. */
+    private bool $limitado = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,6 +56,9 @@ class CiraSearchConfiguratorTest extends TestCase
         Http::fake(function (Request $request) {
             if (str_ends_with($request->url(), '/cira-config/inventario')) {
                 return Http::response($this->inventario());
+            }
+            if (str_ends_with($request->url(), '/cira-config/vista-previa') && $this->limitado) {
+                return Http::response(['error' => 'demasiadas_solicitudes'], 429, ['Retry-After' => '60']);
             }
             if (str_ends_with($request->url(), '/cira-config/vista-previa')) {
                 $this->previas[] = $request->data();
@@ -101,6 +107,19 @@ class CiraSearchConfiguratorTest extends TestCase
     private function cambioIa(string $ajuste, array $datos, string $tipo = 'agregar'): array
     {
         return ['tipo' => $tipo, 'fuente' => null, 'valor' => null, 'ajuste_id' => null, 'ajuste' => $ajuste, 'datos_json' => json_encode($datos), 'motivo' => 'ZZZCONF motivo'];
+    }
+
+    #[Test]
+    public function a_rate_limited_preview_keeps_the_proposal_and_explains_the_wait(): void
+    {
+        $this->limitado = true;
+
+        $p = app(ConfiguradorService::class)->manual([['tipo' => 'peso', 'fuente' => 'structured', 'peso' => 3]], 'ZZZCONF peso 3', [['query' => 'bombas']], $this->admin);
+
+        $p->refresh();
+        $this->assertSame(CiraConfigPropuesta::BORRADOR, $p->estado);
+        $this->assertStringContainsString('límite de vistas previas por minuto', $p->vista_previa['error'] ?? '');
+        $this->assertSame(0, TaxonomySetting::query()->where('key', 'like', 'cira_test.%')->count());
     }
 
     #[Test]

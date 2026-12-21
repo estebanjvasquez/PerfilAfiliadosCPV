@@ -77,6 +77,9 @@ class WorkerClient
         } catch (ConnectionException) {
             throw new \RuntimeException('El buscador no respondió a tiempo.');
         }
+        if ($response->status() === 429) {
+            throw new \RuntimeException('Se alcanzó el límite de vistas previas por minuto. Espere un minuto e intente de nuevo.');
+        }
         if (! $response->successful()) {
             throw new \RuntimeException('El buscador devolvió un error ('.$response->status().').');
         }
