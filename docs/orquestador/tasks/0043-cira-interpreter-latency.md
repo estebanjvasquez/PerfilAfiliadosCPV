@@ -138,6 +138,19 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
   - C y O3 pierden el estado en 15 de 18, frente a 3 de 3 en secuencia, porque el estado de TASK-0042 vive en los
     datos estáticos del flujo. Es un defecto heredado e impide promover.
   - B no resuelve «la primera» ni en secuencia.
+- 2026-12-22, a pedido del propietario: revisión a ciegas y versiones en línea, para que la hagan Esteban y Lorenzo.
+  - Revisión: artifact privado de claude.ai, con los mismos 43 pares, los mismos lados y la misma clave. Lo genera
+    `revision/revision_en_linea.mjs` a partir del paquete.
+    - Cada revisor guarda sus puntuaciones en la base del artifact (`revisiones/<id de su cuenta>`), escritas solo por
+      él.
+    - La página no muestra las de otros; el dueño las lee para consolidar.
+  - Chats: sitio estático aparte en Cloudflare (Worker de archivos estáticos con nombre aleatorio y `noindex`), que llama
+    a los webhooks aislados de B y O3.
+    - Se generó con `acceso_t43.mjs --neutro`: rótulos «Versión 1» y «Versión 2» sorteados, sin votos, sin depuración.
+    - La correspondencia queda junto a la clave, fuera del repo, con huella
+      `3308f2862e617ebd49eb426ce7518412f00e4091a2f2fa9d6a5635b8661ca221`.
+    - La URL no va al repo porque da acceso a los webhooks. Se retira con `wrangler delete`.
+  - No se tocó el chat activo, staging ni producción.
 - 2026-12-22: **READY_FOR_REVIEW**. Resumen publicado en el Issue #2, comentario [`7930484046`](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-7930484046) (respuesta al encargo `7924244231`).
   - Latencia: PASS frente a B y frente a C.
   - Calidad frente a C: FAIL (3 regresiones, 1 requisito perdido).
