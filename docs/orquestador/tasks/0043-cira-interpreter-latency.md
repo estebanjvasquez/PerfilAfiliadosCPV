@@ -151,6 +151,19 @@ paquete a ciegas por el canal habitual. Recomendar avanzar solo si la evidencia 
       `3308f2862e617ebd49eb426ce7518412f00e4091a2f2fa9d6a5635b8661ca221`.
     - La URL no va al repo porque da acceso a los webhooks. Se retira con `wrangler delete`.
   - No se tocó el chat activo, staging ni producción.
+- 2026-12-28: revisión humana, primer resultado.
+  - La base del artifact guarda una sola evaluación, la de Esteban: 2 de 43 casos puntuados (N-01 y N-02), y se
+    detuvo ahí.
+  - La evaluación de Lorenzo no está en la base. Lo probable es que la hiciera sin sesión iniciada, en cuyo caso queda
+    solo en su navegador. Se le pidió recuperarla.
+  - Veredicto de Esteban: 0 en general. Considera que el CIRA de producción (`Z2OvMPk0zj2MSYwL`, flujo simple) sigue
+    dando mejores resultados y entiende mejor al usuario que ambas versiones comparadas.
+  - En N-01 («empresas de electricidad industrial con sede en Valencia»), las dos versiones omiten afiliadas
+    pertinentes con sede en Valencia, como ELEKTROMEK (83), Interamericana de Cables (401) y Costel (95). El evaluador
+    automático lo dio por bueno porque mide requisitos y no exhaustividad.
+  - En N-02 (Lechería), las dos fallan.
+  - Consecuencia de método: la referencia de la comparación debe ser el CIRA de producción y no la copia de CIRA Test,
+    y la evaluación automática necesita medir exhaustividad (empresas esperadas que faltan), no solo requisitos.
 - 2026-12-22: **READY_FOR_REVIEW**. Resumen publicado en el Issue #2, comentario [`7930484046`](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-7930484046) (respuesta al encargo `7924244231`).
   - Latencia: PASS frente a B y frente a C.
   - Calidad frente a C: FAIL (3 regresiones, 1 requisito perdido).
