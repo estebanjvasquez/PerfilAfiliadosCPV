@@ -25,7 +25,18 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-28: **TASK-0045** — CIRA: comprensión de consultas y conocimiento del perfil — versión K en staging aislado, **lista para la prueba de Esteban** (fuente: chat, 2026-12-28) ← tarea de esta sesión
+## 2026-12-28: **TASK-0046** — CIRA: orientación sectorial, latencia y fuentes administrables — candidato K2 en staging aislado, **listo para la prueba de Esteban**; menú sin instalar (fuente: chat, 2026-12-28) ← tarea de esta sesión
+
+| Campo | Valor |
+|---|---|
+| Informe | [`docs/cira/task0046/RESULTADOS.md`](../cira/task0046/RESULTADOS.md) |
+| Autoriza | Aplicar las propuestas de `tasks/0046` en copias aisladas; menú para que el administrador agregue o quite fuentes |
+| No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master`. Instalar el menú en staging (código y migración) espera autorización expresa |
+| Resultado | K2 `Ihf6jX1Dt8mIzYN4` @ `6a0eec40`: inversión sin detalle → orientación y pregunta, sin empresas, en 0,6–1,1 s (antes 6,3–7,1 s). Regresión 98,7 % (147 de 149). Las búsquedas nuevas siguen en 5,5–6 s por el modelo |
+| Menú | `feat/t46-fuentes-cira` @ `ccdb3f1`: 51 pruebas en verde y recorrido en navegador. Worker aislado `feat/t46-fuentes` @ `5865f07` |
+| Siguiente | Autorización para instalar el menú en staging; prueba de Esteban; revisión de las fuentes por la Cámara |
+
+## 2026-12-28: **TASK-0045** — CIRA: comprensión de consultas y conocimiento del perfil — versión K en staging aislado, referencia de TASK-0046 (fuente: chat, 2026-12-28)
 
 | Campo | Valor |
 |---|---|
@@ -34,7 +45,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master` |
 | Resultado | K `8mYPuHjmUcrx0DYV` @ `a6feed23`: cobertura 68,5 % en el lote reservado (producción 56,2 %, O3 38,3 %), regresión 98,0 %, 18/18 sesiones simultáneas correctas, mediana 7,7 s. Incluye la regla de construcción de búsqueda de TASK-0044 |
 | Segunda entrega | K @ `44abe520` (autorizada en el chat, 2026-12-28): distingue proveedor e inversionista, ficha de inversión en borrador, texto en vivo. Primer texto 3,8 s y respuesta completa 6,3 s de mediana; regresión 98,7 % (147 de 149; siguen N-08 e I-G7-04), diálogos 7/7 |
-| Siguiente | Prueba de Esteban y revisión de la ficha de inversión por la Cámara. `tasks/0046` es una propuesta sin asignar. Completar los perfiles vacíos queda para después del paso a producción (`PENDIENTES_CONSOLIDADO` §6.1) |
+| Siguiente | Continúa en TASK-0046. Completar los perfiles vacíos queda para después del paso a producción (`PENDIENTES_CONSOLIDADO` §6.1) |
 
 ## 2026-12-28: **TASK-0044** — CIRA: corregir cómo se arma la búsqueda a partir de la intención y medir el recall frente a producción — **IN_PROGRESS**, solo copias aisladas (fuente: instrucción de Esteban en el chat, 2026-12-28)
 

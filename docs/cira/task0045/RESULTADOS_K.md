@@ -11,7 +11,7 @@ abajo, son de `a6feed23`.
 | Cambio | Qué hace |
 |---|---|
 | Quién pregunta | Distingue comprador, proveedor, inversionista y aspirante. A quien ofrece algo se le muestran posibles compradores, no competidores. Si pide algo concreto («necesitamos», «quién más ofrece»), es una búsqueda normal |
-| Ficha de inversión | [`k/ficha_inversion.json`](k/ficha_inversion.json), **BORRADOR** pendiente de la Cámara: nueve puntos con fuente y fecha. El modelo solo puede usar esos puntos; si escribe una cifra que no está en la ficha ni en el mensaje, se sustituye por el texto base. El sistema añade fuentes, fecha, contacto y advertencia |
+| Ficha de inversión | `k/ficha_inversion.json` (en el commit `1ef2b31`; desde TASK-0046, [`k/fuentes_iniciales.json`](k/fuentes_iniciales.json)), **BORRADOR** pendiente de la Cámara: nueve puntos con fuente y fecha. El modelo solo puede usar esos puntos; si escribe una cifra que no está en la ficha ni en el mensaje, se sustituye por el texto base. El sistema añade fuentes, fecha, contacto y advertencia |
 | Empresas sugeridas | Hasta tres grupos de cinco. «Operadoras» solo incluye a las que tienen esa actividad como principal, con su sede y sin filtrar por lugar (se avisa) |
 | Texto en vivo | Segunda entrada del mismo flujo (`…-vivo`) que transmite por partes; la página muestra el texto mientras se escribe. La entrada original sigue devolviendo un JSON |
 | Menos espera | La memoria se guarda después de responder y las reglas del configurador se leen de la red como mucho cada cinco minutos (un cambio en el configurador tarda hasta ese tiempo en verse) |

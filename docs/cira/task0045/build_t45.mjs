@@ -2,13 +2,16 @@
 // Cambios: intérprete con catálogo y términos de búsqueda; varias frases en la misma llamada al buscador (resolvedPhrases);
 // ciudades resueltas contra catálogo; preferencias que ordenan; exigencias sin soporte que se avisan; estado por sesión en
 // una tabla de datos de n8n (una fila por sesión) en lugar de los datos estáticos del flujo.
-// Uso: node build_t45.mjs <t43_O3.json> <dir salida fuera del repo> <id tabla de datos>
+// TASK-0046: orientar y preguntar antes de mostrar empresas, respuesta inmediata sin modelo, fuentes de conocimiento
+// administrables, memoria protegida contra escrituras tardías y configuración que se refresca después de responder.
+// La versión K anterior (referencia de la comparación) se arma con este archivo en el commit 1ef2b31.
+// Uso: node build_t45.mjs <t43_O3.json> <dir salida fuera del repo> <id tabla de datos> [clave=K] [modelo=gpt-6-luna] [razonamiento=low]
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const aqui = path.dirname(fileURLToPath(import.meta.url));
-const [rutaO3, salida, tabla] = process.argv.slice(2);
+const [rutaO3, salida, tabla, CLAVE = 'K', MODELO = 'gpt-6-luna', RAZONA = 'low'] = process.argv.slice(2);
 if (!tabla) throw new Error('falta el id de la tabla');
 const wf = JSON.parse(fs.readFileSync(rutaO3, 'utf8'));
 const leer = (f) => fs.readFileSync(path.join(aqui, 'k', f), 'utf8').replace(/\r\n/g, '\n');
@@ -19,36 +22,45 @@ const editar = (n, pares) => { let c = nodo(n).parameters.jsCode.replace(/\r\n/g
 
 const hook = crypto.randomUUID();
 for (const n of wf.nodes) n.id = crypto.randomUUID();
-const ficha = JSON.parse(leer('ficha_inversion.json'));
+const iniciales = JSON.parse(leer('fuentes_iniciales.json'));
 Object.assign(nodo('Webhook'), { webhookId: hook });
 nodo('Webhook').parameters.path = hook;
 
 // 1. Estado por sesión.
 const conoc = leer('conocimiento.txt').replace('__SERVICIOS__', cat.servicios.join('; ')).replace('__CPV__', cat.cpv.join('; '));
-const orienta = leer('orientacion.txt').replace('__FECHA_FICHA__', ficha.fecha_texto).replace('__FICHA__', ficha.puntos.map((p) => `- ${p.id} · ${p.tema}: ${p.texto}`).join('\n'));
-editar('Pre', [["return { json: { chatInput,", "const _r = $getWorkflowStaticData('global').reglas;\nconst reglas = _r && Date.now() - _r.t < 5 * 60 * 1000 ? _r.texto : null;\nreturn { json: { reglas, chatInput,"]]);
+const orienta = leer('orientacion.txt');
+const estadoExtra = leer('estado_extra.js').replace('__REVISION__', 'true').replace('__FUENTES_INICIALES__', () => JSON.stringify(iniciales));
+editar('Pre', [["return { json: { chatInput,", "const _r = $getWorkflowStaticData('global').reglas;\n// Hasta 10 minutos se responde con lo guardado; si tiene más de un minuto se actualiza después de contestar.\nconst reglas = _r && Date.now() - _r.t < 10 * 60 * 1000 ? _r : null;\nreturn { json: { reglas, refrescar: !!reglas && Date.now() - reglas.t > 60 * 1000, modo: body._modo || null, hoy: body._hoy || null, sinAtajo: body._sin_atajo === true, chatInput,"]]);
 editar('Estado', [
 	["const sd = $getWorkflowStaticData('global');\nsd.t42 = sd.t42 || {};\n", ''],
 	['for (const k of Object.keys(sd.t42)) if (ahora - (sd.t42[k].t || 0) > TTL) delete sd.t42[k];\nconst st = sd.t42[pre.sessionId] || null;',
-		"let st = null;\ntry { const f = $('Leer estado').first().json; if (f.sesion === pre.sessionId && f.estado) { const e = JSON.parse(f.estado); if (ahora - (e.t || 0) <= TTL) st = e; } } catch (e) { st = null; }"],
+		"let st = null;\ntry { const f = $('Leer estado').all().map((x) => x.json).filter((x) => x.sesion === pre.sessionId && x.estado).sort((a, b) => b.t - a.t)[0]; if (f) { const e = JSON.parse(f.estado); if (ahora - (e.t || 0) <= TTL) st = e; } } catch (e) { st = null; }"],
 	["	if (b) {\n", "	if (b) {\n\t\tdelete b.terminos; delete b.cercanos;\n"],
 	["	if (st.pendiente) resumen.pendiente", "	if (st.fallida) resumen.fallida = compacto({ actividad: st.fallida.actividad, lugares: (st.fallida.lugares || []).map((l) => [l.texto, l.relacion]) }) || true;\n	if (st.pendiente) resumen.pendiente"],
-	["+ (reglasAdmin ?", `+ ${JSON.stringify(conoc + orienta)} + (reglasAdmin ?`],
-	["	if (st.pendiente) resumen.pendiente", "	if (st.orientacion) resumen.orientacion = compacto({ rol: st.orientacion.rol, oferta: st.orientacion.oferta, aliados: st.orientacion.aliados, lugares: (st.orientacion.lugares || []).map((l) => [l.texto, l.relacion]) });\n	if (st.pendiente) resumen.pendiente"],
+	["+ (reglasAdmin ?", `+ ${JSON.stringify(conoc + orienta)} + textoFuentes + (reglasAdmin ?`],
+	["const prompt = ", estadoExtra + "\nconst prompt = "],
+	["estado: st, t_estado", "estado: st, fuentes: usadas, atajo, t_estado"],
+	["let reglasAdmin = '';", "let reglasAdmin = '';\nlet conocimientoAdmin = null;"],
+	["	if (st.pendiente) resumen.pendiente", "	if (st.orientacion) resumen.orientacion = compacto({ rol: st.orientacion.rol, oferta: st.orientacion.oferta, aliados: st.orientacion.aliados, pregunta: st.orientacion.pregunta, lugares: (st.orientacion.lugares || []).map((l) => [l.texto, l.relacion]) });\n	if (st.pendiente) resumen.pendiente"],
 	["	const r = $('CIRA Config Reglas').first().json;\n	if (r && typeof r.texto === 'string') reglasAdmin = r.texto.trim().slice(0, 4000);",
-		"	let texto = pre.reglas;\n	if (typeof texto !== 'string') {\n		// Solo las reglas (iguales para todas las sesiones) se guardan en los datos del flujo; nunca el estado de una sesión.\n		texto = $('CIRA Config Reglas').first().json.texto;\n		if (typeof texto === 'string') $getWorkflowStaticData('global').reglas = { texto, t: ahora };\n	}\n	if (typeof texto === 'string') reglasAdmin = texto.trim().slice(0, 4000);"],
+		"	let conf = pre.reglas;\n	if (!conf) {\n		// Solo la configuración (igual para todas las sesiones) se guarda en los datos del flujo; nunca el estado de una sesión.\n		const r = $('CIRA Config Reglas').first().json;\n		if (typeof r.texto === 'string') conf = $getWorkflowStaticData('global').reglas = { texto: r.texto, conocimiento: r.conocimiento || null, t: ahora };\n	}\n	if (conf) { reglasAdmin = conf.texto.trim().slice(0, 4000); conocimientoAdmin = conf.conocimiento || null; }"],
 ]);
 
 // 2. Compilar.
 editar('Compilar', [
-	["'intro', 'sugerencias'];", "'intro', 'sugerencias', 'buscar', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos'];"],
-	["		inferido: lista(o.inferido),\n		respuesta:", "		inferido: lista(o.inferido),\n		terminos: lista(o.buscar),\n		cercanos: lista(o.cercanos),\n		otros: lista(o.otros),\n		rol: o.rol ?? null,\n		oferta: o.oferta ?? null,\n		aliados: lista(o.aliados),\n		puntos: lista(o.puntos),\n		respuesta:"],
+	["'intro', 'sugerencias'];", "'intro', 'sugerencias', 'buscar', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
+	["const raw = String(", "const raw = est.atajo ? JSON.stringify(est.atajo) : String("],
+	["		inferido: lista(o.inferido),\n		respuesta:", "		inferido: lista(o.inferido),\n		terminos: lista(o.buscar),\n		cercanos: lista(o.cercanos),\n		otros: lista(o.otros),\n		rol: o.rol ?? null,\n		oferta: o.oferta ?? null,\n		aliados: lista(o.aliados),\n		puntos: lista(o.puntos),\n		abierta: o.abierta === true,\n		paso: o.paso ?? null,\n		respuesta:"],
 	["const salida = (o) => [{ json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o } }];", leer('compilar_extra.js').replace('__CIUDADES__', JSON.stringify(cat.ciudades)) + "const _parche = {};\nconst salida = (o) => [{ json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o, _parche } }];"],
 	["	const sd = $getWorkflowStaticData('global');\n	sd.t42 = sd.t42 || {};\n	sd.t42[pre.sessionId] = { ...(sd.t42[pre.sessionId] || {}), ...cambios, t: Date.now() };", '	Object.assign(_parche, cambios);'],
-	["'inferido', 'respuesta', 'voz'];", "'inferido', 'respuesta', 'voz', 'terminos', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos'];"],
+	["'inferido', 'respuesta', 'voz'];", "'inferido', 'respuesta', 'voz', 'terminos', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
 	["'fuera_de_alcance', 'ambigua'],", "'fuera_de_alcance', 'ambigua', 'orientacion'],\n	rol: ['comprador', 'proveedor', 'inversionista', 'aspirante'],"],
 	["const quitar = Array.isArray(it.quitar)", "// Todo el directorio es de Venezuela: el país no es un filtro de lugar.\nI.lugares = I.lugares.filter((l) => !/^(VENEZUELA|(TODO )?EL PAIS|TODO EL TERRITORIO( NACIONAL)?|TERRITORIO NACIONAL)$/.test(plano(l.texto)));\n// Tras una orientación no hay búsqueda vigente: lo siguiente es una búsqueda nueva y las empresas ya vistas no se excluyen.\nif (it.tipo === 'busqueda' && st.orientacion && !st.busqueda) {\n	I.excluir = I.excluir.filter((x) => x.campo !== 'empresa');\n	if (!['reintentar', 'responde_aclaracion'].includes(it.cambio)) it.cambio = 'nueva';\n}\nconst quitar = Array.isArray(it.quitar)"],
-	["if (it.tipo === 'fuera_de_alcance') {", leer('compilar_orientacion.js').replace('__FICHA_JSON__', JSON.stringify({ puntos: ficha.puntos, fuentes: ficha.fuentes, base: ficha.base, aliados: ficha.aliados, aviso: ficha.aviso, fecha_texto: ficha.fecha_texto })) + "if (it.tipo === 'fuera_de_alcance') {"],
+	["empresa: { nombre: emp.nombre ?? null,", "empresa: { id: est.atajo ? emp.id ?? null : null, nombre: emp.nombre ?? null,"],
+	["	if (pos) {\n", "	if (emp.id) return salida({ accion: 'detalle', tool: 'get_empresa', args: { id: emp.id }, queryIntent: 'COMPANY', humanSummary: str(emp.nombre), params: { query: str(emp.nombre) }, voz: vozDelAgente(null), busqueda: st.busqueda || null, intent: it });\n	if (pos) {\n"],
+	["// Respuestas de texto: conversar,", leer('compilar_orientacion.js') + "// Respuestas de texto: conversar,"],
+	["'¡Hola! Soy CIRA. ¿Qué empresa, servicio o producto de la industria buscas?'", "'¡Hola! Soy CIRA, asistente de la Cámara Petrolera de Venezuela. Puedo ayudarte a encontrar una empresa afiliada, a ubicar posibles clientes para lo que ofreces o a orientarte si quieres invertir. ¿Qué necesitas?'"],
+	["	return salida({ accion: 'conversar', mensaje: m, intent: it });", "	const citados = it.tipo === 'institucional' ? (Array.isArray(it.puntos) ? it.puntos : []).map(String).filter((p) => PUNTOS.has(p)) : [];\n	return salida({ accion: 'conversar', mensaje: m, ...citar(citados.map((p) => PUNTOS.get(p).fuente)), intent: it });"],
 	["	trabajos: it.requiere_trabajos_documentados === true,\n};", "	trabajos: it.requiere_trabajos_documentados === true,\n	terminos: terminosValidos(it.terminos, str(it.actividad)),\n	cercanos: terminosValidos(it.cercanos, str(it.actividad)).slice(0, 2),\n	preferencias: (Array.isArray(it.preferencias) ? it.preferencias : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n	otros: (Array.isArray(it.otros) ? it.otros : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n};\nconst inferidos = (Array.isArray(it.inferido) ? it.inferido : []).map(String);"],
 	["	if (!I.sector) { validacion", "	if (I.sector && inferidos.includes('sector')) { validacion.corregidos.push('sector inferido: no se usa como filtro'); if (I.actividad) I.sector = null; }\n	else if (!I.sector) { validacion"],
 	["periodo: { desde: null, hasta: null }, trabajos: false };\nconst base", "periodo: { desde: null, hasta: null }, trabajos: false, terminos: [], cercanos: [], preferencias: [], otros: [] };\nconst base"],
@@ -85,17 +97,17 @@ editar('Verificar', [
 editar('Final', [
 	["let output;\n", leer('final_extra.js') + "\nlet output;\n"],
 	["if (v && v.mensajeDirecto) {", "if (c.accion === 'orientacion') {\n	output = orientar();\n	type = v && v.rows && v.rows.length ? 'results' : 'conversation';\n	if (v && v.fallo) accion = 'fallo_tecnico';\n} else if (v && v.mensajeDirecto) {"],
-	["output = parrafo(esc(c.mensaje || ''));", "output = formato(c.mensaje || '');"],
+	["output = parrafo(esc(c.mensaje || ''));", "output = formato(c.mensaje || '') + citas();"],
 	["(c.avisos || []).length ?", "(c.avisos || []).concat((v && v.avisosExtra) || []).length ?"],
 	["+ c.avisos.map(esc).join(' ') +", "+ c.avisos.concat((v && v.avisosExtra) || []).map(esc).join(' ') +"],
-	["return [{ json: { output, type, t42: traza } }];", "const previo = $('Estado').first().json.estado || {};\nconst nuevo = (v && v._nuevo) || { ...previo, ...(c._parche || {}), t: ahora };\nif (v && v.fallo && c.accion === 'buscar') nuevo.fallida = c.busqueda;\nreturn [{ json: { respuesta: { output, type, t42: traza }, sesion: pre.sessionId, estado: JSON.stringify(nuevo), t: ahora } }];"],
+	["return [{ json: { output, type, t42: traza } }];", "const previo = $('Estado').first().json.estado || {};\nconst nuevo = (v && v._nuevo) || { ...previo, ...(c._parche || {}), t: ahora };\nif (v && v.fallo && c.accion === 'buscar') nuevo.fallida = c.busqueda;\nif (c.intent && ['inversionista', 'proveedor'].includes(c.intent.rol)) nuevo.perfil = { ...(nuevo.perfil || {}), rol: c.intent.rol, ...(c.intent.oferta ? { oferta: c.intent.oferta } : {}) };\ntraza.atajo = !!$('Estado').first().json.atajo;\nreturn [{ json: { respuesta: { output, type, t42: traza }, sesion: pre.sessionId, estado: JSON.stringify(nuevo), t: pre.t0 } }];"],
 ]);
 
 const td = { __rl: true, mode: 'id', value: tabla };
 const esq = [['sesion', 'string'], ['estado', 'string'], ['t', 'number']].map(([id, type]) => ({ id, displayName: id, type, required: false, defaultMatch: false, display: true, readOnly: false, removed: false }));
 wf.nodes.push(
-	{ id: crypto.randomUUID(), name: 'Leer estado', type: 'n8n-nodes-base.dataTable', typeVersion: 1, position: [300, 120], alwaysOutputData: true, onError: 'continueRegularOutput', parameters: { resource: 'row', operation: 'get', dataTableId: td, matchType: 'allConditions', filters: { conditions: [{ keyName: 'sesion', condition: 'eq', keyValue: '={{ $json.sessionId }}' }] }, returnAll: false, limit: 1 } },
-	{ id: crypto.randomUUID(), name: 'Guardar estado', type: 'n8n-nodes-base.dataTable', typeVersion: 1, position: [2500, 420], alwaysOutputData: true, onError: 'continueRegularOutput', parameters: { resource: 'row', operation: 'upsert', dataTableId: td, matchType: 'allConditions', filters: { conditions: [{ keyName: 'sesion', condition: 'eq', keyValue: "={{ $('Final').first().json.sesion }}" }] }, columns: { mappingMode: 'defineBelow', value: { sesion: "={{ $('Final').first().json.sesion }}", estado: "={{ $('Final').first().json.estado }}", t: "={{ $('Final').first().json.t }}" }, matchingColumns: [], schema: esq, attemptToConvertTypes: false, convertFieldsToString: false }, options: {} } },
+	{ id: crypto.randomUUID(), name: 'Leer estado', type: 'n8n-nodes-base.dataTable', typeVersion: 1, position: [300, 120], alwaysOutputData: true, onError: 'continueRegularOutput', parameters: { resource: 'row', operation: 'get', dataTableId: td, matchType: 'allConditions', filters: { conditions: [{ keyName: 'sesion', condition: 'eq', keyValue: '={{ $json.sessionId }}' }] }, returnAll: false, limit: 10 } },
+	{ id: crypto.randomUUID(), name: 'Guardar estado', type: 'n8n-nodes-base.dataTable', typeVersion: 1, position: [2500, 420], alwaysOutputData: true, onError: 'continueRegularOutput', parameters: { resource: 'row', operation: 'upsert', dataTableId: td, matchType: 'allConditions', filters: { conditions: [{ keyName: 'sesion', condition: 'eq', keyValue: "={{ $('Final').first().json.sesion }}" }, { keyName: 't', condition: 'lte', keyValue: "={{ $('Final').first().json.t }}" }] }, columns: { mappingMode: 'defineBelow', value: { sesion: "={{ $('Final').first().json.sesion }}", estado: "={{ $('Final').first().json.estado }}", t: "={{ $('Final').first().json.t }}" }, matchingColumns: [], schema: esq, attemptToConvertTypes: false, convertFieldsToString: false }, options: {} } },
 );
 nodo('Respond').parameters.responseBody = "={{ $('Final').first().json.respuesta }}";
 const une = (a, b) => { wf.connections[a] = { main: [[{ node: b, type: 'main', index: 0 }]] }; };
@@ -103,8 +115,23 @@ une('Pre', 'Leer estado'); une('Leer estado', '¿Reglas en memoria?'); une('Fina
 delete wf.connections['Guardar estado'];
 
 // 5. Las reglas del configurador se leen de la red como mucho cada cinco minutos.
-wf.nodes.push({ id: crypto.randomUUID(), name: '¿Reglas en memoria?', type: 'n8n-nodes-base.if', typeVersion: 2.2, position: [400, 120], parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: crypto.randomUUID(), leftValue: "={{ typeof $('Pre').first().json.reglas === 'string' }}", rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } });
+wf.nodes.push({ id: crypto.randomUUID(), name: '¿Reglas en memoria?', type: 'n8n-nodes-base.if', typeVersion: 2.2, position: [400, 120], parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: crypto.randomUUID(), leftValue: "={{ !!$('Pre').first().json.reglas }}", rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } });
 wf.connections['¿Reglas en memoria?'] = { main: [[{ node: 'Estado', type: 'main', index: 0 }], [{ node: 'CIRA Config Reglas', type: 'main', index: 0 }]] };
+
+nodo('CIRA Config Reglas').parameters.url += '?borradores=1'; // la copia de revisión muestra los borradores, marcados
+// 5b. Refresco después de responder: quien pregunta no espera la lectura de la configuración.
+const si = (nombre, expr, position) => ({ id: crypto.randomUUID(), name: nombre, type: 'n8n-nodes-base.if', typeVersion: 2.2, position, parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: crypto.randomUUID(), leftValue: expr, rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } });
+{
+	const lector = JSON.parse(JSON.stringify(nodo('CIRA Config Reglas')));
+	wf.nodes.push(si('¿Refrescar?', "={{ $('Pre').first().json.refrescar }}", [2700, 420]), { ...lector, id: crypto.randomUUID(), name: 'Refrescar config', position: [2900, 420], onError: 'continueRegularOutput' },
+		{ id: crypto.randomUUID(), name: 'Guardar config', type: 'n8n-nodes-base.code', typeVersion: 2, position: [3100, 420], parameters: { jsCode: "// Configuración igual para todas las sesiones; nunca el estado de una sesión.\nconst r = $input.first().json;\nif (typeof r.texto === 'string') $getWorkflowStaticData('global').reglas = { texto: r.texto, conocimiento: r.conocimiento_error ? $('Pre').first().json.reglas.conocimiento : r.conocimiento || null, t: Date.now() };\nreturn [];" } });
+	une('Guardar estado', '¿Refrescar?'); une('¿Refrescar?', 'Refrescar config'); une('Refrescar config', 'Guardar config');
+}
+
+// 5c. Petición inequívoca: se contesta sin llamar al modelo.
+wf.nodes.push(si('¿Inmediata?', '={{ !!$json.atajo }}', [700, 120]));
+une('Estado', '¿Inmediata?');
+wf.connections['¿Inmediata?'] = { main: [[{ node: 'Compilar', type: 'main', index: 0 }], [{ node: 'Intérprete', type: 'main', index: 0 }]] };
 
 // 6. Texto en vivo: segunda entrada que transmite por partes (la usa la página) y el intérprete como agente sin herramientas,
 // que es el nodo que n8n sabe transmitir. La entrada original sigue devolviendo un solo JSON (la usan las pruebas).
@@ -114,21 +141,21 @@ const viejo = nodo('Intérprete');
 const { id: idInt, position: posInt, credentials } = viejo;
 for (const k of Object.keys(viejo)) delete viejo[k];
 Object.assign(viejo, { id: idInt, name: 'Intérprete', type: '@n8n/n8n-nodes-langchain.agent', typeVersion: 3, position: posInt, onError: 'continueRegularOutput', parameters: { promptType: 'define', text: '={{ $json.entrada }}', options: { systemMessage: '={{ $json.systemPrompt }}', enableStreaming: true } } });
-wf.nodes.push({ id: crypto.randomUUID(), name: 'Modelo', type: '@n8n/n8n-nodes-langchain.lmChatOpenAi', typeVersion: 1.3, position: [800, 480], credentials: { openAiApi: credentials.openAiApi }, parameters: { model: { __rl: true, mode: 'id', value: 'gpt-6-luna' }, responsesApiEnabled: false, options: { responseFormat: 'json_object', reasoningEffort: 'low', timeout: 60000 } } });
+wf.nodes.push({ id: crypto.randomUUID(), name: 'Modelo', type: '@n8n/n8n-nodes-langchain.lmChatOpenAi', typeVersion: 1.3, position: [800, 480], credentials: { openAiApi: credentials.openAiApi }, parameters: { model: { __rl: true, mode: 'id', value: MODELO }, responsesApiEnabled: false, options: { responseFormat: 'json_object', reasoningEffort: RAZONA, timeout: 60000 } } });
 wf.connections.Modelo = { ai_languageModel: [[{ node: 'Intérprete', type: 'ai_languageModel', index: 0 }]] };
 Object.assign(nodo('Respond'), { typeVersion: 1.5 });
 nodo('Respond').parameters.options = { enableStreaming: true };
 { const q = nodo('¿Buscar?').parameters.conditions.conditions[0]; q.leftValue = cambia(q.leftValue, '["buscar","detalle"].includes($json.accion)', '(["buscar","detalle"].includes($json.accion) || ($json.accion === "orientacion" && !!$json.tool))'); }
 
-wf.name = '[PRUEBA TASK-0045] K · intérprete con catálogo y búsqueda múltiple';
+wf.name = `[PRUEBA TASK-0046] ${CLAVE} · orienta antes de mostrar, respuesta inmediata y fuentes administrables`;
 const limpio = { name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { executionOrder: 'v1' } };
 const s = JSON.stringify(limpio);
 for (const n of limpio.nodes) if (n.parameters.jsCode) new Function('$', '$input', '$json', '$getWorkflowStaticData', n.parameters.jsCode);
-if (/__(CIUDADES|SERVICIOS|CPV|FICHA|FECHA_FICHA|FICHA_JSON)__/.test(s)) throw new Error('marcador sin sustituir');
+if (/__(CIUDADES|SERVICIOS|CPV|REVISION|FUENTES_INICIALES)__/.test(s)) throw new Error('marcador sin sustituir');
 if (s.includes('perfilafiliados-mcp.sisteg')) throw new Error('apunta al buscador vivo');
 if (/sd\.t42|StaticData\('global'\)(?!\.reglas)/.test(s)) throw new Error('queda estado de sesión en los datos del flujo');
 fs.mkdirSync(salida, { recursive: true });
-fs.writeFileSync(path.join(salida, 't43_K.json'), JSON.stringify(limpio, null, 1));
+fs.writeFileSync(path.join(salida, `t43_${CLAVE}.json`), JSON.stringify(limpio, null, 1));
 const g = path.join(salida, 'ganchos_nuevos.json');
-fs.writeFileSync(g, JSON.stringify({ K: hook, ...(fs.existsSync(g) ? JSON.parse(fs.readFileSync(g, 'utf8')) : {}) }));
-console.log(`K: ${limpio.nodes.length} nodos; prompt ${nodo('Estado').parameters.jsCode.length} caracteres`);
+fs.writeFileSync(g, JSON.stringify({ [CLAVE]: hook, ...(fs.existsSync(g) ? JSON.parse(fs.readFileSync(g, 'utf8')) : {}) }));
+console.log(`${CLAVE} (${MODELO}, ${RAZONA}): ${limpio.nodes.length} nodos; prompt ${nodo('Estado').parameters.jsCode.length} caracteres`);
