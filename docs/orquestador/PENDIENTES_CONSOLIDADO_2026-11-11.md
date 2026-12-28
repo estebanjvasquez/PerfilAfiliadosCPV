@@ -108,6 +108,12 @@ Ya cerradas, como referencia: TASK-0011 APPROVED (`6440840198`); SEC-01 R1+R2 de
 
 ---
 
+## 6.1 Después del paso a producción (añadido el 2026-12-28)
+
+| Pendiente | Fuente |
+|---|---|
+| Generar, con los datos de producción, la lista de afiliadas activas sin servicios, sin categorías CPV y sin experiencias, y que la Cámara les pida completar su perfil. En staging eran 238 de 406 el 2026-12-28. CIRA no puede recomendarlas por lo que hacen mientras falte esa información. La lista lleva nombres: se guarda fuera de este repositorio | Esteban, chat del 2026-12-28; [`VERIFICACION_2026-12-28.md`](../cira/task0045/VERIFICACION_2026-12-28.md) |
+
 ## 7. Deuda técnica y mejoras registradas (no arrancan solas)
 
 - **`JoinViews` (Cámara):**

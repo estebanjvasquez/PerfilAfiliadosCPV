@@ -25,7 +25,17 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-28: **TASK-0044** — CIRA: corregir cómo se arma la búsqueda a partir de la intención y medir el recall frente a producción — **IN_PROGRESS**, solo copias aisladas (fuente: instrucción de Esteban en el chat, 2026-12-28) ← tarea de esta sesión
+## 2026-12-28: **TASK-0045** — CIRA: comprensión de consultas y conocimiento del perfil — versión K en staging aislado, **lista para la prueba de Esteban** (fuente: chat, 2026-12-28) ← tarea de esta sesión
+
+| Campo | Valor |
+|---|---|
+| Informes | [`RESULTADOS_K.md`](../cira/task0045/RESULTADOS_K.md) y [`VERIFICACION_2026-12-28.md`](../cira/task0045/VERIFICACION_2026-12-28.md) |
+| Autoriza | Construir y probar la versión K en copias aisladas |
+| No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master` |
+| Resultado | K `8mYPuHjmUcrx0DYV` @ `a6feed23`: cobertura 68,5 % en el lote reservado (producción 56,2 %, O3 38,3 %), regresión 98,0 %, 18/18 sesiones simultáneas correctas, mediana 7,7 s. Incluye la regla de construcción de búsqueda de TASK-0044 |
+| Siguiente | Prueba de Esteban. Completar los perfiles vacíos queda para después del paso a producción (`PENDIENTES_CONSOLIDADO` §6.1) |
+
+## 2026-12-28: **TASK-0044** — CIRA: corregir cómo se arma la búsqueda a partir de la intención y medir el recall frente a producción — **IN_PROGRESS**, solo copias aisladas (fuente: instrucción de Esteban en el chat, 2026-12-28)
 
 | Campo | Valor |
 |---|---|
