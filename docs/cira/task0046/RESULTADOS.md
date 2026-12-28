@@ -134,6 +134,24 @@ empresas en «Lo ofrecen», porque el modelo no propone siempre los mismos térm
 Fallos provocados, todos con respuesta correcta: sin fuentes, fuentes vencidas, modo público, directorio caído, corte a mitad
 de la respuesta y dos mensajes solapados de la misma sesión.
 
+## Corrección posterior: TASK-0047, categorías que no repiten el nombre de la superior (2026-12-28)
+
+Esteban avisó de que una suplidora con válvulas en su taxonomía no salía al buscar válvulas de cabezal o para pozos. Salía,
+pero sexta o novena y solo en la pestaña «Con experiencia relacionada», que está oculta al abrir la respuesta. Sus categorías
+son «Compuerta, Globo, Retención», «Macho» o «Bola»: la palabra «válvulas» solo está en la categoría superior, y el buscador
+comparaba únicamente el nombre propio de cada categoría.
+
+- **Cambio:** con la opción `ramas`, una categoría también coincide por el nombre de sus superiores. No cuentan las
+  superiores de nombre compuesto («Tuberías, Accesorios y Bridas»). Solo K2 envía la opción; sin ella la búsqueda no cambia.
+- **Efecto en el buscador:** 113 búsquedas comparadas con y sin la opción: 102 iguales, 11 suman empresas, ninguna pierde.
+- **Efecto en K2:** en las cuatro preguntas de válvulas la empresa pasó al puesto 2 o 3, dentro de «Lo ofrecen».
+- **Regresión:** 146 de 149 (antes 147). Repiten N-08 e I-G7-04. El nuevo, R-15, no depende del cambio: el buscador devuelve la
+  misma empresa con y sin la opción, y la verificación de K2 la descarta cuando el modelo añade un tema (2 de 8 repeticiones).
+  Queda sin corregir.
+- **Por revisar:** «Expansores» está dentro de «Compresores» en la taxonomía, así que esas empresas salen ahora, al final, al
+  buscar compresores.
+- **Versiones:** buscador aislado `ba7444b0` (código `fd9bb46`), K2 `fc084729`. Para volver atrás: `36d9c0d7` y `6a0eec40`.
+
 ## Pendiente de la Cámara
 
 1. Revisar los nueve puntos de las tres fuentes y los dos resúmenes que aparecen en la primera respuesta.

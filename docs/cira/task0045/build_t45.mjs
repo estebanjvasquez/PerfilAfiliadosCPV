@@ -143,6 +143,8 @@ for (const k of Object.keys(viejo)) delete viejo[k];
 Object.assign(viejo, { id: idInt, name: 'Intérprete', type: '@n8n/n8n-nodes-langchain.agent', typeVersion: 3, position: posInt, onError: 'continueRegularOutput', parameters: { promptType: 'define', text: '={{ $json.entrada }}', options: { systemMessage: '={{ $json.systemPrompt }}', enableStreaming: true } } });
 wf.nodes.push({ id: crypto.randomUUID(), name: 'Modelo', type: '@n8n/n8n-nodes-langchain.lmChatOpenAi', typeVersion: 1.3, position: [800, 480], credentials: { openAiApi: credentials.openAiApi }, parameters: { model: { __rl: true, mode: 'id', value: MODELO }, responsesApiEnabled: false, options: { responseFormat: 'json_object', reasoningEffort: RAZONA, timeout: 60000 } } });
 wf.connections.Modelo = { ai_languageModel: [[{ node: 'Intérprete', type: 'ai_languageModel', index: 0 }]] };
+// TASK-0047: una categoría CPV también coincide por el nombre de sus categorías superiores («Macho» está dentro de «Válvulas»).
+{ const p = nodo('Call MCP').parameters; p.jsonBody = cambia(p.jsonBody, '{ grupos: true, perfil: "test" }', '{ grupos: true, perfil: "test", ramas: true }'); }
 Object.assign(nodo('Respond'), { typeVersion: 1.5 });
 nodo('Respond').parameters.options = { enableStreaming: true };
 { const q = nodo('¿Buscar?').parameters.conditions.conditions[0]; q.leftValue = cambia(q.leftValue, '["buscar","detalle"].includes($json.accion)', '(["buscar","detalle"].includes($json.accion) || ($json.accion === "orientacion" && !!$json.tool))'); }
