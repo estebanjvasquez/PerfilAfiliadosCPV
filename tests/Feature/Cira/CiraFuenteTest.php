@@ -69,19 +69,19 @@ class CiraFuenteTest extends TestCase
         $this->assertSame(CiraFuente::BORRADOR, $f->estado);
         $this->assertFalse($f->enUso());
 
-        Livewire::test(ListCiraFuentes::class)->assertCanSeeTableRecords([$f])->callTableAction('aprobar', $f);
+        Livewire::test(ListCiraFuentes::class)->loadTable()->assertCanSeeTableRecords([$f])->callTableAction('aprobar', $f);
         $this->assertTrue($f->refresh()->enUso());
         $this->assertEquals($this->admin->id, $f->aprobada_por);
 
-        Livewire::test(ListCiraFuentes::class)->callTableAction('interruptor', $f);
+        Livewire::test(ListCiraFuentes::class)->loadTable()->callTableAction('interruptor', $f);
         $this->assertFalse($f->refresh()->enUso());
-        Livewire::test(ListCiraFuentes::class)->callTableAction('interruptor', $f);
+        Livewire::test(ListCiraFuentes::class)->loadTable()->callTableAction('interruptor', $f);
         $this->assertTrue($f->refresh()->enUso());
 
-        Livewire::test(ListCiraFuentes::class)->callTableAction('delete', $f);
+        Livewire::test(ListCiraFuentes::class)->loadTable()->callTableAction('delete', $f);
         $this->assertTrue($f->refresh()->trashed());
         $this->assertFalse($f->enUso());
-        Livewire::test(ListCiraFuentes::class)->filterTable('trashed', false)->callTableAction('restore', $f);
+        Livewire::test(ListCiraFuentes::class)->loadTable()->filterTable('trashed', false)->callTableAction('restore', $f);
         $this->assertTrue($f->refresh()->enUso());
 
         $this->assertSame(['creada', 'aprobada', 'apagada', 'encendida', 'quitada', 'restaurada'], $f->historial()->reorder('id')->pluck('accion')->all());
@@ -106,7 +106,7 @@ class CiraFuenteTest extends TestCase
         $this->assertSame('editada, vuelve a borrador', $cambio->accion);
         $this->assertNull($cambio->antes['resumen']);
         $this->assertSame('ZZZ resumen nuevo', $cambio->despues['resumen']);
-        Livewire::test(ListCiraFuentes::class)->mountTableAction('historial', $f)->assertSee('ZZZ resumen nuevo');
+        Livewire::test(ListCiraFuentes::class)->loadTable()->mountTableAction('historial', $f)->assertSee('ZZZ resumen nuevo');
     }
 
     #[Test]
@@ -114,7 +114,7 @@ class CiraFuenteTest extends TestCase
     {
         $this->actingAs($this->admin);
         $sin = $this->fuente(['responsable' => null, 'vence' => null]);
-        Livewire::test(ListCiraFuentes::class)->callTableAction('aprobar', $sin)->assertNotified('Para aprobarla falta: la fecha de vencimiento, el responsable.');
+        Livewire::test(ListCiraFuentes::class)->loadTable()->callTableAction('aprobar', $sin)->assertNotified('Para aprobarla falta: la fecha de vencimiento, el responsable.');
         $this->assertSame(CiraFuente::BORRADOR, $sin->refresh()->estado);
 
         $f = $this->fuente();
