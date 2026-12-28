@@ -33,7 +33,8 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Autoriza | Construir y probar la versión K en copias aisladas |
 | No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master` |
 | Resultado | K `8mYPuHjmUcrx0DYV` @ `a6feed23`: cobertura 68,5 % en el lote reservado (producción 56,2 %, O3 38,3 %), regresión 98,0 %, 18/18 sesiones simultáneas correctas, mediana 7,7 s. Incluye la regla de construcción de búsqueda de TASK-0044 |
-| Siguiente | Prueba de Esteban. Completar los perfiles vacíos queda para después del paso a producción (`PENDIENTES_CONSOLIDADO` §6.1) |
+| Segunda entrega | K @ `44abe520` (autorizada en el chat, 2026-12-28): distingue proveedor e inversionista, ficha de inversión en borrador, texto en vivo. Primer texto 3,8 s y respuesta completa 6,3 s de mediana; regresión 98,7 % (147 de 149; siguen N-08 e I-G7-04), diálogos 7/7 |
+| Siguiente | Prueba de Esteban y revisión de la ficha de inversión por la Cámara. `tasks/0046` es una propuesta sin asignar. Completar los perfiles vacíos queda para después del paso a producción (`PENDIENTES_CONSOLIDADO` §6.1) |
 
 ## 2026-12-28: **TASK-0044** — CIRA: corregir cómo se arma la búsqueda a partir de la intención y medir el recall frente a producción — **IN_PROGRESS**, solo copias aisladas (fuente: instrucción de Esteban en el chat, 2026-12-28)
 

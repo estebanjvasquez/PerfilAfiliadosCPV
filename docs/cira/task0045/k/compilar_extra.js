@@ -1,6 +1,6 @@
 // TASK-0045 · K · funciones añadidas a «Compilar».
 const CIUDADES = __CIUDADES__;
-const GENERICOS = new Set(['SERVICIO', 'SERVICIOS', 'EMPRESA', 'EMPRESAS', 'EQUIPO', 'EQUIPOS', 'INDUSTRIAL', 'INDUSTRIALES', 'INDUSTRIA', 'MANTENIMIENTO', 'FABRICACION', 'REPARACION', 'VENTA', 'SUMINISTRO', 'POZO', 'POZOS', 'PETROLEO', 'PETROLERO', 'PETROLERA', 'PETROLEROS', 'GAS', 'OTROS', 'GENERAL', 'MATERIALES', 'PRODUCTOS', 'ACCESORIOS', 'PROYECTOS', 'OBRAS', 'TRABAJOS']);
+const GENERICOS = new Set(['SERVICIO', 'SERVICIOS', 'EMPRESA', 'EMPRESAS', 'EQUIPO', 'EQUIPOS', 'INDUSTRIAL', 'INDUSTRIALES', 'INDUSTRIA', 'MANTENIMIENTO', 'FABRICACION', 'REPARACION', 'VENTA', 'SUMINISTRO', 'POZO', 'POZOS', 'PETROLEO', 'PETROLERO', 'PETROLERA', 'PETROLEROS', 'GAS', 'OTROS', 'GENERAL', 'MATERIALES', 'PRODUCTOS', 'ACCESORIOS', 'PROYECTOS', 'OBRAS', 'TRABAJOS', 'TRATAMIENTO', 'TRATAMIENTOS']);
 const _pl = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 // Términos propuestos por el intérprete: sin genéricos sueltos, sin repetidos, con largo razonable y como máximo cinco.
 function terminosValidos(xs, actividad) {

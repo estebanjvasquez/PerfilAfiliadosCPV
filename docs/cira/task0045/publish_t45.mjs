@@ -26,7 +26,11 @@ const guardar = () => fs.writeFileSync(rutaEstado, JSON.stringify(estado, null, 
 const t42 = JSON.parse(fs.readFileSync(path.join(dirT42, 'estado.json'), 'utf8'));
 const PROTEGIDOS = [...ACTIVOS, t42.B.id, t42.C.id, 'FIL6y8t0iyuioxoh'];
 const armado = (k) => JSON.parse(fs.readFileSync(path.join(dir, `t43_${k}.json`), 'utf8'));
-const conRuta = (wf, hook) => ({ ...wf, nodes: wf.nodes.map((n) => (n.type === 'n8n-nodes-base.webhook' ? { ...n, webhookId: hook, parameters: { ...n.parameters, path: hook } } : n)) });
+const conRuta = (wf, hook) => ({ ...wf, nodes: wf.nodes.map((n) => {
+	if (n.type !== 'n8n-nodes-base.webhook') return n;
+	const ruta = n.name === 'Webhook vivo' ? `${hook}-vivo` : hook; // la entrada que transmite cuelga de la misma ruta
+	return { ...n, webhookId: ruta, parameters: { ...n.parameters, path: ruta } };
+}) });
 const huella = async () => Object.fromEntries(await Promise.all(PROTEGIDOS.map(async (id) => { const w = await api('GET', `/workflows/${id}`); return [id, `${w.versionId}|${w.active}`]; })));
 const cuales = (cualesTxt || '').split(',').filter(Boolean);
 

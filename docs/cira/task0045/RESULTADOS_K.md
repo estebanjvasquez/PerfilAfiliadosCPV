@@ -3,6 +3,33 @@
 Autorizada por Esteban en el chat («si, construye la nueva version aislada»). Sin cambios en producción, CIRA Test, el
 Worker ni las copias congeladas B, C y O3, comprobado antes y después de cada publicación.
 
+## Segunda entrega: quién pregunta, inversión y texto en vivo (2026-12-28, versión `44abe520`)
+
+Autorizada por Esteban en el chat («si, haz los tres cambios en la version aislada»). Las cifras de la primera entrega, más
+abajo, son de `a6feed23`.
+
+| Cambio | Qué hace |
+|---|---|
+| Quién pregunta | Distingue comprador, proveedor, inversionista y aspirante. A quien ofrece algo se le muestran posibles compradores, no competidores. Si pide algo concreto («necesitamos», «quién más ofrece»), es una búsqueda normal |
+| Ficha de inversión | [`k/ficha_inversion.json`](k/ficha_inversion.json), **BORRADOR** pendiente de la Cámara: nueve puntos con fuente y fecha. El modelo solo puede usar esos puntos; si escribe una cifra que no está en la ficha ni en el mensaje, se sustituye por el texto base. El sistema añade fuentes, fecha, contacto y advertencia |
+| Empresas sugeridas | Hasta tres grupos de cinco. «Operadoras» solo incluye a las que tienen esa actividad como principal, con su sede y sin filtrar por lugar (se avisa) |
+| Texto en vivo | Segunda entrada del mismo flujo (`…-vivo`) que transmite por partes; la página muestra el texto mientras se escribe. La entrada original sigue devolviendo un JSON |
+| Menos espera | La memoria se guarda después de responder y las reglas del configurador se leen de la red como mucho cada cinco minutos (un cambio en el configurador tarda hasta ese tiempo en verse) |
+| País | «En Venezuela» ya no se usa como filtro de lugar |
+
+**Tiempos, un mensaje a la vez** (diez mensajes distintos, una pasada, `3bc04907`): primer texto 1,6–5,3 s, mediana 3,8 s;
+respuesta completa 1,9–9,5 s, mediana 6,3 s. El primer texto depende del modelo: 2–4 s aun con el razonamiento
+desactivado, medido con el mismo prompt. Tras publicar una versión, n8n tarda unos 9 s más en los primeros mensajes.
+
+**Calidad** (una pasada cada una): regresión 98,7 % (147 de 149; siguen N-08 e I-G7-04), diálogos 7/7; en `255e197c`, cobertura / precisión / cinco primeras de
+73,8 / 68,7 / 69,4 % en desarrollo y 68,0 / 73,3 / 83,5 % en el reservado, sin falsos vacíos en el reservado. El falso vacío
+que marca el lote de desarrollo es una ejecución que no se pudo leer; la respuesta sí llegó. Seis sesiones a la vez, dos
+mensajes cada una: 12 de 12 con su contexto (`3bc04907`).
+
+**Límites.** La ficha no la ha aprobado nadie. La Ley se leyó en una reproducción de la Gaceta y el Reglamento en
+resúmenes de terceros. El control de cifras detecta números ajenos, no una frase mal interpretada. Actúa al terminar: una
+cifra ajena podría verse un instante mientras se escribe. El consumo de tokens ya no queda en la traza de cada respuesta.
+
 ## Qué cambia respecto a O3
 
 | Etapa | Cambio |
