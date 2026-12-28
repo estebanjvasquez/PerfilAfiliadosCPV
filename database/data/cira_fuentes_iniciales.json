@@ -1,0 +1,126 @@
+{
+ "version": "inicial-1",
+ "fuentes": [
+  {
+   "id": 1,
+   "titulo": "Reforma de la Ley Orgánica de Hidrocarburos (2026)",
+   "ambito": "inversion",
+   "consultada": "2026-12-28",
+   "vence": "2027-03-28",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "La reforma de 2026 de la Ley Orgánica de Hidrocarburos permite participar como socio minoritario de una empresa mixta, con mayoría del Estado, o mediante un contrato entre una empresa privada domiciliada en Venezuela y una empresa del Estado o sus filiales.",
+   "enlaces": [
+    {
+     "nombre": "Gaceta Oficial N° 6.978 Extraordinario, 29 de enero de 2026 (reproducción publicada por Noticia al Día)",
+     "corto": "Gaceta Oficial 6.978",
+     "url": "https://noticialdia.com/wp-content/firewall/uploads/2026/02/Ley-de-Hidrocarburos.pdf"
+    },
+    {
+     "nombre": "Primicias, reforma de la Ley de Hidrocarburos (enero de 2026)",
+     "corto": "Primicias",
+     "url": "https://www.primicias.ec/internacional/venezuela-reforma-ley-hidrocarburos-incentivo-inversion-extranjera-petroleo-114963/"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Ley",
+     "texto": "La reforma de la Ley Orgánica de Hidrocarburos (Gaceta Oficial N° 6.978 Extraordinario, 29 de enero de 2026) amplió la participación privada en las actividades primarias: exploración, extracción, recolección, transporte y almacenamiento."
+    },
+    {
+     "tema": "Formas de participar",
+     "texto": "Un privado puede participar de dos formas en las actividades primarias (artículo 23). Una es como socio minoritario de una empresa mixta, donde el Estado tiene más del 50 % y el control. La otra es como empresa privada domiciliada en Venezuela, con un contrato con una empresa de propiedad exclusiva de la República o sus filiales; en ese caso asume el costo y el riesgo y presenta un plan de negocio que aprueba el Ministerio (artículo 40). En ambos casos el Ministerio puede autorizarlo a comercializar directamente toda la producción o una parte. Los yacimientos siguen siendo de la República."
+    },
+    {
+     "tema": "Controversias",
+     "texto": "Las partes pueden acordar resolver sus controversias en los tribunales venezolanos o por mediación y arbitraje (artículo 8), según los lineamientos que fije el Ministerio en consulta con la Procuraduría General."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "titulo": "Reglamento de la Ley Orgánica de Hidrocarburos",
+   "ambito": "inversion",
+   "consultada": "2026-12-28",
+   "vence": "2027-03-28",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "",
+   "enlaces": [
+    {
+     "nombre": "Acceso a la Justicia, resumen del Reglamento de la Ley Orgánica de Hidrocarburos (16 de julio de 2026)",
+     "corto": "Acceso a la Justicia",
+     "url": "https://accesoalajusticia.org/reglamento-de-la-ley-organica-de-hidrocarburos/"
+    },
+    {
+     "nombre": "Forvis Mazars Venezuela, Insights N° 04-2026 (julio de 2026)",
+     "corto": "Forvis Mazars",
+     "url": "https://www.forvismazars.com/ve/es/content/download/1304718/file/FMI%200426%20-%20Reglamento%20de%20la%20Ley%20Org%C3%A1nica%20de%20Hidrocarburos.pdf"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Reglamento",
+     "texto": "El Reglamento de la Ley (Decreto N° 5.381, Gaceta Oficial N° 7.052 Extraordinario) está vigente desde el 7 de julio de 2026 y cubre actividades primarias, refinación, industrialización y comercialización."
+    },
+    {
+     "tema": "Regalía e impuesto integrado",
+     "texto": "La alícuota agregada (regalía más Impuesto Integrado de Hidrocarburos) depende del tipo de proyecto: 20 % en campos sin desarrollar, 25 % en petróleo extrapesado, 30 % en campos desarrollados sin producción y 35 % en campos desarrollados con producción. Puede bajar hasta 5 puntos en proyectos costa afuera o que incluyan plantas de mejoramiento o refinación."
+    },
+    {
+     "tema": "Impuesto sobre la renta",
+     "texto": "Los campos sin desarrollar tienen una alícuota de Impuesto sobre la Renta de 34 % y pueden usar depreciación acelerada de hasta 7 años. En otros proyectos se puede solicitar una reducción si hace falta para su equilibrio económico."
+    },
+    {
+     "tema": "Contenido nacional",
+     "texto": "El Reglamento exige que los proyectos incorporen un porcentaje de contenido nacional: bienes, servicios, personal y capital venezolanos. Por eso conviene identificar desde el inicio a contratistas y proveedores locales."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "titulo": "Sanciones y licencias de EE. UU. (OFAC)",
+   "ambito": "inversion",
+   "consultada": "2026-12-28",
+   "vence": "2027-01-28",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "Según el país de origen y el tipo de operación, pueden hacer falta autorizaciones por las sanciones vigentes: conviene revisarlo antes de firmar.",
+   "enlaces": [
+    {
+     "nombre": "OFAC, sanciones relacionadas con Venezuela: licencias vigentes (consultada el 28 de diciembre de 2026)",
+     "corto": "OFAC, licencias vigentes",
+     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/venezuela-related-sanctions"
+    },
+    {
+     "nombre": "OFAC, texto de la Licencia General 49B",
+     "corto": "OFAC, Licencia 49B",
+     "url": "https://ofac.treasury.gov/system/files/2026-09/venezuela_gl49b.pdf"
+    },
+    {
+     "nombre": "LEĜA Abogados, licencias generales de 2026 (15 de mayo de 2026)",
+     "corto": "LEĜA",
+     "url": "https://lega.law/perspectivas-lega/licencias-ofac-petroleo-gas-2026/"
+    },
+    {
+     "nombre": "OFAC, texto de la Licencia General 52C",
+     "corto": "OFAC, Licencia 52C",
+     "url": "https://ofac.treasury.gov/system/files/2026-09/venezuela_gl52c.pdf"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Sanciones de EE. UU.",
+     "texto": "No hay un levantamiento general de las sanciones: operan licencias generales de la OFAC. La Licencia General 49B, del 28 de septiembre de 2026, autoriza negociar y firmar contratos contingentes para nuevas inversiones en petróleo, gas, petroquímica y electricidad, incluidas empresas conjuntas y estudios previos, pero ejecutarlos exige una autorización aparte de la OFAC."
+    },
+    {
+     "tema": "Otras licencias",
+     "texto": "La Licencia General 52C, del 14 de septiembre de 2026, autoriza ciertas transacciones con PDVSA a entidades estadounidenses constituidas hasta el 29 de enero de 2025, con condiciones de pago y de resolución de controversias. Las licencias cambian con frecuencia y excluyen, entre otros, a personas ubicadas en Rusia, Irán, Corea del Norte y Cuba y, con distinto alcance, de China."
+    }
+   ]
+  }
+ ]
+}
