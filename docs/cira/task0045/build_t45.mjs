@@ -35,7 +35,7 @@ editar('Estado', [
 	["const sd = $getWorkflowStaticData('global');\nsd.t42 = sd.t42 || {};\n", ''],
 	['for (const k of Object.keys(sd.t42)) if (ahora - (sd.t42[k].t || 0) > TTL) delete sd.t42[k];\nconst st = sd.t42[pre.sessionId] || null;',
 		"let st = null;\ntry { const f = $('Leer estado').all().map((x) => x.json).filter((x) => x.sesion === pre.sessionId && x.estado).sort((a, b) => b.t - a.t)[0]; if (f) { const e = JSON.parse(f.estado); if (ahora - (e.t || 0) <= TTL) st = e; } } catch (e) { st = null; }"],
-	["	if (b) {\n", "	if (b) {\n\t\tdelete b.terminos; delete b.cercanos;\n"],
+	["	if (b) {\n", "	if (b) {\n\t\tdelete b.terminos; delete b.cercanos; delete b.exactos;\n"],
 	["	if (st.pendiente) resumen.pendiente", "	if (st.fallida) resumen.fallida = compacto({ actividad: st.fallida.actividad, lugares: (st.fallida.lugares || []).map((l) => [l.texto, l.relacion]) }) || true;\n	if (st.pendiente) resumen.pendiente"],
 	["+ (reglasAdmin ?", `+ ${JSON.stringify(conoc + orienta)} + textoFuentes + (reglasAdmin ?`],
 	["const prompt = ", estadoExtra + "\nconst prompt = "],
@@ -48,29 +48,33 @@ editar('Estado', [
 
 // 2. Compilar.
 editar('Compilar', [
-	["'intro', 'sugerencias'];", "'intro', 'sugerencias', 'buscar', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
+	["'intro', 'sugerencias'];", "'intro', 'sugerencias', 'buscar', 'exacto', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
 	["const raw = String(", "const raw = est.atajo ? JSON.stringify(est.atajo) : String("],
-	["		inferido: lista(o.inferido),\n		respuesta:", "		inferido: lista(o.inferido),\n		terminos: lista(o.buscar),\n		cercanos: lista(o.cercanos),\n		otros: lista(o.otros),\n		rol: o.rol ?? null,\n		oferta: o.oferta ?? null,\n		aliados: lista(o.aliados),\n		puntos: lista(o.puntos),\n		abierta: o.abierta === true,\n		paso: o.paso ?? null,\n		respuesta:"],
+	["		inferido: lista(o.inferido),\n		respuesta:", "		inferido: lista(o.inferido),\n		terminos: lista(o.buscar),\n		exactos: lista(o.exacto),\n		cercanos: lista(o.cercanos),\n		otros: lista(o.otros),\n		rol: o.rol ?? null,\n		oferta: o.oferta ?? null,\n		aliados: lista(o.aliados),\n		puntos: lista(o.puntos),\n		abierta: o.abierta === true,\n		paso: o.paso ?? null,\n		respuesta:"],
 	["const salida = (o) => [{ json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o } }];", leer('compilar_extra.js').replace('__CIUDADES__', JSON.stringify(cat.ciudades)) + "const _parche = {};\nconst salida = (o) => [{ json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o, _parche } }];"],
 	["	const sd = $getWorkflowStaticData('global');\n	sd.t42 = sd.t42 || {};\n	sd.t42[pre.sessionId] = { ...(sd.t42[pre.sessionId] || {}), ...cambios, t: Date.now() };", '	Object.assign(_parche, cambios);'],
-	["'inferido', 'respuesta', 'voz'];", "'inferido', 'respuesta', 'voz', 'terminos', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
+	["'inferido', 'respuesta', 'voz'];", "'inferido', 'respuesta', 'voz', 'terminos', 'exactos', 'cercanos', 'otros', 'rol', 'oferta', 'aliados', 'puntos', 'abierta', 'paso'];"],
 	["'fuera_de_alcance', 'ambigua'],", "'fuera_de_alcance', 'ambigua', 'orientacion'],\n	rol: ['comprador', 'proveedor', 'inversionista', 'aspirante'],"],
 	["const quitar = Array.isArray(it.quitar)", "// Todo el directorio es de Venezuela: el país no es un filtro de lugar.\nI.lugares = I.lugares.filter((l) => !/^(VENEZUELA|(TODO )?EL PAIS|TODO EL TERRITORIO( NACIONAL)?|TERRITORIO NACIONAL)$/.test(plano(l.texto)));\n// Tras una orientación no hay búsqueda vigente: lo siguiente es una búsqueda nueva y las empresas ya vistas no se excluyen.\nif (it.tipo === 'busqueda' && st.orientacion && !st.busqueda) {\n	I.excluir = I.excluir.filter((x) => x.campo !== 'empresa');\n	if (!['reintentar', 'responde_aclaracion'].includes(it.cambio)) it.cambio = 'nueva';\n}\nconst quitar = Array.isArray(it.quitar)"],
 	["empresa: { nombre: emp.nombre ?? null,", "empresa: { id: est.atajo ? emp.id ?? null : null, nombre: emp.nombre ?? null,"],
 	["	if (pos) {\n", "	if (emp.id) return salida({ accion: 'detalle', tool: 'get_empresa', args: { id: emp.id }, queryIntent: 'COMPANY', humanSummary: str(emp.nombre), params: { query: str(emp.nombre) }, voz: vozDelAgente(null), busqueda: st.busqueda || null, intent: it });\n	if (pos) {\n"],
 	// TASK-0047: normaliza antes de validar la intención; «costa afuera» se busca también como «offshore».
+	["	S.excluir = [...S.excluir, ...I.excluir];", "	S.excluir = [...S.excluir, ...I.excluir.filter((x) => !S.excluir.some((y) => y.campo === x.campo && plano(y.valor) === plano(x.valor)))];"],
+	// TASK-0047: excluir también una ciudad del catálogo; y la acción pedida se comprueba en «Verificar», no se anuncia aquí.
+	["avisos.push(`Sin empresas con sede en ${x.valor}.`); } else limit.push({ tipo: 'excluir', x });", "avisos.push(`Sin empresas con sede en ${x.valor}.`); }\n		else if (ciudadCatalogo(x.valor)) { add('excluir_sede_ciudades', ciudadCatalogo(x.valor)); avisos.push(`Sin empresas con sede en ${x.valor}.`); }\n		else limit.push({ tipo: 'excluir', x });"],
+	["if (S.relacion && query) avisos.push(", "if (S.relacion && query && !(S.exactos || []).length && S.relacion !== 'ha_ejecutado') avisos.push("],
 	["const anioOk = ", leer('compilar_normaliza.js') + "const anioOk = "],
 	["		else exp.textos = [...(exp.textos || []), l.texto];", "		else if (l.texto === 'costa afuera' && !S.trabajos && S.relacion !== 'ha_ejecutado' && !S.periodo.desde && !S.periodo.hasta) { filtros.texto_cualquiera = [...MAR_TERMINOS]; avisos.push('Solo empresas que declaran costa afuera o tienen trabajos documentados allí.'); continue; }\n		else exp.textos = [...(exp.textos || []), ...(l.texto === 'costa afuera' ? MAR_TERMINOS : [l.texto])];"],
 	["// Respuestas de texto: conversar,", leer('compilar_orientacion.js') + "// Respuestas de texto: conversar,"],
 	["'¡Hola! Soy CIRA. ¿Qué empresa, servicio o producto de la industria buscas?'", "'¡Hola! Soy CIRA, asistente de la Cámara Petrolera de Venezuela. Puedo ayudarte a encontrar una empresa afiliada, a ubicar posibles clientes para lo que ofreces o a orientarte si quieres invertir. ¿Qué necesitas?'"],
 	["	return salida({ accion: 'conversar', mensaje: m, intent: it });", "	const citados = it.tipo === 'institucional' ? (Array.isArray(it.puntos) ? it.puntos : []).map(String).filter((p) => PUNTOS.has(p)) : [];\n	return salida({ accion: 'conversar', mensaje: m, ...citar(citados.map((p) => PUNTOS.get(p).fuente)), intent: it });"],
-	["	trabajos: it.requiere_trabajos_documentados === true,\n};", "	trabajos: it.requiere_trabajos_documentados === true,\n	terminos: terminosValidos(it.terminos, str(it.actividad)),\n	cercanos: terminosValidos(it.cercanos, str(it.actividad)).slice(0, 2),\n	preferencias: (Array.isArray(it.preferencias) ? it.preferencias : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n	otros: (Array.isArray(it.otros) ? it.otros : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n};\nconst inferidos = (Array.isArray(it.inferido) ? it.inferido : []).map(String);"],
+	["	trabajos: it.requiere_trabajos_documentados === true,\n};", "	trabajos: it.requiere_trabajos_documentados === true,\n	terminos: terminosValidos(it.terminos, str(it.actividad)),\n	exactos: exactosValidos(it.exactos, it.relacion, str(it.actividad)),\n	cercanos: terminosValidos(it.cercanos, str(it.actividad)).slice(0, 2),\n	preferencias: (Array.isArray(it.preferencias) ? it.preferencias : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n	otros: (Array.isArray(it.otros) ? it.otros : []).map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n};\nconst inferidos = (Array.isArray(it.inferido) ? it.inferido : []).map(String);"],
 	["	if (!I.sector) { validacion", "	if (I.sector && inferidos.includes('sector')) { validacion.corregidos.push('sector inferido: no se usa como filtro'); if (I.actividad) I.sector = null; }\n	else if (!I.sector) { validacion"],
-	["periodo: { desde: null, hasta: null }, trabajos: false };\nconst base", "periodo: { desde: null, hasta: null }, trabajos: false, terminos: [], cercanos: [], preferencias: [], otros: [] };\nconst base"],
+	["periodo: { desde: null, hasta: null }, trabajos: false };\nconst base", "periodo: { desde: null, hasta: null }, trabajos: false, terminos: [], exactos: [], cercanos: [], preferencias: [], otros: [] };\nconst base"],
 	["let S = JSON.parse(JSON.stringify(base));", "let S = { ...JSON.parse(JSON.stringify(vacia)), ...JSON.parse(JSON.stringify(base)) };\nconst unir = (a, b, n) => [...new Set([...(a || []), ...(b || [])])].slice(0, n);"],
-	["	S.actividad = I.actividad || S.actividad;\n	S.relacion = I.relacion || S.relacion;", "	if (I.actividad && S.actividad && !mismoObjeto(I.actividad, S.actividad)) {\n		// «y también compresores»: suma otra necesidad sin perder la anterior.\n		S.terminos = unir([S.actividad, I.actividad], [...I.terminos, ...S.terminos], 7);\n		S.cercanos = unir(I.cercanos, S.cercanos, 3);\n		S.actividad = `${S.actividad} y ${I.actividad}`;\n	} else {\n		if (I.actividad) { S.terminos = unir(I.terminos, S.terminos, 5); S.cercanos = unir(I.cercanos, S.cercanos, 2); }\n		S.actividad = I.actividad || S.actividad;\n	}\n	S.preferencias = unir(S.preferencias, I.preferencias, 4);\n	S.otros = unir(S.otros, I.otros, 4);\n	S.relacion = I.relacion || S.relacion;"],
-	["	if (I.actividad) S.actividad = I.actividad;\n	if (I.relacion)", "	if (I.actividad) { S.actividad = I.actividad; S.terminos = I.terminos; S.cercanos = I.cercanos; }\n	if (I.preferencias.length) S.preferencias = I.preferencias;\n	if (I.otros.length) S.otros = I.otros;\n	if (I.relacion)"],
-	["	if (q === 'actividad') S.actividad = null;", "	if (q === 'actividad') { S.actividad = null; S.terminos = []; S.cercanos = []; S.relacion = null; }"],
+	["	S.actividad = I.actividad || S.actividad;\n	S.relacion = I.relacion || S.relacion;", "	if (I.actividad && S.actividad && !mismoObjeto(I.actividad, S.actividad)) {\n		// «y también compresores»: suma otra necesidad sin perder la anterior.\n		S.terminos = unir([S.actividad, I.actividad], [...I.terminos, ...S.terminos], 7);\n		S.cercanos = unir(I.cercanos, S.cercanos, 3);\n		S.exactos = I.exactos.length && (S.exactos || []).length ? unir(I.exactos, S.exactos, 10) : [];\n		S.actividad = `${S.actividad} y ${I.actividad}`;\n	} else {\n		if (I.actividad) { S.terminos = unir(I.terminos, S.terminos, 5); S.cercanos = unir(I.cercanos, S.cercanos, 2); S.exactos = I.exactos.length ? I.exactos : S.exactos; }\n		S.actividad = I.actividad || S.actividad;\n	}\n	S.preferencias = unir(S.preferencias, I.preferencias, 4);\n	S.otros = unir(S.otros, I.otros, 4);\n	S.relacion = I.relacion || S.relacion;"],
+	["	if (I.actividad) S.actividad = I.actividad;\n	if (I.relacion)", "	if (I.actividad) { S.actividad = I.actividad; S.terminos = I.terminos; S.cercanos = I.cercanos; S.exactos = I.exactos; }\n	if (I.preferencias.length) S.preferencias = I.preferencias;\n	if (I.otros.length) S.otros = I.otros;\n	if (I.relacion)"],
+	["	if (q === 'actividad') S.actividad = null;", "	if (q === 'actividad') { S.actividad = null; S.terminos = []; S.cercanos = []; S.exactos = []; S.relacion = null; }"],
 	["'responde_aclaracion', 'ninguno'],", "'responde_aclaracion', 'ninguno', 'reintentar'],"],
 	["} else if (cambio === 'quitar') {\n", "} else if (cambio === 'reintentar') {\n	if (st.fallida) S = { ...vacia, ...JSON.parse(JSON.stringify(st.fallida)) };\n} else if (cambio === 'quitar') {\n	S.excluir = [...S.excluir, ...I.excluir.filter((x) => !S.excluir.some((y) => y.campo === x.campo && plano(y.valor) === plano(x.valor)))];\n"],
 	["cambio !== 'responde_aclaracion') {\n	S = ", "!['responde_aclaracion', 'reintentar'].includes(cambio)) {\n	S = "],
@@ -79,21 +83,33 @@ editar('Compilar', [
 	["	const t = limpiaLugar(l.texto);\n	const c = clase(t);\n	if (l.relacion === 'zona_atendida')", "	let t = limpiaLugar(l.texto);\n	let c = clase(t);\n	if (c === 'otro') {\n		const cc = ciudadCatalogo(l.texto);\n		if (cc) { t = cc; if (plano(cc) !== plano(l.texto)) validacion.corregidos.push(`lugar «${l.texto}» → ${cc}`); }\n	}\n	if (l.relacion === 'zona_atendida')"],
 	["Con trabajos documentados o sede en la región ${l.texto}", "${l.relacion === 'trabajos' ? 'Con trabajos documentados' : 'Con trabajos documentados o sede'} en la región ${l.texto}"],
 	["const args = { queryIntent: query ? 'SERVICE' : S.sector ? 'SECTOR' : 'CITY', explain: true, filtros };", "const args = { queryIntent: query ? 'SERVICE' : S.sector ? 'SECTOR' : 'CITY', explain: true, limit: 60, filtros };"],
-	["	if (llano !== query) args.resolvedPhrases = [query];", "	const frases = [...(llano !== query ? [query] : []), ...(S.terminos || [])];\n	if (frases.length) args.resolvedPhrases = frases;"],
+	["	if (llano !== query) args.resolvedPhrases = [query];", "	if (!(S.exactos || []).length) S.exactos = exactosPropios(S.actividad);\n	const frases = [...(llano !== query ? [query] : []), ...(S.terminos || []), ...frasesExactas(S, query)];\n	if (frases.length) args.resolvedPhrases = frases;"],
 	["return salida({ accion: 'buscar', tool: 'search_empresas', args,", "// Categorías cercanas: segunda llamada en paralelo; «Verificar» solo la usa si faltan coincidencias directas.\nconst otra = query && (S.cercanos || []).length ? [{ json: { accion: 'buscar', tool: 'search_empresas', args: { ...args, query: plano(S.cercanos[0]).toLowerCase(), resolvedPhrases: S.cercanos } } }] : [];\nconst conCercanas = (o) => [...salida(o), ...otra];\nreturn conCercanas({ accion: 'buscar', tool: 'search_empresas', args,"],
-	["if (cambio === 'mas') avisos.unshift(", "for (const o of S.otros || []) avisos.push(`«${o}» no lo puedo comprobar en el directorio: confírmalo con la empresa.`);\nif (cambio === 'mas') avisos.unshift("],
+	["if (cambio === 'mas') avisos.unshift(", "// Si las palabras exactas ya llevan la exigencia («válvula API 6A»), la comprueba «Verificar» empresa por empresa.\nconst fichas = (s) => plano(s).split(/[^A-Z0-9]+/).filter((w) => /\\d/.test(w) || w.length > 4);\nfor (const o of (S.otros || []).filter((o) => !((S.exactos || []).length && S.exactos.every((e) => fichas(o).some((w) => fichas(e).includes(w) && !fichas(S.actividad).includes(w)))))) avisos.push(`«${o}» no lo puedo comprobar en el directorio: confírmalo con la empresa.`);\nif (cambio === 'mas') avisos.unshift("],
 ]);
 
 // 3. Verificar: relación del lugar en regiones, prueba del tema en los trabajos, orden y estado.
 editar('Verificar', [
-	["const c = $('Compilar').first().json;", "const c = $('Compilar').first().json;\nconst est0 = $('Estado').first().json.estado || {};"],
-	["	if (lugar && lugar.respaldo) {", leer('verificar_extra.js') + "	if (lugar && lugar.respaldo) {"],
+	["const c = $('Compilar').first().json;", "const c = $('Compilar').first().json;\nconst est0 = $('Estado').first().json.estado || {};\nlet matiz = null;"],
+	["	if (f.excluir_sectores && ", "	if (f.excluir_sede_ciudades && f.excluir_sede_ciudades.some((s) => plano(s) === ciu)) return 'excluir_sede';\n	if (f.excluir_sectores && "],
+	["	if (lugar && lugar.respaldo) {", leer('verificar_extra.js').replace('__EXACTO__\n', () => leer('verificar_exacto.js')) + "	if (lugar && lugar.respaldo) {"],
 	["const sd = $getWorkflowStaticData('global');\nsd.t42 = sd.t42 || {};\nconst prev = sd.t42[pre.sessionId] || {};", 'const prev = est0;\nlet nuevo;'],
 	["	sd.t42[pre.sessionId] = { ...prev, busqueda:", "	nuevo = { ...prev, fallida: null, orientacion: null, busqueda:"],
 	["if (r.error) {\n", leer('verificar_orientacion.js') + "if (r.error) {\n"],
 	["	sd.t42[pre.sessionId] = { ...prev, ...(rows.length > 1", "	nuevo = { ...prev, ...(rows.length > 1"],
-	["filtros_meta: meta, t_mcp } }];", "filtros_meta: meta, t_mcp, _nuevo: nuevo, avisosExtra } }];"],
+	["filtros_meta: meta, t_mcp } }];", "filtros_meta: meta, t_mcp, _nuevo: nuevo, avisosExtra, matiz } }];"],
 	["let rows = [];\nlet lugar = null;", "let rows = [];\nlet cercanas = [];\ntry { const s = $input.all()[1]; if (s && !s.json.error) { const t2 = String(s.json.data); const m2 = t2.match(/data:\\s*(\\{[\\s\\S]*\\})/); const b2 = JSON.parse(JSON.parse(m2 ? m2[1] : t2).result.content[0].text); cercanas = Array.isArray(b2) ? b2 : b2.resultados || []; } } catch (e) { cercanas = []; }\nconst avisosExtra = [];\nlet lugar = null;"],
+]);
+
+// 3b. Tarjetas: la cabecera, las pestañas y los separadores dicen qué prueba cada empresa (TASK-0047).
+editar('Format Cards', [
+	["function renderGrouped() {", leer('tarjetas_matiz.js') + "function renderGrouped() {"],
+	["  // TASK-0040: búsqueda solo por lugar", "  if (!expFirst || nCap && MATIZ && !MATIZ.capE) lead = leadMatiz(lead);\n  // TASK-0040: búsqueda solo por lugar"],
+	["+ ROL_NOTE + '</div>'\n        + '<div style=\"display:flex", "+ (MATIZ && MATIZ.relacion ? '' : ROL_NOTE) + '</div>'\n        + '<div style=\"display:flex"],
+	["? 'Su perfil menciona ' + que + '.'", "? 'Su perfil menciona &laquo;' + txt(String(cap.nombre).replace(/^texto del perfil[^:]*:\\s*/i, '').replace(/^\"|\"$/g, '')) + '&raquo;.'"],
+	["return groupRow(r, i, 'exp'); })", "return separadorExp(exp, i) + groupRow(r, i, 'exp'); })"],
+	["var bCap = viewButton(VIEW_CAP + ' ('", "var bCap = viewButton(nombreVista() + ' ('"],
+	["cap.map(function (r, i) { return groupRow(r, i, 'cap'); })", "cap.map(function (r, i) { return separador(cap, i) + groupRow(r, i, 'cap'); })"],
 ]);
 
 // 4. Final: avisos añadidos y estado que se guarda.

@@ -22,7 +22,7 @@
 		const pide = (x) => (((x.explain && x.explain.fuentes) || []).some((f) => f.tipo === 'coincide' && plano(f.frase) === q) ? 0 : 1);
 		// Qué prueba cada fila: 0 = coincide con lo pedido o con un término equivalente; 1 = solo se parece a lo pedido;
 		// 2 = solo coincide con una categoría cercana; 3 = solo se parece a un término añadido (se descarta).
-		const propias = new Set([q, ...(B.terminos || []), B.actividad].map(plano));
+		const propias = new Set([q, ...(B.terminos || []), ...(B.exactos || []), B.actividad].map(plano));
 		const pedido = new Set([q, plano(B.actividad)]);
 		// Un término añadido de una palabra debe empezar palabra en el dato que lo prueba («vacío» no vale dentro de «preservación»).
 		const literal = (f) => {
@@ -36,6 +36,8 @@
 			const fs = (x.explain && x.explain.fuentes) || [];
 			if (!fs.length || fs.some((f) => f.tipo === 'coincide' && propias.has(plano(f.frase)) && literal(f))) return 0;
 			if (fs.some((f) => pedido.has(plano(f.frase)))) return 1;
+			// El nombre de la empresa casi igual a la palabra pedida («KATERING»); se confirma letra a letra más abajo.
+			if (fs.some((f) => f.lista === 'name_typo' && (B.exactos || []).some((e) => plano(e) === plano(f.frase)))) return 1;
 			return fs.some((f) => f.tipo === 'coincide') ? 2 : 3;
 		};
 		const vecinas = rows.filter((x) => prueba(x) === 2);
@@ -52,4 +54,5 @@
 		const g = (x) => (x.grupo === 'experiencia' ? 1 : 0);
 		rows = rows.map((x, i) => [x, i]).sort((a, b) => (clase.get(a[0]) === 2) - (clase.get(b[0]) === 2) || g(a[0]) - g(b[0]) || clase.get(a[0]) - clase.get(b[0]) || gusta(a[0]) - gusta(b[0]) || pide(a[0]) - pide(b[0]) || a[1] - b[1]).map((x) => x[0]);
 		if (pref.length) avisosExtra.push(rows.some((x) => gusta(x) === 0) ? `Primero, las que cumplen tu preferencia (${B.preferencias.join(', ')}).` : `Ninguna cumple tu preferencia (${B.preferencias.join(', ')}); te muestro las demás.`);
+__EXACTO__
 	}

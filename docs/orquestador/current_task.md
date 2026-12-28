@@ -25,12 +25,13 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-28: **TASK-0047** — CIRA: categorías que no repiten el nombre de la superior — corregido en K2 aislado (fuente: chat, 2026-12-28)
+## 2026-12-28: **TASK-0047** — CIRA K2: qué prueba cada empresa, categorías superiores y ciudades excluidas — listo en K2 aislado, **espera decisión de Esteban sobre CIRA Test** (fuente: chat, 2026-12-28)
 
 Una empresa con «Macho» o «Bola» (dentro de «Válvulas») no salía entre las que ofrecen válvulas. Corregido con la opción
 `ramas` del buscador aislado, que solo envía K2. Detalle: [`docs/cira/task0046/RESULTADOS.md`](../cira/task0046/RESULTADOS.md).
 CIRA Test, el buscador vivo y producción no cambian; llevarlo allí espera autorización expresa. Falso vacío R-15
-corregido. Pendiente: «venta de zapatos» a veces orienta en vez de buscar; evaluación de Lorenzo (TASK-0043), recibida incompleta.
+corregido, igual que «venta de zapatos» y «costa afuera». A partir de la evaluación de Lorenzo (TASK-0043), K2 separa las empresas que
+declaran lo pedido de las que declaran algo más general o solo «alquiler», y excluye ciudades. Versiones, regresión y retirada, en el informe.
 
 ## 2026-12-28: **TASK-0046** — CIRA: orientación sectorial, latencia y fuentes administrables — candidato K2 en staging aislado, **listo para la prueba de Esteban**; menú instalado en staging (fuente: chat, 2026-12-28) ← tarea de esta sesión
 

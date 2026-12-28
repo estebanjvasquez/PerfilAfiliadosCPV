@@ -26,3 +26,18 @@ if (it.tipo === 'busqueda') {
 	if (typeof it.actividad === 'string' && /^(LOS |LAS )?(TRABAJOS?|SERVICIOS?|PROYECTOS?|OBRAS?|EMPRESAS?|OPERACION(ES)?|ACTIVIDAD(ES)?|EXPERIENCIAS?)$/.test(plano(it.actividad)) && (it.lugares || []).some((l) => l && l.texto === 'costa afuera')) it.actividad = null;
 	if (it.actividad == null || (it.lugares || []).some((l) => l && l.texto === 'costa afuera')) for (const k of ['terminos', 'cercanos']) if (Array.isArray(it[k])) it[k] = it[k].filter((x) => !enMar(x));
 }
+// 3) «venta de zapatos» expresa la relación aunque el modelo la deje dentro de la actividad.
+if (it.tipo === 'busqueda' && !it.relacion && typeof it.actividad === 'string') {
+	const m = plano(it.actividad).match(/^(VENTA|SUMINISTRO|ALQUILER|ARRENDAMIENTO|RENTA|FABRICACION) DE /);
+	if (m) it.relacion = { VENTA: 'vende', SUMINISTRO: 'vende', FABRICACION: 'fabrica' }[m[1]] || 'alquila';
+	else if (/^([A-Z]+ Y )?(MANTENIMIENTO|REPARACION)( Y [A-Z]+)? (DE|A) /.test(plano(it.actividad))) it.relacion = 'repara';
+}
+// 4) «que no sean de servicios a pozos»: si lo excluido se llama igual que un sector del directorio, es el sector.
+if (Array.isArray(it.excluir)) it.excluir = it.excluir.map((x) => (x && x.campo === 'actividad' && typeof x.valor === 'string' && SECTORES.some((s) => plano(s) === plano(x.valor).replace(/^(EL )?SECTOR (DE )?/, '')) ? { ...x, campo: 'sector', valor: x.valor.replace(/^(el )?sector (de )?/i, '') } : x));
+// 5) Una norma escrita por el usuario («ISO 9001», «API 6A») no se pierde: si el modelo la omite, va a «otros» y se avisa.
+if (it.tipo === 'busqueda') {
+	const junto = (s) => plano(s).replace(/[^A-Z0-9]/g, '');
+	const leido = junto([it.actividad, ...(Array.isArray(it.otros) ? it.otros : []), ...(Array.isArray(it.exacto) ? it.exacto : []), ...(Array.isArray(it.exactos) ? it.exactos : [])].filter((x) => typeof x === 'string').join(' '));
+	const normas = (String(pre.chatInput).match(/\b(ISO|API|ASME|ASTM|OHSAS|COVENIN|NACE)[\s-]*\d+[A-Z]?\b/gi) || []).filter((n) => !leido.includes(junto(n)));
+	if (normas.length) it.otros = [...(Array.isArray(it.otros) ? it.otros : []), ...normas];
+}

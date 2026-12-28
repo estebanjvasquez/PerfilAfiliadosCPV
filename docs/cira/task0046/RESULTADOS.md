@@ -157,6 +157,56 @@ comparaba únicamente el nombre propio de cada categoría.
   buscar compresores.
 - **Versiones:** buscador aislado `ba7444b0` (código `fd9bb46`), K2 `d932d499`. Para volver atrás: `36d9c0d7` y `6a0eec40`.
 
+## Corrección posterior: TASK-0047, K2 dice qué prueba cada empresa y excluye ciudades (2026-12-28)
+
+Encargo de Esteban en el chat, a partir de la evaluación de Lorenzo (TASK-0043): «haz esos dos cambios en la versión K2 y
+corrige K2». Solo en las copias aisladas; CIRA Test, el buscador vivo y producción no cambian.
+
+**1. Lo que se pidió, comprobado empresa por empresa.** El intérprete devuelve ahora `exacto`: las palabras que prueban lo pedido
+(«PVC», no «tubería»). Un paso determinista (`k/verificar_exacto.js`) las busca en el nombre, los servicios, las categorías y las
+experiencias de cada empresa y la clasifica: declara lo pedido y la acción (vender, alquilar, fabricar, reparar); declara lo
+pedido sin indicar la acción; declara algo más general; o declara «alquiler» sin decir de qué. La cabecera, el nombre de la
+pestaña y los separadores lo dicen, y lo que no prueba nada de eso no se muestra.
+
+| Pregunta | Antes | Ahora |
+|---|---|---|
+| venta de tubería de PVC | 31 «lo ofrecen» | «Ninguna empresa declara tubería de PVC»; de 10 a 15 declaran tubería en general |
+| alquiler de generadores eléctricos | 34 «lo ofrecen» | Ninguna declara el alquiler; 5 o 6 tienen generadores en su catálogo |
+| alquiler de grúas | 1, o unas 31 según el intento | Ninguna declara grúas; 2 en trabajos realizados y 2 con alquiler en general |
+| equipos de protección personal | 3 ajenas al tema | 2 suplidoras del ramo y 4 en trabajos realizados |
+| fabricantes de válvulas | 5 sin distinguir | 5: primero las 2 registradas como fabricantes |
+| catering | 16, casi todas de fuentes de alimentación eléctrica | 1 de catering y 3 en trabajos realizados |
+| venta de zapatos | 1 falsa («Proyecto Zapato Mata R», nombre de un campo) | Ninguna |
+
+Causa de los «alquileres» falsos: el área de sostenibilidad «Funcionalidad en vez de propiedad» contiene la palabra
+«arrendamiento», y unas 27 empresas la marcan. Ya no cuenta como prueba de que alquilan.
+
+**2. Excluir una ciudad.** «Constructoras fuera de Caracas» y «y también quita las de Maracaibo» se aplican en el buscador
+(`excluir_sede_ciudades`); antes CIRA respondía que no podía.
+
+**3. También corregido.** «Venta de zapatos» y «alquiler de…» ya no se toman por un proveedor que se ofrece; «costa afuera» se trata
+como lugar y ya no se pierde. «Que no sean de servicios a pozos» excluye siempre ese sector. Una norma escrita por el usuario
+(«ISO 9001») que acompaña a una actividad no se pierde: CIRA avisa que no la comprobó.
+
+**4. Sector principal.** El filtro por sector miraba solo los servicios marcados y omitía a las empresas que tienen el sector como
+principal o secundario. Al menos 31 empresas de construcción quedaban fuera. Corregido en el buscador aislado: construcción en
+Maracaibo pasa de 13 a 23; operadoras, de 9 a 12. El buscador vivo conserva el defecto.
+
+**Regresión final** (K2 `dc33f3e4`, buscador aislado `27616cd5`): 147 de 149 (98,7 %), sin falsos vacíos ni errores. Fallan N-08
+(ya fallaba; en una corrida anterior las 10 empresas sí mencionaban gasoductos) y N-14, un falso fallo: dos empresas tienen el sector
+pedido como secundario y los datos del evaluador no lo incluyen. Entre corridas también falla a veces I-G7-04: busca y no encuentra
+nada, en lugar de decir que está fuera de alcance. La comparación con la versión anterior, empresa por empresa, se hizo por muestreo
+de las listas que se acortaron.
+
+**Latencia.** Sin carga, 10 preguntas: mediana 5,7 s, máximo 10,3 s; la orientación, 0,5 s. Con 7 conversaciones a la vez, mediana
+7,9 s y p95 12,7 s; en corridas anteriores del mismo día la mediana con carga fue de 6,2 a 7,5 s.
+
+**Retirada.** K2 a `95453513` (antes de este encargo) o `6a0eec40` (antes de TASK-0047); buscador aislado a `95bc88ba` o
+`36d9c0d7`. Código del buscador: `feat/t46-fuentes` @ `41dc75f`.
+
+**Límites.** CIRA solo sabe lo que dice el perfil: «ninguna empresa declara PVC» no significa que ninguna lo venda. Las palabras de
+`exacto` las propone el modelo y pueden variar entre intentos; si omite un sinónimo, una empresa puede pasar a «más general».
+
 ## Pendiente de la Cámara
 
 1. Revisar los nueve puntos de las tres fuentes y los dos resúmenes que aparecen en la primera respuesta.
