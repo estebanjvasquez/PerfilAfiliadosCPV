@@ -145,12 +145,17 @@ comparaba únicamente el nombre propio de cada categoría.
   superiores de nombre compuesto («Tuberías, Accesorios y Bridas»). Solo K2 envía la opción; sin ella la búsqueda no cambia.
 - **Efecto en el buscador:** 113 búsquedas comparadas con y sin la opción: 102 iguales, 11 suman empresas, ninguna pierde.
 - **Efecto en K2:** en las cuatro preguntas de válvulas la empresa pasó al puesto 2 o 3, dentro de «Lo ofrecen».
-- **Regresión:** 146 de 149 (antes 147). Repiten N-08 e I-G7-04. El nuevo, R-15, no depende del cambio: el buscador devuelve la
-  misma empresa con y sin la opción, y la verificación de K2 la descarta cuando el modelo añade un tema (2 de 8 repeticiones).
-  Queda sin corregir.
+- **Falso vacío R-15, corregido:** «trabajado costa afuera después de 2020» salía vacío cuando el modelo añadía un tema (2 de 8). Si
+  el filtro de experiencia ya contiene todo el tema, su evidencia basta. Después: 10 de 10 correctas.
+- **Regresión:** base 147 de 149; con `ramas`, 146; con `ramas` y R-15 corregido, 145. Repiten N-08 e I-G7-04. Los otros dos fallos
+  (I-G7-03 y E3-A09) son la misma pregunta, «venta de zapatos»: el modelo la toma a veces por un proveedor y orienta en vez de
+  buscar (4 de 16 repeticiones). La interpretación no cambió en esta corrección. Queda sin corregir.
+- **Límite visto:** «mantenimiento costa afuera» pierde el requisito «costa afuera» y muestra trabajos de mantenimiento en general.
+- **Empresas de prueba en staging:** borradas cinco, con autorización de Esteban (407 → 402 empresas; 9 categorías, 17 vínculos de
+  usuario y 4 documentos de búsqueda). Respaldo: `/root/backups/t47-qa-20261228T160251Z`.
 - **Por revisar:** «Expansores» está dentro de «Compresores» en la taxonomía, así que esas empresas salen ahora, al final, al
   buscar compresores.
-- **Versiones:** buscador aislado `ba7444b0` (código `fd9bb46`), K2 `fc084729`. Para volver atrás: `36d9c0d7` y `6a0eec40`.
+- **Versiones:** buscador aislado `ba7444b0` (código `fd9bb46`), K2 `d932d499`. Para volver atrás: `36d9c0d7` y `6a0eec40`.
 
 ## Pendiente de la Cámara
 

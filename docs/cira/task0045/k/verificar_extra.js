@@ -7,9 +7,15 @@
 		rows = rows.filter((x) => es.includes(plano(x.state_name)) || (viol.push({ id: x.id, v: 'region_sede' }), false));
 	}
 	// «Que ya lo hayan hecho»: no basta un proyecto cualquiera; tiene que haber uno relacionado con el tema.
+	// TASK-0047. Si todo el tema ya está en el filtro de experiencia («trabajos costa afuera» con el texto «costa afuera»), la
+	// evidencia de ese filtro lo prueba: no se exige otra coincidencia, que depende de los términos que añada el modelo.
+	const vacias = /^(DE|DEL|LA|LAS|EL|LOS|EN|Y|O|A|CON|PARA|POR|TRABAJOS?|PROYECTOS?|OBRAS?|EXPERIENCIAS?|OPERACION(ES)?|ACTIVIDAD(ES)?)$/;
+	const enFiltro = new Set((((f.experiencia || {}).textos) || []).flatMap((t) => plano(t).split(/[^A-Z0-9]+/)));
+	const delTema = plano(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w && !vacias.test(w));
+	const probado = (x) => !!x.filtro_evidencia && delTema.length > 0 && delTema.every((w) => enFiltro.has(w));
 	const conTema = (x) => (x.experiencias_relacionadas || []).some((e) => e.via === 'literal');
 	const soloLiteral = rows.some(conTema);
-	if (B.trabajos && B.actividad) rows = rows.filter((x) => (soloLiteral ? conTema(x) : (x.experiencias_relacionadas || []).length) || (viol.push({ id: x.id, v: 'trabajo_sin_tema' }), false));
+	if (B.trabajos && B.actividad) rows = rows.filter((x) => probado(x) || (soloLiteral ? conTema(x) : (x.experiencias_relacionadas || []).length) || (viol.push({ id: x.id, v: 'trabajo_sin_tema' }), false));
 	// Orden: dentro de cada grupo, primero lo que coincide con lo que pidió el usuario y después lo que aportan los términos.
 	if (c.args.query) {
 		const q = plano(c.args.query);
@@ -26,6 +32,7 @@
 			return !d || (' ' + d.replace(/[^A-Z0-9]+/g, ' ')).includes(' ' + t);
 		};
 		const prueba = (x) => {
+			if (B.trabajos && probado(x)) return 0;
 			const fs = (x.explain && x.explain.fuentes) || [];
 			if (!fs.length || fs.some((f) => f.tipo === 'coincide' && propias.has(plano(f.frase)) && literal(f))) return 0;
 			if (fs.some((f) => pedido.has(plano(f.frase)))) return 1;

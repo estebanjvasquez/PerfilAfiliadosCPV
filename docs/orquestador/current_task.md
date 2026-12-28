@@ -29,8 +29,8 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
 Una empresa con «Macho» o «Bola» (dentro de «Válvulas») no salía entre las que ofrecen válvulas. Corregido con la opción
 `ramas` del buscador aislado, que solo envía K2. Detalle: [`docs/cira/task0046/RESULTADOS.md`](../cira/task0046/RESULTADOS.md).
-CIRA Test, el buscador vivo y producción no cambian; llevarlo allí espera autorización expresa. Pendiente aparte: falso vacío
-intermitente R-15.
+CIRA Test, el buscador vivo y producción no cambian; llevarlo allí espera autorización expresa. Falso vacío R-15
+corregido. Pendiente: «venta de zapatos» a veces orienta en vez de buscar; evaluación de Lorenzo (TASK-0043), recibida incompleta.
 
 ## 2026-12-28: **TASK-0046** — CIRA: orientación sectorial, latencia y fuentes administrables — candidato K2 en staging aislado, **listo para la prueba de Esteban**; menú instalado en staging (fuente: chat, 2026-12-28) ← tarea de esta sesión
 
