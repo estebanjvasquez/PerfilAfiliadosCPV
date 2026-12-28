@@ -1,0 +1,422 @@
+[
+  {
+    "caso": "N-01",
+    "variante": "V0 actual: frase exacta, sin ampliar",
+    "query": "electricidad industrial",
+    "sin_ampliar": true,
+    "total": 4,
+    "ids": [
+      "78",
+      "141",
+      "120",
+      "305"
+    ],
+    "nombres": [
+      "TEMI, C.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. "
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": null
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": null
+      }
+    ],
+    "fuentes": [
+      "fulltext",
+      "service"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sin_ampliar": true,
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1862
+  },
+  {
+    "caso": "N-01",
+    "variante": "V1 frase exacta, con ampliación",
+    "query": "electricidad industrial",
+    "sin_ampliar": false,
+    "total": 4,
+    "ids": [
+      "78",
+      "141",
+      "120",
+      "305"
+    ],
+    "nombres": [
+      "TEMI, C.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. "
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": null
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": null
+      }
+    ],
+    "fuentes": [
+      "fulltext",
+      "service"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1004
+  },
+  {
+    "caso": "N-01",
+    "variante": "V2 raíz «electric», sin ampliar",
+    "query": "electric",
+    "sin_ampliar": true,
+    "total": 7,
+    "ids": [
+      "83",
+      "78",
+      "141",
+      "401",
+      "95",
+      "120",
+      "305"
+    ],
+    "nombres": [
+      "ELEKTROMEK, C.A. ",
+      "TEMI, C.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "INTERAMERICANA DE CABLES VENEZUELA, S.A.",
+      "C.A. MANTENIMIENTO ELECTRICO COSTEL ",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. "
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": 1
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": 5
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": 4
+      }
+    ],
+    "fuentes": [
+      "lexical_taxonomy",
+      "structured",
+      "sector_focus",
+      "service",
+      "taxonomy"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sin_ampliar": true,
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1048
+  },
+  {
+    "caso": "N-01",
+    "variante": "V3 raíz «electric», con ampliación",
+    "query": "electric",
+    "sin_ampliar": false,
+    "total": 7,
+    "ids": [
+      "83",
+      "78",
+      "141",
+      "401",
+      "95",
+      "120",
+      "305"
+    ],
+    "nombres": [
+      "ELEKTROMEK, C.A. ",
+      "TEMI, C.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "INTERAMERICANA DE CABLES VENEZUELA, S.A.",
+      "C.A. MANTENIMIENTO ELECTRICO COSTEL ",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. "
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": 1
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": 5
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": 4
+      }
+    ],
+    "fuentes": [
+      "lexical_taxonomy",
+      "structured",
+      "sector_focus",
+      "service",
+      "taxonomy"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 981
+  },
+  {
+    "caso": "N-01",
+    "variante": "V4 raíces «electric industrial», sin ampliar",
+    "query": "electric industrial",
+    "sin_ampliar": true,
+    "total": 0,
+    "ids": [],
+    "nombres": [],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": null
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": null
+      }
+    ],
+    "fuentes": [],
+    "filtros_eco": {
+      "aplicados": {
+        "sin_ampliar": true,
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1461
+  },
+  {
+    "caso": "N-01",
+    "variante": "V5 raíces «electric industrial», con ampliación",
+    "query": "electric industrial",
+    "sin_ampliar": false,
+    "total": 0,
+    "ids": [],
+    "nombres": [],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": null
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": null
+      }
+    ],
+    "fuentes": [],
+    "filtros_eco": {
+      "aplicados": {
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1579
+  },
+  {
+    "caso": "N-01",
+    "variante": "V6 «electricidad», sin ampliar",
+    "query": "electricidad",
+    "sin_ampliar": true,
+    "total": 8,
+    "ids": [
+      "83",
+      "78",
+      "401",
+      "141",
+      "120",
+      "305",
+      "138",
+      "202"
+    ],
+    "nombres": [
+      "ELEKTROMEK, C.A. ",
+      "TEMI, C.A.",
+      "INTERAMERICANA DE CABLES VENEZUELA, S.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. ",
+      "ALCAVE VENEZUELA C.A.",
+      "LECVEN, C.A."
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": 1
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": 3
+      }
+    ],
+    "fuentes": [
+      "structured",
+      "sector_focus",
+      "fulltext",
+      "service",
+      "taxonomy",
+      "experiencia"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sin_ampliar": true,
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 1007
+  },
+  {
+    "caso": "N-01",
+    "variante": "V7 «electricidad», con ampliación",
+    "query": "electricidad",
+    "sin_ampliar": false,
+    "total": 8,
+    "ids": [
+      "83",
+      "78",
+      "401",
+      "141",
+      "120",
+      "305",
+      "138",
+      "202"
+    ],
+    "nombres": [
+      "ELEKTROMEK, C.A. ",
+      "TEMI, C.A.",
+      "INTERAMERICANA DE CABLES VENEZUELA, S.A.",
+      "OXICORTE DE VENEZUELA, C.A.",
+      "SERVICIOS INDUSTRIALES DE ELECTRICIDAD, C.A.",
+      "TRABAJOS INDUSTRIALES Y MECANICOS, C.A. ",
+      "ALCAVE VENEZUELA C.A.",
+      "LECVEN, C.A."
+    ],
+    "faltantes": [
+      {
+        "id": "83",
+        "nombre": "ELEKTROMEK",
+        "posicion": 1
+      },
+      {
+        "id": "95",
+        "nombre": "COSTEL",
+        "posicion": null
+      },
+      {
+        "id": "401",
+        "nombre": "INTERAMERICANA DE CABLES",
+        "posicion": 3
+      }
+    ],
+    "fuentes": [
+      "structured",
+      "sector_focus",
+      "fulltext",
+      "service",
+      "taxonomy",
+      "experiencia"
+    ],
+    "filtros_eco": {
+      "aplicados": {
+        "sede_ciudades": [
+          "VALENCIA"
+        ]
+      },
+      "terminos": {},
+      "respaldo_evitado": false
+    },
+    "ms": 902
+  }
+]

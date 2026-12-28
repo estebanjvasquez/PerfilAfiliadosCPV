@@ -25,7 +25,17 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-21: **TASK-0043** — CIRA: reducir la latencia del nuevo CIRA (intérprete) y repetir la validación en staging aislado — **READY_FOR_REVIEW** (2026-12-22), sin despliegue: copias aisladas en n8n O1/O2/O3, candidato O3 `FIL6y8t0iyuioxoh` @ `e38e65b9` (fuente: Issue #2 `7924244231`; informe `7930484046`) ← tarea de esta sesión
+## 2026-12-28: **TASK-0044** — CIRA: corregir cómo se arma la búsqueda a partir de la intención y medir el recall frente a producción — **IN_PROGRESS**, solo copias aisladas (fuente: instrucción de Esteban en el chat, 2026-12-28) ← tarea de esta sesión
+
+| Campo | Valor |
+|---|---|
+| Archivo | [`tasks/0044-cira-search-construction.md`](tasks/0044-cira-search-construction.md) |
+| Autoriza | Investigar y probar en copias aisladas de staging (Worker `perfilafiliados-mcp-t42-prueba`, copias de n8n de T42/T43) |
+| No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master` |
+| Resultado | Sonda N-01: la raíz «electric» devuelve las 3 empresas que faltaban (3/3); la frase «electricidad industrial» da 0/3; «electric industrial» da 0 resultados; `sin_ampliar` no influye |
+| Siguiente | Lote con recall esperado y regla general en «Compilar», medida frente a producción |
+
+## 2026-12-21: **TASK-0043** — CIRA: reducir la latencia del nuevo CIRA (intérprete) y repetir la validación en staging aislado — **READY_FOR_REVIEW** (2026-12-22), sin despliegue: copias aisladas en n8n O1/O2/O3, candidato O3 `FIL6y8t0iyuioxoh` @ `e38e65b9` (fuente: Issue #2 `7924244231`; informe `7930484046`); veredicto humano 0 (2026-12-28), continúa en TASK-0044
 
 | Campo | Valor |
 |---|---|
