@@ -7,7 +7,7 @@ copias congeladas (B, C, O3) no cambiaron: se comprobó en cada publicación.
 
 - **Quien solo dice que quiere invertir recibe orientación y una pregunta, sin empresas.** Tarda 0,6–1,1 s; antes, 6,3–7,1 s.
 - **Las empresas aparecen cuando hay una necesidad concreta** («un socio local para mantenimiento de pozos en Zulia»).
-- **Las fuentes se administran en un menú** (CIRA → Fuentes de conocimiento). Está construido y probado, **sin instalar en staging**.
+- **Las fuentes se administran en un menú** (CIRA → Fuentes de conocimiento). **Instalado en staging** el 2026-12-28, con autorización de Esteban en el chat.
 - **La calidad se mantiene.** Regresión 98,7 % (147 de 149), igual que antes y con los mismos dos fallos.
 - **Las búsquedas nuevas siguen en 5,5–6 s, y a veces llegan a 11 s.** Esa espera es del modelo; ver «Tiempos».
 
@@ -16,7 +16,7 @@ copias congeladas (B, C, O3) no cambiaron: se comprobó en cada publicación.
 | Candidato (K2) | n8n `Ihf6jX1Dt8mIzYN4` @ `6a0eec40`; la página de prueba ya lo usa |
 | Referencia (K) | n8n `8mYPuHjmUcrx0DYV` @ `44abe520`, sin cambios; se arma con el commit `1ef2b31` |
 | Buscador aislado | Worker `perfilafiliados-mcp-t42-prueba` @ `36d9c0d7` (antes `5913d081`), rama `feat/t46-fuentes` `5865f07` |
-| Menú | Rama `feat/t46-fuentes-cira` `ccdb3f1`, sobre la base de staging `c3d23a6` |
+| Menú | Staging `c3d23a6` → `ccdb3f1`, migración en el lote 70. Rama `feat/t46-fuentes-cira` |
 
 ## Antes y después
 
@@ -79,14 +79,16 @@ fuente se sustituye por «no lo tengo confirmado».
 El administrador agrega una fuente con título, destinatario, puntos, enlaces, fecha de consulta, vencimiento y responsable.
 Puede aprobarla, apagarla, quitarla y restaurarla, y cada cambio queda en un historial con autor.
 
-- CIRA usa solo las aprobadas, encendidas y no vencidas. El cambio debería llegar en uno o dos minutos (sin medir).
+- CIRA usa solo las aprobadas, encendidas y no vencidas. Medido en staging: CIRA usó una fuente nueva a los 20 s y dejó de usarla 66 s después de apagarla.
+  Tras un rato sin conversaciones, la primera respuesta puede usar todavía la lista anterior.
 - **CIRA dice lo que está escrito en la fuente; no abre el enlace.**
 - Cambiar el contenido de una fuente aprobada la devuelve a borrador.
 - Usa el permiso que ya existe para el configurador (`configure_cira_search`).
 - Se instala con las tres fuentes actuales (ley, reglamento y sanciones) como borrador.
 
-Pruebas en el entorno desechable: 51 de CIRA en verde (660 comprobaciones) y recorrido completo en navegador, escritorio y
-teléfono. Un aviso de JavaScript, «table is not defined», aparece también en otras listas del panel.
+Pruebas en el entorno desechable: suite completa en verde (872 pruebas, 9.356 comprobaciones) y recorrido completo en navegador, escritorio y
+teléfono. En staging: tablas con seguridad por filas y sin acceso de los roles públicos, 407 empresas antes y después, sin
+errores nuevos en el registro, y recorrido menú → buscador → CIRA con una fuente de prueba ya borrada. Un aviso de JavaScript, «table is not defined», aparece también en otras listas del panel.
 
 ## Tiempos
 
@@ -140,17 +142,17 @@ de la respuesta y dos mensajes solapados de la misma sesión.
 
 ## Sin comprobar
 
-- El recorrido completo menú → buscador → CIRA con la tabla instalada. Se probó cada tramo: el menú, la consulta que usa el
-  buscador contra la tabla real en el entorno desechable, y CIRA con la copia inicial de las fuentes.
+- El menú en staging con la sesión de un administrador real; el recorrido en navegador se hizo en el entorno desechable.
 - p95 sin carga y consumo de tokens por respuesta.
 - Respuestas en inglés: hoy CIRA contesta en español aunque le escriban en inglés.
 
 ## Recomendación
 
-Instalar el menú en staging y probar K2. Si la prueba de Esteban es favorable, decidir después la sustitución de CIRA Test.
+Probar K2 y el menú. Si la prueba de Esteban es favorable, decidir después la sustitución de CIRA Test.
 
 ## Retirada
 
 - **K2:** `publish_t45.mjs revertir <dir> <dir t42> K2`, y apuntar la página de prueba a K.
 - **Buscador aislado:** `wrangler rollback` a `5913d081`.
-- **Menú, si se instala:** revertir la migración borra solo `cira_fuentes` y `cira_fuentes_historial`, con lo escrito en ellas.
+- **Menú:** `php artisan migrate:rollback --step=1` (lote 70) borra solo `cira_fuentes` y `cira_fuentes_historial`, con lo escrito
+  en ellas; después, imagen `pre-t46-c3d23a6` y rama de staging a `c3d23a6`. Respaldo: `/root/backups/t46-20261228T153208Z`.

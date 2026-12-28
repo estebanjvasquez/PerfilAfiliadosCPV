@@ -25,16 +25,16 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-28: **TASK-0046** — CIRA: orientación sectorial, latencia y fuentes administrables — candidato K2 en staging aislado, **listo para la prueba de Esteban**; menú sin instalar (fuente: chat, 2026-12-28) ← tarea de esta sesión
+## 2026-12-28: **TASK-0046** — CIRA: orientación sectorial, latencia y fuentes administrables — candidato K2 en staging aislado, **listo para la prueba de Esteban**; menú instalado en staging (fuente: chat, 2026-12-28) ← tarea de esta sesión
 
 | Campo | Valor |
 |---|---|
 | Informe | [`docs/cira/task0046/RESULTADOS.md`](../cira/task0046/RESULTADOS.md) |
 | Autoriza | Aplicar las propuestas de `tasks/0046` en copias aisladas; menú para que el administrador agregue o quite fuentes |
-| No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master`. Instalar el menú en staging (código y migración) espera autorización expresa |
+| No autoriza | Producción, CIRA Test, sustituir el chat activo, `main`/`master` |
 | Resultado | K2 `Ihf6jX1Dt8mIzYN4` @ `6a0eec40`: inversión sin detalle → orientación y pregunta, sin empresas, en 0,6–1,1 s (antes 6,3–7,1 s). Regresión 98,7 % (147 de 149). Las búsquedas nuevas siguen en 5,5–6 s por el modelo |
-| Menú | `feat/t46-fuentes-cira` @ `ccdb3f1`: 51 pruebas en verde y recorrido en navegador. Worker aislado `feat/t46-fuentes` @ `5865f07` |
-| Siguiente | Autorización para instalar el menú en staging; prueba de Esteban; revisión de las fuentes por la Cámara |
+| Menú | Instalado en staging con autorización de Esteban en el chat (2026-12-28): `c3d23a6` → `ccdb3f1`, lote 70; respaldo `/root/backups/t46-20261228T153208Z`. Suite completa 872 en verde; recorrido menú → CIRA comprobado. Worker aislado `feat/t46-fuentes` @ `5865f07` |
+| Siguiente | Prueba de Esteban; revisión y aprobación de las fuentes por la Cámara |
 
 ## 2026-12-28: **TASK-0045** — CIRA: comprensión de consultas y conocimiento del perfil — versión K en staging aislado, referencia de TASK-0046 (fuente: chat, 2026-12-28)
 
