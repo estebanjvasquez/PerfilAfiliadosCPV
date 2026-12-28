@@ -100,7 +100,7 @@ class CiraFuenteResource extends Resource
         return $table
             ->defaultSort('id')
             ->columns([
-                Tables\Columns\TextColumn::make('titulo')->label('Fuente')->wrap()->searchable()
+                Tables\Columns\TextColumn::make('titulo')->label('Fuente')->wrap()->searchable()->extraAttributes(['style' => 'min-width: 16rem'])
                     ->description(fn (CiraFuente $r) => count($r->puntos ?? []).' puntos · '.count($r->enlaces ?? []).' enlaces'),
                 Tables\Columns\TextColumn::make('ambito')->label('Para quién')->wrap()->formatStateUsing(fn (string $state) => trim(explode('(', CiraFuente::AMBITOS[$state] ?? $state)[0])),
                 Tables\Columns\TextColumn::make('estado')->label('Estado')->badge()

@@ -13,8 +13,8 @@
                         @if (($c->antes[$k] ?? null) != ($c->despues[$k] ?? null))
                             <li>
                                 <span class="text-gray-500">{{ $n }}:</span>
-                                <span class="whitespace-pre-line line-through text-gray-500">{{ $texto($c->antes[$k] ?? '') }}</span>
-                                <span class="whitespace-pre-line">{{ $texto($c->despues[$k] ?? '') }}</span>
+                                <span class="text-gray-500" style="white-space: pre-line; text-decoration: line-through">{{ $texto($c->antes[$k] ?? '') ?: '(vacío)' }}</span> →
+                                <span style="white-space: pre-line">{{ $texto($c->despues[$k] ?? '') }}</span>
                             </li>
                         @endif
                     @endforeach

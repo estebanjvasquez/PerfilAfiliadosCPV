@@ -124,6 +124,35 @@ class CiraFuenteTest extends TestCase
         $this->assertSame(['una fecha de vencimiento futura'], $f->faltantes());
     }
 
+    /** La misma consulta que usa el buscador (Worker, src/fuentes.ts): solo aprobadas, encendidas, no quitadas y no vencidas. */
+    #[Test]
+    public function the_search_worker_query_returns_only_sources_in_use(): void
+    {
+        $this->actingAs($this->admin);
+        $buena = $this->fuente(['titulo' => 'ZZZ buena']);
+        $buena->aprobar();
+        $this->fuente(['titulo' => 'ZZZ borrador']);
+        $apagada = $this->fuente(['titulo' => 'ZZZ apagada']);
+        $apagada->aprobar();
+        $apagada->update(['activa' => false]);
+        $quitada = $this->fuente(['titulo' => 'ZZZ quitada']);
+        $quitada->aprobar();
+        $quitada->delete();
+        $vencida = $this->fuente(['titulo' => 'ZZZ vencida']);
+        $vencida->aprobar();
+        \DB::connection('pgsql')->table('cira_fuentes')->where('id', $vencida->id)->update(['vence' => now()->subDays(2)->toDateString()]);
+
+        $filas = \DB::connection('pgsql')->select("select id, titulo, ambito, resumen, puntos, enlaces, consultada::text as consultada, vence::text as vence, estado
+            from public.cira_fuentes
+            where deleted_at is null and activa and estado in ('aprobada')
+                and (vence is null or vence >= (now() at time zone 'America/Caracas')::date)
+            order by id limit 60");
+
+        $this->assertSame(['ZZZ buena'], array_column($filas, 'titulo'));
+        $this->assertSame('Regalía', json_decode($filas[0]->puntos, true)[0]['tema']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $filas[0]->consultada);
+    }
+
     #[Test]
     public function only_web_links_are_accepted(): void
     {
