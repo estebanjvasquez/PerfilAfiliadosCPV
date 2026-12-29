@@ -207,6 +207,33 @@ de las listas que se acortaron.
 **Límites.** CIRA solo sabe lo que dice el perfil: «ninguna empresa declara PVC» no significa que ninguna lo venda. Las palabras de
 `exacto` las propone el modelo y pueden variar entre intentos; si omite un sinónimo, una empresa puede pasar a «más general».
 
+## K2 en CIRA Test (staging), 2026-12-29
+
+Autorizado por Esteban en el chat: «si, reemplaza CIRA Test en staging por K2». Producción no cambia.
+
+| | Antes | Ahora |
+|---|---|---|
+| Flujo `zbVLoCdR09IA9yQK` | `ff553344` | `12d0223d` |
+| Buscador | `perfilafiliados-mcp` | `perfilafiliados-mcp-t42-prueba` @ `27616cd5` |
+
+Se arma con `task0047/build_promo.mjs` a partir de K2 y del flujo anterior:
+
+- **Se conserva** la dirección del chat, el origen permitido, el registro de búsquedas (votos y «Evaluar esta búsqueda») y CIRA_log.
+- **Se quita** la entrada de la página de pruebas, los interruptores de prueba y la traza interna de la respuesta.
+- **Solo fuentes aprobadas.** Las tres siguen en borrador, así que CIRA orienta al inversionista sin datos legales y remite a la Cámara.
+- **Conversaciones** en una tabla propia (`cira_test_estado`); lo que tiene más de un día se borra.
+
+**Comprobado:** copia temporal con 10 conversaciones (borrada después); en CIRA Test, 4 conversaciones y la página real en un navegador, con botones,
+votos visibles y ficha, sin errores; registros guardados. No se envió ningún voto de prueba.
+
+**Tiempos**, seis preguntas de una en una, antes → ahora: saludo 7,2 → 1,2 s; inversionista 3,8 → 1,1 s; cuatro búsquedas nuevas,
+promedio 6,6 → 8,1 s. El registro añade unos 0,8 s; el resto de la diferencia es el modelo, con una muestra pequeña.
+
+**Atención.** El buscador `-t42-prueba` ya no es solo de pruebas: CIRA Test depende de él y no debe usarse para experimentos. La vista previa
+del configurador del panel sigue usando el buscador anterior y puede dar listas distintas.
+
+**Volver atrás:** `publish_promo.mjs revertir <respaldo> <promo>`. Respaldo fuera del repo: `~/.cpv/t47/promo/cira_test_ff553344.json`.
+
 ## Pendiente de la Cámara
 
 1. Revisar los nueve puntos de las tres fuentes y los dos resúmenes que aparecen en la primera respuesta.
@@ -221,7 +248,7 @@ de las listas que se acortaron.
 
 ## Recomendación
 
-Probar K2 y el menú. Si la prueba de Esteban es favorable, decidir después la sustitución de CIRA Test.
+K2 ya está en CIRA Test. Probarlo allí antes de decidir sobre producción.
 
 ## Retirada
 
