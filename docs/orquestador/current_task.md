@@ -31,6 +31,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 |---|---|
 | Archivo | [TASK-0048](tasks/0048-cira-k2-intencion-evidencia-streaming.md) |
 | Fuente y coordinación | [Issue #2 · comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Esteban encarga al orquestador coordinar a los agentes de desarrollo y la revisión por este canal |
+| Adenda obligatoria del 29/12/2026 | [Issue #2 · comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Asistente para preguntas abiertas basado exclusivamente en perfiles y fuentes declaradas, respuesta ante datos ausentes e incorporación automática de la web de la Cámara. Incluir estos bloques desde el reparto inicial |
 | Alcance | Candidato aislado y pruebas de intención, evidencia y respuesta. Preservar streaming, JSON, sesión, votos y evaluación. Aplican los gates de PROTOCOL.md |
 | Siguiente paso | El responsable de desarrollo congela las referencias K2 y CIRA Test, reproduce el caso de operadoras (39962) y comunica inicio y reparto en Issue #2 |
 
