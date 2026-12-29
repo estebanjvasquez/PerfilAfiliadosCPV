@@ -12,7 +12,7 @@ function bloqueDocumental(d) {
 		const duda = d.falta.filter((x) => /^(si|whether|if) /i.test(x)), dato = d.falta.filter((x) => !duda.includes(x));
 		if (d.fallo) h += p(en ? 'I could not check the Chamber\'s documents right now; that does not mean the information does not exist. Please try again in a moment.' : 'Ahora mismo no pude consultar los documentos de la Cámara; eso no significa que el dato no exista. Inténtalo de nuevo en un momento.');
 		else {
-			if (dato.length) h += p(en ? 'I can\'t find ' + e(dato.join('; ')) + ' in the Chamber sources I can check.' : 'No encuentro ' + e(dato.join('; ')) + ' en las fuentes de la Cámara que puedo consultar.');
+			if (dato.length) h += p(en ? 'I can\'t find ' + e(dato.join(' or ')) + ' in the Chamber sources I can check.' : 'No encuentro ' + e(dato.length > 1 ? dato.slice(0, -1).join(', ') + ' ni ' + dato.at(-1) : dato[0]) + ' en las fuentes de la Cámara que puedo consultar.');
 			if (duda.length) h += p(en ? 'I can\'t confirm ' + e(duda.join('; ')) + ' with the Chamber sources I can check.' : 'No puedo confirmar ' + e(duda.join('; ')) + ' con las fuentes de la Cámara que puedo consultar.');
 		}
 	}

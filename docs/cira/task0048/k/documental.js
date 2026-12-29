@@ -385,8 +385,11 @@ const RESPALDO = (() => {
 		}));
 		// Ninguna oración basta sola: dos seguidas de la misma fuente que la cubren entre las dos.
 		if (!todas.some((x) => x.vale)) for (let i = 1; i < todas.length; i++) { const [a, b] = [todas[i - 1], todas[i]]; if (a.F === b.F && a.n > 1 && b.n > 1 && C.filter((k) => a.propias.has(k) || b.propias.has(k)).length / C.length >= 0.6 && suj.every((k) => a.propias.has(k) || b.propias.has(k) || esDoc(k))) return [a, b]; }
-		const cand = todas.filter((x) => x.vale);
-		const max = Math.max(0, ...cand.map((x) => x.p)); return cand.filter((x) => x.p >= max - 0.001).slice(0, 2);
+		const cand = todas.filter((x) => x.vale), max = Math.max(0, ...cand.map((x) => x.p)), sale = cand.filter((x) => x.p >= max - 0.001).slice(0, 2);
+		// Una cifra de la frase que sí está en lo citado, y en una oración que habla de lo mismo: se muestra también esa oración, tal cual.
+		const valor = (ts) => ts.flatMap((t) => (t.k === 'n' && t.v != null && !t.ops ? [t.v] : t.k === 'd' ? [t.c] : [])), tiene = (x, v) => valor(x.o.ts).includes(v);
+		for (const v of new Set(valor(T))) if (!sale.some((x) => tiene(x, v))) { const con = todas.filter((x) => x.n >= 1 && tiene(x, v)).sort((a, b) => b.n - a.n); if (con.length && (con.length === 1 || con[0].n > con[1].n)) sale.push(con[0]); }
+		return sale.slice(0, 3);
 	}
 	/** Otra fuente entregada da otro valor para lo mismo: se muestran las dos con su fecha, sin elegir en silencio. */
 	function discrepancia(fs, frases) {
@@ -412,6 +415,7 @@ function decirFalta(xs) {
 		if (EN_INGLES && !R.enIngles(x) && !/^[a-z ]*(fee|cost|price|date)/i.test(x)) return 'that information';
 		const mia = datos.find((t) => t.k === 'n' && enPregunta.has(t.c) && !fuentes.has(t.c) && t.u);
 		if (mia && !/consultad|mencionas|you mention/i.test(x)) { const i = x.toLowerCase().indexOf(mia.raw.toLowerCase()); if (i >= 0) x = x.slice(0, i + mia.raw.length) + (EN_INGLES ? ' you mention' : ' que mencionas') + x.slice(i + mia.raw.length); }
+		if (!EN_INGLES) x = x.replace(/^(?:la )?vigencia de (la|el|los|las) /i, (_, a) => `si sigue${/s$/.test(a) ? 'n' : ''} vigente${/s$/.test(a) ? 's' : ''} ${a} `);
 		if (!EN_INGLES) for (const [re, a] of ART) if (re.test(x)) { x = a + x; break; }
 		return x;
 	}).filter((x, i, l) => l.indexOf(x) === i).slice(0, 4);
@@ -426,7 +430,7 @@ function documental(it) {
 	if (libre && puntos.length && !web.length && ['orientacion', 'institucional'].includes(it.tipo)) it.respuesta = null;
 	// Sin puntos, un texto de orientación solo conversa: lo que afirme de la Cámara o de sus documentos necesita cita.
 	if (libre && !puntos.length && it.tipo === 'orientacion') { const deja = String(it.respuesta).split(/(?<=[.!?])\s+/).filter((o) => propia(o) || /^¿/.test(o) || !/\b(c[áa]mara|gu[íi]a|afiliaci[óo]n|cuota|cursos?|foro|feria|cap[íi]tulos?|junta directiva|requisitos?|beneficios?)\b/i.test(o)); if (deja.length < String(it.respuesta).split(/(?<=[.!?])\s+/).length) { validacion.corregidos.push('orientación con datos sin cita'); it.respuesta = deja.join(' ') || null; } }
-	const pares = [...(Array.isArray(it.afirmaciones) ? it.afirmaciones : []), ...sueltas].map((x) => (Array.isArray(x) ? { texto: x[0], refs: x[1] } : x && typeof x === 'object' ? { texto: x.texto, refs: x.refs || x.fuentes } : null)).filter((x) => x && typeof x.texto === 'string');
+	const pares = [...(Array.isArray(it.afirmaciones) ? it.afirmaciones : []), ...sueltas].map((x) => (Array.isArray(x) ? { texto: x[0], refs: x.length > 2 ? x.slice(1).flat() : x[1] } : x && typeof x === 'object' ? { texto: x.texto, refs: x.refs || x.fuentes } : null)).filter((x) => x && typeof x.texto === 'string');
 	const buenas = [], malas = [], citas = [], pon = (o) => { const fs = o.fs; delete o.fs; buenas.push({ ...o, refs: fs.map((f) => String(f.id)), fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) })) }); };
 	let previo = null;
 	for (const p of pares.slice(0, 12)) {
@@ -434,7 +438,10 @@ function documental(it) {
 		// «Sí» y «No» responden a la pregunta, no a la fuente: se quedan solo si la frase trata de todo lo preguntado con la misma polaridad.
 		const si = texto.match(/^(s[íi]|no|yes)\s*[,.:;]\s*/i); let cuerpo = si ? texto.slice(si[0].length).replace(/^\p{Ll}/u, (c) => c.toUpperCase()) : texto;
 		if (si) { const resto = texto.slice(si[0].length), ks = new Set(R.contenido(R.leer(resto)).flatMap((t) => [t.c, t.u].filter(Boolean))), neg = /\b(no|not|sin|nunca)\b/i.test(resto), qn = /\b(no|not|sin|nunca)\b/i.test(pre.chatInput), afirma = !/^no/i.test(si[1]), cubre = [...R.PREGUNTA].every((k) => ks.has(k)); if (!(cubre && !qn && afirma !== neg) || /\b(todos?|todas?|siempre|solo|all|always|only)\b/i.test(pre.chatInput)) texto = cuerpo; }
-		const refs = [...new Set(textos(p.refs).map((r) => String(r).trim()))], fs = [...new Set(refs.map((r) => FRAG.get(r)).filter(Boolean))];
+		// La cita puede venir dentro de la frase («… de 8:00 a 16:00. (D3)»). Sin cita, se busca la fuente que la prueba: la comprobación es la misma.
+		const dentro = []; const saca = (t) => t.replace(/\s*[(\[]\s*(D\d{1,2}(?:\s*[,;y]\s*D\d{1,2})*)\s*[)\]]/g, (_, l) => { dentro.push(...l.match(/D\d+/g)); return ''; }).trim(); texto = saca(texto); cuerpo = saca(cuerpo);
+		const refs = [...new Set([...textos(p.refs).flatMap((r) => String(r).split(/\s*[,;]\s*/)).map((r) => r.replace(/^\[|\]$/g, '').trim()), ...dentro])]; let fs = [...new Set(refs.map((r) => FRAG.get(r)).filter(Boolean))];
+		if (texto && !refs.length) { const f = [...new Set(FRAG.values())].filter(Boolean).find((g) => R.comprueba(cuerpo, [g], previo)); if (f) fs = [f]; }
 		if (!texto || !fs.length) { malas.push(texto ? 'cita que no se entregó' : 'vacía'); continue; }
 		const prueba = R.comprueba(cuerpo, fs, previo);
 		if (prueba) { previo = prueba.suj || previo; pon({ texto, fs: [...prueba] }); continue; }

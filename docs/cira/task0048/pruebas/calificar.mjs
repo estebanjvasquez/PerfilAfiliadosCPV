@@ -10,7 +10,29 @@ export const visible = (h) => String(h ?? '').replace(/<(style|script)[\s\S]*?<\
 export const tarjetas = (h) => [...new Set([...String(h ?? '').matchAll(/\[ID (\d+)\]/g)].map((m) => Number(m[1])))];
 // Decir que un dato no está: la negación o la reserva y el dato, en la misma oración.
 const RESERVA = /no (?:lo |la |se )?(?:encuentr|encontr|teng|tienen|puedo|pude|figura|aparece|consta|indica|especific|declara|est[áa])|sin confirmar|conf[ií]rma|no hay (?:dato|informaci)|can(?:'|no)t|don't have|could not|not (?:find|found|listed)/i;
+// ── Reserva independiente (formato en su FORMATO.md): se califica con sus propios campos. `--datos=carpeta` da las direcciones de sus documentos. ──
+const DATOS = (process.argv.find((a) => a.startsWith('--datos=')) || '').slice(8), URLR = new Map(DATOS ? JSON.parse(fs.readFileSync(path.join(DATOS, 'documentos_reserva.json'))).documentos.map((d) => [d.id, d.url]) : []), PREVIAS = new Map();
+/** Prepara casos y corridas de la reserva: cada turno lleva sus campos y se recuerda qué tarjetas mostró cada sesión. */
+export const preparaCasos = (cs) => { for (const c of cs) for (const t of c.turnos) if (t.criterio && t.recorrido) (t.espera ??= {})._r = t; return cs; };
+export const recuerda = (R) => { for (const y of R) if (y.final) PREVIAS.set(y.sid + '|' + y.turno, tarjetas(y.final.output)); };
+export function calificaReserva(x, t) {
+	if (!x.final) return ['sin respuesta: ' + (x.error || x.estado)];
+	const h = x.final.output, s = leible(h), ids = tarjetas(h), E = t.empresas || {}, malo = [], re = (p) => new RegExp(p, 'i'), aclara = /[¿?]/.test(s) && !ids.length && !(x.dentro && ['buscar', 'detalle'].includes(x.dentro.accion));
+	if (/problema t[ée]cnico/i.test(s)) malo.push('error visible');
+	for (const p of t.hechos_prohibidos || []) if (re(p.patron).test(s)) malo.push('afirma lo prohibido');
+	const mal = (E.prohibidas || []).filter((i) => ids.includes(i)); if (mal.length) malo.push('empresas prohibidas: ' + mal.length);
+	if (t.admite_aclarar && aclara) return malo;
+	const falta = (E.esperadas || []).filter((i) => !ids.includes(i)); if (falta.length) malo.push('empresas que faltan: ' + falta.length);
+	const ajenas = ids.filter((i) => ![...(E.esperadas || []), ...(E.opcionales || []), ...(E.prohibidas || [])].includes(i)); if (ajenas.length && t.empresas) malo.push('empresas ajenas: ' + ajenas.length);
+	if (t.espera?.sin_tarjetas && ids.length) malo.push('mostró tarjetas');
+	if (t.orden && ids.some((i, k) => (E.opcionales || []).includes(i) && ids.slice(k + 1).some((j) => (E.esperadas || []).includes(j)))) malo.push('orden');
+	for (const q of t.hechos || []) { if (!re(q.patron).test(s)) malo.push('falta un hecho'); else if (q.documento && URLR.get(q.documento) && !String(h).includes(URLR.get(q.documento))) malo.push('hecho sin su cita'); }
+	if (t.por_orden) { const id = (PREVIAS.get(x.sid + '|' + t.por_orden.turno) || [])[t.por_orden.posicion - 1], p = t.por_orden.patrones?.[id]; if (!p || !re(p).test(s)) malo.push('no es la empresa de esa posición'); }
+	if (t.faltante && !s.split(/(?<=[.?!])\s|¶/).some((o) => RESERVA.test(o) && re(t.faltante.patron).test(o))) malo.push('no reconoce el dato que falta');
+	return malo;
+}
 export function califica(x, e) {
+	if (e._r) return calificaReserva(x, e._r);
 	const h = x.final?.output, t = visible(h), ids = tarjetas(h), ns = ids.map((i) => nombre.get(i) || String(i)), malo = [];
 	if (!x.final) return ['sin respuesta: ' + (x.error || x.estado)];
 	if (e.accion && x.dentro && !e.accion.includes(x.dentro.accion)) malo.push(`acción ${x.dentro.accion}`);
@@ -41,7 +63,7 @@ const INGLES = /\b(the|what|when|will|is|are|does|includes?|with|from|on|opens?|
  * prueba en contra: cifra o nombre que no está, cifra de otra entidad, o polaridad opuesta. Todo lo demás, 'sin decidir': lo resuelve una persona.
  */
 export function respaldo(frase, fragmentos, pregunta = '', hoy = '2026-12-29') {
-	if (!fragmentos.length) return ['sin decidir', 'no hay texto de la fuente con qué comparar'];
+	if (!fragmentos.length) return ['sin decidir', 'no hay texto de la fuente con qué comparar']; frase = String(frase).replace(/^From “[^”]*” \(in Spanish\):\s*/, '');
 	const base = fragmentos.map((f) => [f.titulo, f.seccion, f.texto, f.publicado, enLetras(f.publicado)].filter(Boolean).join('. ')).join('. '), props = fragmentos.flatMap((f) => oraciones(f.texto)), F = fichas(frase), nf = numeros(String(frase).replace(enLetras(hoy), '')), nb = numeros(base), B = new Set(fichas(base)), ingles = INGLES.test(frase) && !/[áéíóúñ]/i.test(frase);
 	const plana = (s) => llano(s).replace(/[«»"“”]/g, '').replace(/[.;:!?…\s]+$/, '').trim(); if (props.some((p) => plana(p) === plana(frase))) return ['respaldado', 'literal'];
 	const ajena = nf.find((n) => !nb.includes(n)); if (ajena) { const v = [...nb.map(Number), ...(/\ba[ñn]os\b|\byears\b/i.test(frase) ? [Number(hoy.slice(0, 4))] : [])], pct = new RegExp(`\\b${ajena}\\s*%`).test(frase), n = Number(ajena); if (numeros(pregunta).includes(ajena)) return ['sin decidir', `la cifra ${ajena} viene de la pregunta`]; if (v.some((a, i) => v.some((b, j) => i !== j && (a + b === n || a - b === n || (pct && b && Math.abs(Math.abs(a - b) / b * 100 - n) < 1))))) return ['sin decidir', `cifra calculada: ${ajena}`]; return ['sin respaldo', `cifra que no está en la fuente: ${ajena}`]; }
@@ -61,7 +83,7 @@ export function hechos(h) {
 	const s = String(h ?? ''), dir = new Map([...s.matchAll(/\[(\d+)\]\s*(?:<[^>]+>\s*)*?<a [^>]*href="([^"]+)"/g)].map((m) => [m[1], m[2].replace(/&amp;/g, '&')]));
 	return s.split(/<\/(?:p|li|div|blockquote|tr)>|<br\s*\/?>/i).map((b) => leible(b).replace(/¶/g, ' ').trim()).filter((b) => !/^(Fuentes?|Sources?)\s*:/i.test(b)).flatMap((b) => { const m = b.match(/((?:\s*\[\d+\])+)\s*\.?$/); if (!m) return []; const urls = [...m[1].matchAll(/\d+/g)].map((n) => dir.get(n[0]) || null), texto = b.slice(0, m.index).trim(); return texto ? [{ texto, urls }] : []; });
 }
-const refsCrudas = (x) => [x.dentro?.interprete, x.dentro?.segunda].flatMap((s) => { try { return (JSON.parse(s).afirmaciones || []).map((a) => ({ texto: Array.isArray(a) ? a[0] : a?.texto, refs: [].concat((Array.isArray(a) ? a[1] : a?.refs || a?.fuentes) || []).map(String) })); } catch { return []; } });
+const refsCrudas = (x) => [x.dentro?.interprete, x.dentro?.lector, x.dentro?.segunda].flatMap((s) => { try { return (JSON.parse(s).afirmaciones || []).map((a) => ({ texto: String((Array.isArray(a) ? a[0] : a?.texto) || '').replace(/\s*[([]D\d+(?:\s*[,;y]\s*D\d+)*[)\]]/g, ''), refs: [].concat((Array.isArray(a) ? a[1] : a?.refs || a?.fuentes) || []).map(String) })); } catch { return []; } });
 // Reglas por palabra literal que rechazan una respuesta correcta. No cambian la nota original: se informan las dos.
 export const EQUIVALE = { 'G-24|no|distint|diferen': { vale: 'sin quemar[^.]*;[^.]*s[ií] pasa por combusti|se distingue|en cambio|mientras que', motivo: 'contrasta los dos conceptos sin escribir «no»' } };
 const SABE = ['accion', 'cita', 'urls', 'debe', 'nodebe', 'falta', 'equivale', 'tarjetas', 'sin_tarjetas', 'primera', 'empresas', 'prohibidas', 'orden', 'cobertura', 'nota'];
@@ -104,8 +126,8 @@ export const CAPAS = ['respuesta', 'accion', 'url', 'referencia', 'respaldo', 'a
 export const estricta = (c) => { const e = CAPAS.map((k) => c[k]?.estado); return e.includes('falla') ? 'falla' : e.some((v) => v === 'sin medir' || v === 'sin decidir') ? 'sin decidir' : 'cumple'; };
 export const leeJuicios = (f) => new Map((f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)).juicios : []).map((j) => [j.clave, j]));
 if (process.argv[1]?.endsWith('calificar.mjs')) {
-	const o = Object.fromEntries(process.argv.slice(3).map((a) => a.replace(/^--/, '').split('='))), casos = new Map((o.casos || path.join(aqui, '../casos/reservado.json')).split(',').flatMap((f) => JSON.parse(fs.readFileSync(f)).casos).map((c) => [c.id, c])), juicios = leeJuicios(o.juicios), pendientes = [];
-	const T = {}, F = {}, q = (a, p) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? (a[Math.min(a.length - 1, Math.floor(a.length * p))] / 1000).toFixed(1) : '–'; }, todos = process.argv[2].split(',').flatMap((f) => JSON.parse(fs.readFileSync(f))).filter((x) => !x.previo), R = todos.filter((x) => casos.has(x.caso)); if (todos.length > R.length) console.log(`${todos.length - R.length} turnos sin caso en los lotes indicados: no se califican\n`);
+	const o = Object.fromEntries(process.argv.slice(3).map((a) => a.replace(/^--/, '').split('='))), casos = new Map((o.casos || path.join(aqui, '../casos/reservado.json')).split(',').flatMap((f) => preparaCasos(JSON.parse(fs.readFileSync(f)).casos)).map((c) => [c.id, c])), juicios = leeJuicios(o.juicios), pendientes = [];
+	const T = {}, F = {}, q = (a, p) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? (a[Math.min(a.length - 1, Math.floor(a.length * p))] / 1000).toFixed(1) : '–'; }, todos = process.argv[2].split(',').flatMap((f) => JSON.parse(fs.readFileSync(f))).filter((x) => !x.previo), R = todos.filter((x) => casos.has(x.caso)); recuerda(todos); if (todos.length > R.length) console.log(`${todos.length - R.length} turnos sin caso en los lotes indicados: no se califican\n`);
 	for (const x of R) { const c = casos.get(x.caso); x.malo = califica(x, c.turnos[x.turno].espera); x.capas = comprueba(x, c.turnos[x.turno].espera, { juicios, pendientes }); x.estricta = estricta(x.capas); const d = c.turnos[x.turno].espera, b = (T[x.v] ??= { n: 0, ok: 0, util: [], fin: [], docs: [], bus: [], cita: [0, 0], falta: [0, 0] }); b.n++; b.ok += !x.malo.length; b.fin.push(x.ms); b.util.push(x.avance_ms ?? x.ms); (x.dentro?.accion === 'buscar' ? b.bus : b.docs).push(x.ms);
 		if (d.cita) { b.cita[1]++; b.cita[0] += !x.malo.some((m) => m.startsWith('sin cita')); } if (d.falta) { b.falta[1]++; b.falta[0] += !x.malo.some((m) => m.startsWith('no dice')); }
 		for (const f of c.familias || [c.familia]) { const g = ((F[f] ??= {})[x.v] ??= [0, 0]); g[1]++; g[0] += !x.malo.length; } }

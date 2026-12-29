@@ -219,9 +219,11 @@ const hablaDeObras = (m) => /TRABAJAD|TRABAJOS|HECHO|EJECUT|REALIZAD|EXPERIENCIA
 /** «Operadoras» es un sector del directorio y «Operador privado/público», lo que declara cada una. Con cualquier forma en que el modelo lo
  *  reparta, se busca igual: el sector completo, incluidas las que no declaran titularidad. Excluir una titularidad es un requisito. */
 function normalizarOperadoras(S) {
+	// «Para operadoras» dice a quién le trabajan: buscar además la palabra «operador» trae a las operadoras mismas.
+	if (S.requisitos.some((r) => r.campo === 'clientela') && !/^(EMPRESAS )?OPERADOR/.test(quitaTildes(S.actividad).trim())) for (const c of ['terminos', 'exactos', 'cercanos']) S[c] = (S[c] || []).filter((t) => !/^(EMPRESAS )?OPERADOR(A|ES|AS)?( (PRIVAD|PUBLIC|PETROLER|MIXT)[A-Z]*)*$/.test(quitaTildes(t).trim()));
 	const TIT = /^(?:LOS |LAS )?(?:OPERADOR(?:A|ES|AS)? |EMPRESAS? )?(PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]*$/;
 	S.excluir = S.excluir.filter((x) => {
-		const m = x.campo !== 'empresa' && x.campo !== 'sede' && quitaTildes(x.valor).trim().match(TIT);
+		const m = x.campo !== 'sede' && (x.campo !== 'empresa' || /^(LOS |LAS )?OPERADOR/.test(quitaTildes(x.valor).trim())) && quitaTildes(x.valor).trim().match(TIT);
 		if (!m) return true;
 		if (!S.requisitos.some((r) => r.campo === 'titularidad')) S.requisitos.push({ campo: 'titularidad', valores: [m[1] === 'PRIVAD' ? 'privada' : m[1] === 'MIXT' ? 'mixta' : 'publica'], dicho: String(x.valor).toLowerCase(), origen: 'interpretado', modo: 'exclusion', estricto: true, id: `r${S.requisitos.length + 2}` });
 		return false;

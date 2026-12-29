@@ -2,7 +2,7 @@
 // guardó `en_vivo.mjs`. Lo que no se midió se dice; nunca cuenta a favor. Los tiempos solo se comparan si las dos versiones corrieron juntas.
 // Uso: node comparar.mjs <corrida.json>[,<otra>…] [--casos=<casos.json>[,…]] [--ref=REF] [--juicios=juicios.json] [--carga=2: la de corridas que no la guardaron]
 //      [--salida=tabla.md] [--json=datos.json] [--desglose=desglose.md] [--margen=250: ms que se consideran iguales] [--semilla=48] [--titulo=…]
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { califica, comprueba, estricta, hechos, tarjetas, leeJuicios, llano, CAPAS } from './calificar.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { preparaCasos, recuerda, califica, comprueba, estricta, hechos, tarjetas, leeJuicios, llano, CAPAS } from './calificar.mjs';
 const aqui = path.dirname(fileURLToPath(import.meta.url)), orden = (a) => a.filter((x) => x != null && !Number.isNaN(x)).sort((x, y) => x - y);
 export const cuantil = (a, p) => { a = orden(a); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : null; };
 export const mediana = (a) => { a = orden(a); const n = a.length; return n ? (n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; };
@@ -51,7 +51,7 @@ export function desglose(R, casos, ref = 'REF') {
 	for (const v of vs) { const xs = R.filter((x) => x.v === v && x.dentro?.uso && x.dentro.ms['Intérprete']), k = regresion(xs), u = xs.map((x) => x.dentro.uso), i = xs.map((x) => x.dentro.ms['Intérprete']), z = (y) => y.completion_tokens_details?.reasoning_tokens || 0; if (k) L.push(`| ${v} | ${k.n} | ${s2(cuantil(i, .5))} / ${s2(cuantil(i, .9))} / ${s2(cuantil(i, 1))} s | ${cuantil(u.map(z), .5)} | ${cuantil(u.map((y) => y.completion_tokens - z(y)), .5)} | ${s2(k.fijo)} s | ${k.razona.toFixed(1)} ms | ${k.visible.toFixed(1)} ms | ${k.r2.toFixed(2)} | ${s2(k.error)} s | ${u.filter((y) => y.prompt_tokens - (y.prompt_tokens_details?.cached_tokens || 0) > 100).length} |`); }
 	return L.join('\n');
 }
-export const leeCasos = (fs_) => new Map(fs_.flatMap((f) => JSON.parse(fs.readFileSync(f)).casos).map((c) => [c.id, c]));
+export const leeCasos = (fs_) => new Map(fs_.flatMap((f) => preparaCasos(JSON.parse(fs.readFileSync(f)).casos)).map((c) => [c.id, c]));
 
 // ── Primer contenido útil: un hecho respaldado, una empresa, la aclaración necesaria o la respuesta final. Ni saludo, ni indicador, ni criterios, ni eco. ──
 export function util(x, capas) {
@@ -110,6 +110,6 @@ export function informe(P, o = {}) {
 	return { texto: L.join('\n'), datos };
 }
 if (process.argv[1]?.endsWith('comparar.mjs')) {
-	const o = Object.fromEntries(process.argv.slice(3).map((a) => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.join('=')]; })), casos = leeCasos((o.casos || path.join(aqui, '../casos/reservado.json')).split(',')), R = process.argv[2].split(',').flatMap((f) => JSON.parse(fs.readFileSync(f)));
+	const o = Object.fromEntries(process.argv.slice(3).map((a) => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.join('=')]; })), casos = leeCasos((o.casos || path.join(aqui, '../casos/reservado.json')).split(',')), R = process.argv[2].split(',').flatMap((f) => JSON.parse(fs.readFileSync(f))); recuerda(R);
 	if (o.desglose) fs.writeFileSync(o.desglose, desglose(R, casos, o.ref)); else { const r = informe(prepara(R, casos, { juicios: leeJuicios(o.juicios), carga: o.carga }), { ref: o.ref || 'REF', titulo: o.titulo, semilla: Number(o.semilla ?? 48), margen: Number(o.margen ?? 250) }); if (o.json) fs.writeFileSync(o.json, JSON.stringify(r.datos, null, 1)); if (o.salida) fs.writeFileSync(o.salida, r.texto); else console.log(r.texto); }
 }

@@ -4,13 +4,18 @@
 import { servicios } from './servicios.mjs'; import { OPERADORAS_12, EXTRA_OPERADORAS, GENERAL } from './directorio.mjs'; import { Base, SINTETICOS } from './conocimiento.mjs'; import { gruposDe } from 'conocimiento-web';
 const base = new Base(SINTETICOS), limpio = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), hoy = () => [...base.docs.values()].filter((d) => d.estado === 'publicado' && !(d.vence && d.vence < base.hoy));
 const s = servicios({ empresas: [...OPERADORAS_12, ...EXTRA_OPERADORAS, ...GENERAL], modelo: () => { throw new Error('sin modelo'); } }), tic = (ms) => new Promise((r) => setTimeout(r, ms));
-// Entiende la pregunta con la función del Worker real (`gruposDe`: sinónimos, inglés) y selecciona como él: por grupos cubiertos, hasta tres
+// Entiende la pregunta con la función del Worker real (`gruposDe`: sinónimos, inglés) y selecciona como él: con sus pesos, hasta tres
 // fragmentos por documento y, si cubren menos de la mitad, los títulos. El índice de texto de PostgreSQL se imita por principio de palabra.
 const conocimiento = ({ consulta, previa, limite = 8 }) => { let gs = gruposDe(consulta); if (gs.length < 3 && previa) gs = [...gs, ...gruposDe(previa)].slice(0, 16);
-	const casa = (t, w) => t.some((x) => x === w || (w.length >= 5 && x.startsWith(w.slice(0, Math.max(5, w.length - 3))))), n = {};
-	const filas = hoy().flatMap((d) => d.secciones.map(([seccion, texto], i) => { const t = limpio([d.titulo, seccion, texto].join(' ')).split(/[^a-z0-9]+/); return { d, seccion, texto, i, cubre: gs.filter((g) => g.principios.some((p) => t.some((x) => x.startsWith(p)))).length }; })).filter((f) => f.cubre).sort((a, b) => b.cubre - a.cubre).filter((f) => (n[f.d.id] = (n[f.d.id] || 0) + 1) <= 3).slice(0, limite);
+	// Mismos pesos que la consulta real: lo escrito vale 1 y un equivalente 0,6; en el título, 1,6; lo que está en todas partes pesa poco; derivadas y
+	// erratas solo si lo escrito no aparece; y suma la mitad de lo que cubre la página entera.
+	const raiz = (x) => (x.length >= 5 ? x.slice(0, Math.max(5, x.length - 3)) : x), casa = (t, x) => t.some((y) => y === x || x.length >= 5 && y.startsWith(raiz(x))), trozos = (x) => limpio(x).split(/[^a-z0-9]+/), propios = gruposDe(consulta).length, n = {}, filas0 = hoy().flatMap((d) => d.secciones.map(([seccion, texto], i) => ({ d, seccion, texto, i, t: trozos([d.titulo, seccion, texto].join(' ')), tt: trozos([d.titulo, seccion].join(' ')), v: new Map() })));
+	gs.forEach((g, i) => { const anota = (xs, k, casan) => { let hubo = false; for (const x of xs) { const con = filas0.filter((f) => casan(f.t, x)); if (con.length) hubo = true; for (const f of con) f.v.set(i, Math.max(f.v.get(i) || 0, (i < propios ? 1 : 0.5) * k * (casan(f.tt, x) ? 1.6 : 1) * Math.log(1 + filas0.length / con.length))); } return hubo; };
+		const a = anota([g.palabra], 1, casa), b = anota(g.equivalentes, 0.6, casa); if (!a && !b) anota(g.principios, 0.6, (t, x) => t.some((y) => y.startsWith(x))); });
+	const suma = (m) => [...m.values()].reduce((a, b) => a + b, 0), delDoc = (d) => { const m = new Map(); for (const f of filas0) if (f.d === d) for (const [i, x] of f.v) m.set(i, Math.max(m.get(i) || 0, x)); return suma(m); };
+	const filas = filas0.filter((f) => f.v.size).map((f) => ({ ...f, cubre: f.v.size, valor: suma(f.v) + 0.5 * delDoc(f.d) })).sort((a, b) => b.valor - a.valor).filter((f) => (n[f.d.id] = (n[f.d.id] || 0) + 1) <= 3).slice(0, limite);
 	const ids = new Map(base.buscar({ consulta: filas.map((f) => f.d.titulo + ' ' + f.texto).join(' '), limite: 99 }).map((f) => [f.titulo + f.texto, f]));
-	return { estado: 'ok', fragmentos: filas.map((f) => ids.get(f.d.titulo + f.texto)).filter(Boolean), indice: !filas.length || filas[0].cubre < Math.ceil(gs.length / 2) ? hoy().map((d) => d.titulo).sort() : [] }; };
+	return { estado: 'ok', fragmentos: filas.map((f) => ids.get(f.d.titulo + f.texto)).filter(Boolean), indice: !filas.length || Math.max(...filas.map((f) => f.cubre)) < Math.ceil(gs.length / 2) ? hoy().map((d) => d.titulo).sort() : [] }; };
 const ESPERA = { '/mcp': 1100, '/cira-conocimiento/buscar': 100, '/search-log': 300 };
 export default { async fetch(q, env) {
 	const p = new URL(q.url).pathname; if (!env.TOKEN || q.headers.get('authorization') !== 'Bearer ' + env.TOKEN) return new Response('no', { status: 401 });
