@@ -203,6 +203,8 @@ function leerRequisitos(it, mensaje) {
 		// «Por unos días», «para la semana que viene»: cuándo o cuánto lo necesita quien pregunta, no algo que declare una empresa.
 		if (/^(?:POR|DURANTE|PARA|EN) (?:SOLO )?(?:UN[AO]S?|POC[AO]S|L[AO]S?|EL|EST[AE]|PROXIM[AO]S?|\d+|DOS|TRES|CUATRO|CINCO|SEIS)(?: PROXIM[AO]S?| POC[AO]S| \d+)? ?(?:DIAS?|SEMANAS?|MES(?:ES)?|HORAS?|RATO|TIEMPO)(?: QUE VIENE| PROXIM[AO])?$/.test(P)) continue;
 		const sitio = enMensaje(P); if (sitio != null && esPropio(sitio)) continue; // lo dice de su propia empresa
+		// «Trabajos documentados» ya se exige con las obras de cada empresa; ninguna lo escribe así en su perfil.
+		if (it.requiere_trabajos_documentados === true && /^(QUE )?(TENGAN? |CON |SOLO |DE )*(TRABAJOS|OBRAS|PROYECTOS|EXPERIENCIAS?) (DOCUMENTAD|REGISTRAD|REALIZAD|COMPROBAD|EJECUTAD)[AO]S?( EN .+)?$/.test(P)) continue;
 		// Ni el tipo de proveedor («taller») ni un lugar que ya filtra son una condición por comprobar.
 		if (/^(QUE SEA )?(UN |UNA |ALGUN |ALGUNA )?(TALLER(ES)?|EMPRESAS?|COMPANIAS?|PROVEEDOR(ES)?|FIRMAS?|SERVICIOS?|CONTRATISTAS?|SUPLIDOR(ES)?|AFILIAD[AO]S?|ALIAD[AO]S?|SOCI[AO]S?|PERSONAS?)$/.test(P)) continue;
 		if ((it.lugares || []).some((l) => l && P.replace(/^(SOLO |UNICAMENTE )?(EN |DE |CON SEDE EN |CON TRABAJOS EN )?(EL ESTADO )?/, '') === quitaTildes(l.texto).replace(/^ESTADO /, ''))) continue;
