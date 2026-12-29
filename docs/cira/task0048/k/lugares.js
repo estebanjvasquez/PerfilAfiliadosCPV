@@ -14,6 +14,8 @@
 			if (it.actividad && (it.tipo === 'ambigua' || amb0.hay) && /\b(LUGAR|DONDE|ESTADO|CIUDAD|ZONA|REGION|ALLI|AHI|WHERE|STATE|PLACE)\b/.test(plano(amb0.pregunta || it.respuesta || ''))) { it.tipo = 'busqueda'; it.ambiguedad = {}; }
 		} else if (propios.length < lugares.length) { it.tipo = 'ambigua'; it.ambiguedad = { hay: true, pregunta: '¿En qué estado o ciudad quieres buscar?', opciones: [] }; }
 	}
+	// Ya dijo qué busca y pide empresas: preguntarle la zona solo lo retrasa. Puede añadirla después.
+	const amb1 = it.ambiguedad || {}; if (it.tipo === 'busqueda' && it.actividad && amb1.hay && /\b(ZONA|LUGAR|ESTADO|CIUDAD|REGION|DONDE|WHERE|STATE|CITY)\b/.test(plano(amb1.pregunta || '')) && /\b(QUIEN(ES)?|QUE EMPRESAS?|EMPRESAS?|AFILIAD[AO]S?|PROVEEDOR(ES)?|CONTRATISTAS?|WHO|COMPAN(Y|IES)|SUPPLIERS?)\b/.test(texto)) { it.ambiguedad = {}; validacion.corregidos.push('pregunta innecesaria por la zona: ya dijo qué busca'); }
 	const dichos = ['busqueda', 'ambigua'].includes(it.tipo) ? [] : nombrados(pre.chatInput);
 	LUGAR_TEMA = it.cambio === 'reiniciar' ? tema : tema.length ? tema : dichos.length ? dichos : antes;
 	LUGAR_TEMA = LUGAR_TEMA.slice(0, 3).map((l) => ({ texto: l.texto, relacion: 'sin_precisar' }));
