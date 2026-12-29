@@ -33,7 +33,8 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Fuente y coordinación | [Issue #2 · comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Esteban encarga al orquestador coordinar a los agentes de desarrollo y la revisión por este canal |
 | Adenda obligatoria del 29/12/2026 | [Issue #2 · comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Asistente para preguntas abiertas basado exclusivamente en perfiles y fuentes declaradas, respuesta ante datos ausentes e incorporación automática de la web de la Cámara. Incluir estos bloques desde el reparto inicial |
 | Alcance | Candidato aislado y pruebas de intención, evidencia y respuesta. Preservar streaming, JSON, sesión, votos y evaluación. Aplican los gates de PROTOCOL.md |
-| Siguiente paso | El responsable de desarrollo congela las referencias K2 y CIRA Test, reproduce el caso de operadoras (39962) y comunica inicio y reparto en Issue #2 |
+| Corrección obligatoria tras TASK-0047 | [Issue #2 · comentario 8181429392](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8181429392). Leer F–J junto con A–E. CIRA Test `149cf292` para JSON y latencia, K2 `622ee15e` para streaming, Worker compartido `d2a37660`, aplicación `4ded44a` ya desplegada |
+| Siguiente paso | Comunicar inicio y reparto en Issue #2. Congelar referencias, comprobar ensamblado, voto y evaluación inmediatos, consulta mixta y regresión completa según F–J. Conservar 39962 como prueba de regresión |
 
 ## 2026-12-28: **TASK-0047** — CIRA K2: qué prueba cada empresa, categorías superiores y ciudades excluidas — **K2 desplegado en CIRA Test (staging) el 2026-12-29** con autorización de Esteban; espera su prueba (fuente: chat, 2026-12-28 y 29)
 
