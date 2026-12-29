@@ -31,7 +31,9 @@
 		if (pedidas.length && labor.length) for (const x of rows) if (x._c === 'g' && x.grupo !== 'experiencia') { const ls = entradasDe(x).filter((e) => e[0] !== 'sector').map((e) => e[1]).filter((t) => Q(t).split(/[^A-Z0-9]+/).some((w) => labor.includes(w.slice(0, 7)))); const deOtra = ls.filter((t) => { const k = cosas(t); return !equivalen.has(Q(t)) && k.length && !k.some((w) => pedidas.includes(w) || otras.includes(w)); }), sola = ls.length - deOtra.length; // «Transporte» a secas solo cuenta si nadie declara lo pedido
 			// Y estar en el sector «Ingeniería y construcción» no dice nada de helipuertos.
 			const porSector = !ls.length && entradasDe(x).some((e) => e[0] === 'sector' && Q(e[1]).split(/[^A-Z0-9]+/).some((w) => labor.includes(w.slice(0, 7)))) && !entradasDe(x).some((e) => equivalen.has(Q(e[1])) || cosas(e[1]).some((w) => pedidas.includes(w) || otras.includes(w)));
-			if (porSector || deOtra.length && (!sola || rows.some((y) => 're'.includes(y._c)) && ls.every((t) => deOtra.includes(t) || !cosas(t).length))) veredicto.get(x).sobra = true; }
+			// Si además nombra el objeto en otra entrada («Repuestos de compresores»), sí es más general.
+			const nombra = entradasDe(x).some((e) => e[0] !== 'sector' && cosas(e[1]).some((w) => pedidas.includes(w)));
+			if (porSector || !nombra && deOtra.length && (!sola || rows.some((y) => 're'.includes(y._c)) && ls.every((t) => deOtra.includes(t) || !cosas(t).length))) veredicto.get(x).sobra = true; }
 		// «Ingeniería de detalle», y alguien la declara: estar en el sector «Ingeniería y construcción» sin nada parecido en el catálogo no es una oferta más general.
 		if (pedidas.length && rows.some((x) => 're'.includes(x._c) && x.grupo !== 'experiencia')) for (const x of rows) if (x._c === 'g' && x.grupo !== 'experiencia' && !entradasDe(x).some((e) => e[0] !== 'sector' && (equivalen.has(Q(e[1])) || cosas(e[1]).some((w) => pedidas.includes(w) || otras.includes(w))))) veredicto.get(x).sobra = true;
 		// «Guaya» no es «Guayabo»: el principio del nombre propio no dice qué ofrece la empresa.

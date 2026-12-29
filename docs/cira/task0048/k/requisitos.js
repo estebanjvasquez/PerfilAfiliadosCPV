@@ -112,7 +112,7 @@ function normalizarPedido(it, dicho) {
 		const quiere = [...si].filter((k) => !no.has(k)); if (!it.relacion && quiere.length === 1) it.relacion = quiere[0];
 		no.delete(it.relacion); it.excluir = quedan;
 	}
-	it._rechaza = [...no];
+	it._rechaza = [...no]; it._pide = [...new Set([...si, ...(ACCIONES[it.relacion] ? [it.relacion] : [])])].filter((k) => !no.has(k));
 	// «Descarta las que además las venden»: basta con que lo declare, aunque también haga lo pedido.
 	it._deltodo = /\b(DESCART|EXCLU|QUITA|ELIMIN|OMIT|SACA)[A-Z]*\b|\b(SIN|MENOS|EXCEPTO|SALVO) L[AO]S QUE\b|\b(TAMPOCO|NI SIQUIERA)\b|\bNO\b.*\bTAMBIEN\b|\b(NO|NI|SIN|NOT)( QUE SEAN?)?( DEL?| A| EL| L[AO]S| UNA?| THE| FROM)* (FABRICANTES?|DISTRIBUIDOR(ES|AS?)?|INTERMEDIARI[AO]S?|REVENDEDOR(ES|AS?)?|MANUFACTURERS?|RESELLERS?)\b/.test(dicho); // «de un distribuidor, no del fabricante»
 	// «De esas, solo las que fabrican», «las que los construyen»: pide quedarse con las que lo declaran. «Alquiler o venta» acepta cualquiera de las dos.
@@ -243,11 +243,14 @@ function leerRequisitos(it, mensaje) {
 	if (hallados.some((r) => r.campo === 'cobertura') && Array.isArray(it.lugares)) it.lugares = it.lugares.filter((l) => !(l && /\b(PAIS|NACIONAL|VENEZUELA)\b/.test(quitaTildes(l.texto))));
 	// «otros» conserva solo lo que el dictamen no reconoce por familia o comprueba con las palabras exactas (normas, materiales).
 	it.otros = piezas.filter((p) => !sobran.has(p) && !FAMILIAS.some((F) => F.limpia && hallados.some((r) => r.campo === F.campo) && (quitaTildes(p).match(F.re) || F.suelta && F.suelta.test(quitaTildes(p)))));
-	return { lista: hallados, dicho, ilegibles };
+	const pide = it._pide || []; delete it._pide;
+	return { lista: hallados, dicho, ilegibles, pide };
 }
 /** Requisitos vigentes tras el turno: lo que no se menciona se conserva; retirar exige pedirlo. */
 function combinarRequisitos(cambio, previos, leidos, quitar) {
 	let r = ['nueva', 'reiniciar'].includes(cambio) ? [] : (previos || []).map((x) => ({ ...x }));
+	// «¿Y si al final prefiero comprarla?», tras «no estoy comprando»: lo que ahora pide deja de estar rechazado.
+	const pide = leidos.pide || []; r = r.filter((x) => !(x.campo === 'accion_ajena' && x.valores.some((v) => pide.includes(v))) && !(x.campo === 'accion' && ['sustituir', 'corregir'].includes(cambio) && pide.length && !x.valores.some((v) => pide.includes(v))));
 	const suma = /\b(TAMBIEN|ADEMAS|O TAMBIEN|ALSO)\b/.test(leidos.dicho);
 	const quita = /\b(YA NO IMPORTA|NO IMPORTA|SIN IMPORTAR|DA IGUAL|QUITA|ELIMINA|OLVIDA)\b/.test(leidos.dicho);
 	for (const n of leidos.lista) {
