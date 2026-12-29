@@ -76,7 +76,7 @@ function combinarRequisitos(cambio, previos, leidos, quitar) {
 		const F = FAMILIAS.find((x) => x.campo === n.campo), mismo = r.find((x) => x.campo === n.campo && (!F || !F.varias) && n.campo !== 'otro');
 		if (quita && r.some((x) => x.campo === n.campo)) { r = r.filter((x) => x.campo !== n.campo); continue; }
 		if (mismo) {
-			if (n.campo === 'titularidad' && suma) mismo.valores = [...new Set([...mismo.valores, ...n.valores])];
+			if (n.campo === 'titularidad' && suma) { if (!n.valores.every((v) => mismo.valores.includes(v))) mismo.dicho += ' o ' + n.dicho; mismo.valores = [...new Set([...mismo.valores, ...n.valores])]; }
 			else Object.assign(mismo, n);
 		} else if (!r.some((x) => x.campo === n.campo && quitaTildes(x.valores[0]) === quitaTildes(n.valores[0]))) r.push(n);
 	}

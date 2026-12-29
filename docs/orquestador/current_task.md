@@ -25,7 +25,7 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
-## 2026-12-29 · **TASK-0048** · CIRA K2 · Comprensión de intención, evidencia por requisito y streaming · **ASSIGNED** ← tarea activa
+## 2026-12-29 · **TASK-0048** · CIRA K2 · Comprensión de intención, evidencia por requisito y streaming · **IN_PROGRESS** ← tarea activa
 
 | Campo | Valor |
 |---|---|
@@ -34,7 +34,7 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 | Adenda obligatoria del 29/12/2026 | [Issue #2 · comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Asistente para preguntas abiertas basado exclusivamente en perfiles y fuentes declaradas, respuesta ante datos ausentes e incorporación automática de la web de la Cámara. Incluir estos bloques desde el reparto inicial |
 | Alcance | Candidato aislado y pruebas de intención, evidencia y respuesta. Preservar streaming, JSON, sesión, votos y evaluación. Aplican los gates de PROTOCOL.md |
 | Corrección obligatoria tras TASK-0047 | [Issue #2 · comentario 8181429392](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8181429392). Leer F–J junto con A–E. CIRA Test `149cf292` para JSON y latencia, K2 `622ee15e` para streaming, Worker compartido `d2a37660`, aplicación `4ded44a` ya desplegada |
-| Siguiente paso | Comunicar inicio y reparto en Issue #2. Congelar referencias, comprobar ensamblado, voto y evaluación inmediatos, consulta mixta y regresión completa según F–J. Conservar 39962 como prueba de regresión |
+| Siguiente paso | Medir A, B y la referencia con el modelo real (149 casos, lote reservado, tiempos y comparación a ciegas). Requiere autorización del propietario para copias temporales en n8n y un Worker de pruebas nuevo. Hecho en aislamiento: candidato, conector web y pruebas, en [`docs/cira/task0048/`](../cira/task0048/README.md); Laravel `feat/t48-conector-web` `a5bcc47`, Worker `feat/t48-conocimiento` `72f2e89`. Nada desplegado |
 
 ## 2026-12-28: **TASK-0047** — CIRA K2: qué prueba cada empresa, categorías superiores y ciudades excluidas — **K2 desplegado en CIRA Test (staging) el 2026-12-29** con autorización de Esteban; espera su prueba (fuente: chat, 2026-12-28 y 29)
 

@@ -1,9 +1,9 @@
 // TASK-0048 · prueba del candidato ENSAMBLADO en un n8n REAL desechable (2.30.4, la versión del servidor) en esta máquina, con modelo y buscador
 // simulados por HTTP. Comprueba lo que el banco no puede: entrega por partes, varias respuestas en un turno, tablas, reintentos y el modo JSON.
-// Uso: node n8n_real.mjs <url n8n local> <referencia.json> <carpeta de trabajo fuera del repo> [A|B]
+// Uso: node n8n_real.mjs <url n8n local> <referencia.json> <carpeta de trabajo fuera del repo> [A|B] [index.html de CIRA Test, para probar la página]
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import crypto from 'node:crypto'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { servicios, texto, tarjetas, registroDe, Registro } from './servicios.mjs'; import { GENERAL, OPERADORAS_12 } from './directorio.mjs'; import { Base, SINTETICOS } from './conocimiento.mjs';
-const [N8N, referencia, carpeta, variante = 'A'] = process.argv.slice(2); if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(N8N)) throw new Error('solo un n8n local');
+const [N8N, referencia, carpeta, variante = 'A', pagina] = process.argv.slice(2); if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(N8N)) throw new Error('solo un n8n local');
 const aqui = path.dirname(fileURLToPath(import.meta.url)), tic = (ms) => new Promise((r) => setTimeout(r, ms)), PUERTO = 5998, res = [];
 // ── Modelo y buscador simulados ──
 const base = new Base(SINTETICOS), registro = new Registro(), demora = { modelo: 0, buscador: 0, registro: 0 }, visto = []; let pendientes = 0;
@@ -15,8 +15,15 @@ const modelo = (c) => { const e = c.messages[1].content, m = (e.match(/MENSAJE: 
 	const doc = /beneficios/.test(m) ? { afirmaciones: [['Recibes el boletín técnico mensual y tarifa preferencial en los cursos.', [refs(e, 'afiliacion')]]] } : {};
 	return /compresores|válvulas/.test(m) ? { tipo: 'busqueda', cambio: 'nueva', actividad: /compresores/.test(m) ? 'compresores' : 'válvulas', exacto: [/compresores/.test(m) ? 'compresor' : 'válvula'], buscar: [/compresores/.test(m) ? 'compresor' : 'valvul'], ...doc } : { tipo: 'institucional', ...doc, ...(doc.afirmaciones ? {} : { falta: ['ese dato'] }) }; };
 const s = servicios({ empresas: [...GENERAL, ...OPERADORAS_12], modelo, documentos: (c) => base.buscar(c), registro });
-const srv = http.createServer(async (q, r) => { let b = ''; for await (const x of q) b += x; const p = new URL(q.url, 'http://x').pathname, c = b ? JSON.parse(b) : null; visto.push({ p, t: Date.now(), auth: !!q.headers.authorization }); pendientes++;
-	try { await tic(p === '/mcp' ? demora.buscador : p === '/v1/chat/completions' ? demora.modelo : p === '/search-log' ? demora.registro : 0); const o = await s[p](c, {}); r.setHeader('content-type', typeof o === 'string' ? 'text/event-stream' : 'application/json'); r.end(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { r.statusCode = e.status || 500; r.end(JSON.stringify({ error: e.message })); } finally { pendientes--; } });
+// La página candidata y sus votos: igual que el Worker, un número reciente sin registrar queda «pendiente» y el voto es de quien buscó.
+const votos = new Map(), votar = (v) => { const f = registro.filas.get(v.search_log_id), k = [v.search_log_id, v.empresa_id, v.voter_ref].join();
+	if (!f) return [202, { ok: false, pendiente: true }]; if (f.session_ref !== v.voter_ref.split('#')[0]) return [403, { ok: false, error: 'esa búsqueda es de otra sesión' }];
+	const updated = votos.has(k); votos.set(k, v); return [200, { ok: true, updated }]; };
+const srv = http.createServer(async (q, r) => {
+	if (q.url === '/pagina') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(carpeta, 'pagina.html'))); }
+	if (q.url.startsWith('/images/')) { r.statusCode = 404; return r.end(); }
+	let b = ''; for await (const x of q) b += x; const p = new URL(q.url, 'http://x').pathname, c = b ? JSON.parse(b) : null; visto.push({ p, t: Date.now(), auth: !!q.headers.authorization }); pendientes++;
+	try { await tic(p === '/mcp' ? demora.buscador : p === '/v1/chat/completions' ? demora.modelo : p === '/search-log' ? demora.registro : 0); if (p === '/voto') { const [e, o] = votar(c); r.writeHead(e, { 'content-type': 'application/json' }); return r.end(JSON.stringify(o)); } const o = await s[p](c, {}); r.setHeader('content-type', typeof o === 'string' ? 'text/event-stream' : 'application/json'); r.end(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { r.statusCode = e.status || 500; r.end(JSON.stringify({ error: e.message })); } finally { pendientes--; } });
 await new Promise((r) => srv.listen(PUERTO, '127.0.0.1', r));
 // ── n8n: cuenta local, credenciales, tabla y flujo ──
 const f = path.join(carpeta, 'cuenta.json'); let cuenta = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null, galleta = '';
@@ -46,5 +53,17 @@ await caso('corte del cliente tras el avance y repetición', async () => { demor
 await caso('modelo con salida rota: error visible en ambas', async () => { const a = await json('malo', S('g')), b = await viva('malo', S('g')); assert.match(texto(a.r), /problema técnico/); assert.match(b.ev.at(-1).output, /problema técnico/); });
 await caso('documental y su registro aparte', async () => { const n = registro.filas.size; const x = await json('¿Qué beneficios hay?', S('h')); await tic(300); assert.match(x.r.output, /ejemplo\.test\/afiliacion/); assert.equal(registro.filas.size, n); assert.ok(s.consultas.length > 0); });
 await caso('ocho turnos a la vez, sin mezclar sesiones', async () => { const t = Date.now(), xs = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? json : async (...a) => { const v = await viva(...a); return { r: v.ev.at(-1) }; })(i % 3 ? 'válvulas' : 'compresores', S('z' + i)))); xs.forEach((x, i) => assert.match(texto(x.r), i % 3 ? /válvulas/i : /compresores/i)); assert.equal(new Set(xs.map((x) => registroDe(x.r))).size, 8); return { ms: Date.now() - t }; });
+if (pagina) {
+	fs.writeFileSync(path.join(carpeta, 'pagina_destinos.json'), JSON.stringify({ url: `${N8N}/webhook/${destinos.ruta}`, urlViva: `${N8N}/webhook/${destinos.rutaViva}`, urlVotos: `http://127.0.0.1:${PUERTO}/voto` }));
+	execFileSync(process.execPath, [path.join(aqui, '../pagina/construir_pagina.mjs'), pagina, path.join(carpeta, 'pagina.html'), path.join(carpeta, 'pagina_destinos.json')], { stdio: 'inherit' });
+	const { abrir } = await import('./navegador.mjs'), nav = await abrir(`http://127.0.0.1:${PUERTO}/pagina`), U = '[...document.querySelectorAll(".row.bot")].pop()';
+	const decir = (m) => nav.js(`sendPrompt(${JSON.stringify(m)}), 1`), fin = () => nav.hasta(`${U}.querySelector(".meta-tag") && ${U}.innerText`);
+	await caso('página: se lee algo útil antes del final', async () => { demora.buscador = 1500; await decir('beneficios y compresores'); const antes = await nav.hasta(`!${U}.querySelector(".meta-tag") && ${U}.querySelector("[data-documental]")?.innerText`); await nav.foto(path.join(carpeta, 'pagina_avance.png')); const t = await fin(); demora.buscador = 0; await nav.foto(path.join(carpeta, 'pagina_final.png')); assert.match(antes, /boletín técnico/); assert.match(t, /boletín técnico/); assert.match(t, /primer texto/i); assert.equal(await nav.js(`${U}.querySelectorAll('[data-parte="documental"]').length`), 1); });
+	await caso('página: voto inmediato con registro demorado', async () => { demora.registro = 2500; votos.clear(); await decir('válvulas'); await fin(); await nav.js(`${U}.querySelector(".cira-vote[data-emp] button").click(), 1`); await nav.hasta(`/guardando/.test(${U}.textContent)`); assert.equal(votos.size, 0); await nav.hasta(`/✓ gracias/.test(${U}.textContent)`); demora.registro = 0; assert.equal(votos.size, 1); });
+	await caso('página: evaluar lleva el número y la sesión', async () => { const h = await nav.js(`${U}.querySelector("[data-cira-eval-link]").getAttribute("href")`); const q = new URL(h, 'http://x').searchParams; assert.ok(registro.evaluable(Number(q.get('log')), q.get('sid'))); });
+	await caso('página: reiniciar cambia la sesión y descarta lo que venía en camino', async () => { demora.buscador = 800; await decir('válvulas'); await tic(200); await nav.js('document.getElementById("reset-btn").onclick(), 1'); await tic(1500); demora.buscador = 0; assert.equal(await nav.js('document.querySelectorAll(".row.bot").length'), 1); await nav.hasta('!document.getElementById("send").disabled'); });
+	await caso('página: fallo visible y se puede reintentar', async () => { await api('POST', `/workflows/${w.id}/deactivate`); await decir('válvulas'); await nav.hasta(`!!${U}.querySelector("[data-reintentar]")`); await api('POST', `/workflows/${w.id}/activate`, { versionId: w.versionId }); await tic(500); await nav.js(`${U}.querySelector("[data-reintentar]").click(), 1`); assert.match(await fin(), /válvula/i); assert.equal(await nav.js('document.querySelectorAll(".row.user").length'), 1); });
+	assert.deepEqual(nav.errores, []); await nav.cerrar();
+}
 await api('POST', `/workflows/${w.id}/deactivate`).catch(() => {}); srv.close();
 fs.writeFileSync(path.join(carpeta, `resultado_${variante}.json`), JSON.stringify(res, null, 1)); console.log(`${res.filter((r) => r.ok).length}/${res.length}`); process.exit(res.every((r) => r.ok) ? 0 : 1);

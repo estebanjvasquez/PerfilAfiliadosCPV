@@ -40,6 +40,7 @@ búsqueda, dictamen, texto y sesión.
 - El identificador lleva la huella del texto: si el texto cambia, cambia el identificador. Una cita vieja nunca apunta a un texto nuevo.
 - Solo llegan fragmentos de fuentes autorizadas para respuestas, activas, publicadas y vigentes. El filtro está en la consulta, no en el prompt.
 - Las fichas manuales del panel llegan con la misma forma (`origen: "panel"`).
+- Si los fragmentos cubren poco la pregunta, llegan también los títulos disponibles (`indice`). Sirven para pedir una consulta; no prueban nada ni se citan.
 
 ## 4. Afirmaciones con respaldo
 
@@ -57,6 +58,7 @@ La entrada JSON no cambia: `{output, type}`. La entrada progresiva envía una l�
 | `final` | Al terminar | El mismo objeto `{output, type}` que la entrada JSON |
 
 Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
+El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON solo si la progresiva no existe (404, 405 o 501), para no repetir una búsqueda en curso.
 
 ## 6. Registro, voto y estado
 
