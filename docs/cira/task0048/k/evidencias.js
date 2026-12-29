@@ -1,0 +1,59 @@
+// TASK-0048 · prueba de cada requisito con los datos de UNA empresa (cira-dictamen-1). Pura: no consulta ni decide qué se muestra.
+// Devuelve [{ requisito, campo, estado, fuente, valor, … }]. «sin_dato» significa que el perfil no lo dice, no que sea falso.
+const Q = (s) => plano(s).replace(/\s+/g, ' ');
+const entradasDe = (x) => [...String(x.servicios || '').split(/,\s+/).filter(Boolean).map((v) => ['servicio', v]), ...String(x.sectores || '').split(/,\s+/).filter(Boolean).map((v) => ['sector', v]), ...(x.capacidades || (x.capacidad ? [x.capacidad] : [])).filter((k) => !['nombre', 'texto_perfil'].includes(k.tipo)).map((k) => [k.tipo, String(k.nombre)])].filter((e, i, xs) => xs.findIndex((y) => Q(y[1]) === Q(e[1])) === i);
+// `comprobado` son los textos que el Worker halló para cada condición en experiencias y certificaciones; se juzgan igual que lo demás.
+function probador(actividad, docs) {
+	const entradas = entradasDe;
+	const trabajos = (x) => { const v = new Map(); for (const e of [...(x.experiencias_relacionadas || []), ...(Array.isArray(x.filtro_evidencia) ? x.filtro_evidencia : x.filtro_evidencia ? [x.filtro_evidencia] : [])]) { const t = typeof e === 'string' ? e : e.fragmento || e.texto || e.descripcion; if (t) v.set(Q(t), { texto: String(t), fecha: String((e && (e.fecha || e.anio)) || '') }); } return [...v.values()]; };
+	const raiz = (w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, '');
+	const objeto = Q(actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map(raiz);
+	const nombraObjeto = (t) => !objeto.length || objeto.some((w) => Q(t).includes(w));
+	const ANIO = Number(new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 4));
+	const si = (fuente, valor, extra) => ({ estado: 'confirmado', fuente, valor: String(valor).slice(0, 140), ...extra }), no = (fuente, valor) => ({ estado: 'contradicho', fuente, valor: String(valor).slice(0, 140) }), nada = { estado: 'sin_dato' };
+	// Un documento autorizado que nombra a la empresa también prueba, con su referencia.
+	
+	const enDocumento = (x, re) => { const n = Q(x.name).replace(/,?\s*(C\.?A\.?|S\.?A\.?|S\.?R\.?L\.?)$/, ''); if (n.length < 5) return null; for (const f of docs) for (const o of String(f.texto).split(/(?<=[.;])\s+/)) if (Q(o).includes(n) && re.test(Q(o))) return si('documento', o, { ref: f.id }); return null; };
+	const TIT = { publica: /\b(PUBLIC[AO]S?|ESTATAL(ES)?|DEL ESTADO)\b/, privada: /\bPRIVAD[AO]S?\b/, mixta: /\bMIXT[AO]S?\b/ };
+	const probar = {
+		titularidad: (x, r) => {
+			const de = (v) => { for (const [f, t] of entradas(x)) if (/\b(OPERADOR|EMPRESA|COMPANIA|CAPITAL)/.test(Q(t)) && TIT[v].test(Q(t))) return si(f, t); return enDocumento(x, TIT[v]); };
+			for (const v of r.valores) { const e = de(v); if (e) return e; }
+			for (const v of Object.keys(TIT)) if (!r.valores.includes(v)) { const e = de(v); if (e) return no(e.fuente, e.valor); }
+			return nada;
+		},
+		alcance_internacional: (x, r) => {
+			const v = r.valores[0], re = v === 'capital_extranjero' ? /\bCAPITAL (?!VENEZOLAN|NACIONAL|SOCIAL|PROPIO|HUMANO|PRIVADO|DE )[A-Z]+/ : v === 'varios_paises' ? /\b(VARIOS|OTROS|\d+) PAISES\b/ : null;
+			if (!re) return { estado: 'pendiente_aclaracion' }; // el nombre «Internacional» no prueba nada
+			for (const t of trabajos(x)) if (re.test(Q(t.texto))) return si('experiencia', t.texto, { fecha: t.fecha || null });
+			return enDocumento(x, re) || nada;
+		},
+		operacion_actual: (x) => {
+			for (const t of trabajos(x)) { const T = Q(t.texto), a = [...T.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1])); if (/\b(VIGENTE|EN CURSO|ACTUALMENTE|EN EJECUCION|HASTA)\b/.test(T) && /\bOPERA/.test(T) && a.some((n) => n >= ANIO)) return si('experiencia', t.texto, { fecha: t.fecha || null }); }
+			const d = enDocumento(x, new RegExp(`\\bOPERA[A-Z]*\\b.*\\b(${ANIO})\\b`)); return d || nada;
+		},
+		cobertura: (x) => { for (const [f, t] of entradas(x)) if (/\b(TODO EL PAIS|COBERTURA NACIONAL|NIVEL NACIONAL)\b/.test(Q(t))) return si(f, t); return enDocumento(x, /\b(TODO EL PAIS|COBERTURA NACIONAL)\b/) || nada; },
+		norma: (x, r) => {
+			const j = (s) => Q(s).replace(/[^A-Z0-9]/g, ''), n = j(r.valores[0]), gestion = /^(ISO|OHSAS)/.test(n);
+			for (const [f, t] of entradas(x)) if (new RegExp(n + '(?!\\d)').test(j(t)) && (gestion || nombraObjeto(t))) return si(f, t);
+			for (const t of trabajos(x)) if (!gestion && j(t.texto).includes(n) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null });
+			return enDocumento(x, new RegExp(Q(r.valores[0]).replace(/\s+/g, '[\\s-]*'))) || nada;
+		},
+		// El material tiene que constar junto al objeto: «tubería» en una línea y «láminas de PVC» en otra no hacen tubería de PVC.
+		material: (x, r) => { const re = new RegExp(`\\b${Q(r.valores[0])}\\b`); for (const [f, t] of entradas(x)) if (re.test(Q(t)) && nombraObjeto(t)) return si(f, t); for (const t of trabajos(x)) if (re.test(Q(t.texto)) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null }); return nada; },
+		capacidad: (x, r) => {
+			const [, n, u] = Q(r.valores[0]).match(/^([\d.,]+)\s*([A-Z0-9]+)/) || []; if (!u) return nada;
+			const num = (s) => Number(String(s).replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.')), re = new RegExp(`([\\d.,]+)\\s*(?:DE\\s+)?${u.replace(/(ES|S)$/, '')}`);
+			let menor = null;
+			for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) { const m = Q(t).match(re); if (m && nombraObjeto(t)) { if (num(m[1]) >= num(n)) return si(f, t); menor = no(f, t); } }
+			return menor || nada;
+		},
+		otro: (x, r) => { const ws = Q(r.valores[0]).split(/[^A-Z0-9]+/).filter((w) => w.length > 2 && !/^(CON|QUE|PARA|LAS|LOS|DEL|TENGAN?|SEAN?|CUENTEN?|UNA?)$/.test(w)).map((w) => (/\d/.test(w) ? w : raiz(w))); if (!ws.length) return nada; for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (ws.every((w) => Q(t).includes(w))) return si(f, t); return nada; },
+	};
+	return (x0, r) => {
+		const c = (x0.comprobado || {})[r.id] || [], x = c.length ? { ...x0, experiencias_relacionadas: [...(x0.experiencias_relacionadas || []), ...c.filter((e) => e.fuente === 'experiencia').map((e) => ({ fragmento: e.texto, fecha: e.fecha }))], capacidades: [...(x0.capacidades || (x0.capacidad ? [x0.capacidad] : [])), ...c.filter((e) => e.fuente !== 'experiencia').map((e) => ({ tipo: e.fuente, nombre: e.texto }))] } : x0;
+		let e = (probar[r.campo] || probar.otro)(x, r);
+		if (r.modo === 'exclusion') e = e.estado === 'confirmado' ? { ...e, estado: 'contradicho' } : e.estado === 'contradicho' ? { ...e, estado: 'confirmado' } : e;
+		return { requisito: r.id, campo: r.campo, ...e };
+	};
+}

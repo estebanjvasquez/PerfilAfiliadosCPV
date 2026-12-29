@@ -1,0 +1,148 @@
+// TASK-0048 · arma el candidato a partir de la exportación VIGENTE de CIRA Test. Solo escribe un archivo local: no publica ni llama a n8n.
+// Uso: node construir_t48.mjs <referencia.json> <salida.json> [--variante=A|B] [--destinos=destinos.json]
+// La referencia, la salida y los destinos (rutas, tablas, direcciones, credenciales) viven fuera del repositorio.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const aqui = path.dirname(fileURLToPath(import.meta.url)), k = (f) => fs.readFileSync(path.join(aqui, 'k', f), 'utf8').replace(/\r\n/g, '\n');
+const opc = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))), [entrada, salida] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const VARIANTE = opc.variante || 'A'; if (!['A', 'B'].includes(VARIANTE)) throw new Error('variante A o B');
+const D = { nombre: `CIRA T48 ${VARIANTE} (aislado)`, ruta: 't48-local', rutaViva: 't48-local-vivo', tabla: 't48-estado-local', buscador: 'https://buscador.invalid', modelo: 'https://modelo.invalid/v1/chat/completions', origenes: 'https://pagina.invalid', credencialBuscador: null, credencialModelo: null, ...(opc.destinos ? JSON.parse(fs.readFileSync(opc.destinos, 'utf8')) : {}) };
+const ref = JSON.parse(fs.readFileSync(entrada, 'utf8')), h = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 16);
+const N = (n) => ref.nodes.find((x) => x.name === n) || (() => { throw new Error('la referencia no tiene el nodo ' + n); })();
+// La referencia tiene que ser exactamente la congelada: si cambió, se detiene en vez de aplicar parches a ciegas.
+const esperado = JSON.parse(fs.readFileSync(path.join(aqui, 'referencias/manifiesto.json'), 'utf8')).flujos.cira_test.huellas;
+for (const [n, x] of Object.entries(esperado)) if (h(N(n).parameters.jsCode) !== x) throw new Error(`«${n}» no coincide con la referencia congelada: vuelve a congelar y revisa los parches`);
+const js = Object.fromEntries(ref.nodes.filter((n) => n.parameters.jsCode).map((n) => [n.name, n.parameters.jsCode]));
+const cambia = (n, de, a) => { const t = js[n].split(de).length - 1; if (t !== 1) throw new Error(`${n}: el texto aparece ${t} veces: ${de.slice(0, 70)}`); js[n] = js[n].split(de).join(a); };
+
+// ── Pre ──
+cambia('Pre', 'return { json: { reglas,', 'return { json: { vivo: $input.item.json.vivo === true, reglas,');
+// ── Estado ──
+cambia('Estado', 'delete b.terminos; delete b.cercanos; delete b.exactos;', "delete b.terminos; delete b.cercanos; delete b.exactos;\n\t\tif (b.requisitos) { b.condiciones = b.requisitos.map((r) => (r.modo === 'exclusion' ? 'no ' : '') + r.dicho); delete b.requisitos; delete b.otros; }");
+cambia('Estado', "const textoFuentes = '\\n\\nFUENTES", `const textoFuentes = ${JSON.stringify(k('prompt.txt').trimEnd())} + '\\n\\nFUENTES`);
+cambia('Estado', "!usadas.some((f) => f.ambito === 'afiliacion') &&", "!usadas.some((f) => f.ambito === 'afiliacion') && !(conocimientoAdmin && conocimientoAdmin.web) &&");
+// ── Compilar ──
+cambia('Compilar', "'puntos', 'abierta', 'paso'];\n\tconst lista", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'consultar', 'comparar'];\n\tconst lista");
+cambia('Compilar', '\t\tpuntos: lista(o.puntos),', "\t\tpuntos: lista(o.puntos),\n\t\tafirmaciones: lista(o.afirmaciones), falta: textos(o.falta), comparar: o.comparar === true || Array.isArray(o.comparar) && o.comparar.length ? o.comparar : null,\n\t\t_otrosIlegible: o.otros != null && !Array.isArray(o.otros) && typeof o.otros !== 'string',");
+cambia('Compilar', "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k))", "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k) && k !== '_otrosIlegible')");
+cambia('Compilar', "'puntos', 'abierta', 'paso'];\nfor (const k of Object.keys(it))", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'comparar', '_otrosIlegible'];\nfor (const k of Object.keys(it))");
+cambia('Compilar', 'const _in = $input.first().json;', "const _in = (() => { if (!est.atajo) try { return $('Intérprete').first().json; } catch (e) {} return $input.first().json; })();");
+cambia('Compilar', 'const _parche = {};', k('documental.js') + 'let DOC = null;\nconst _parche = {};');
+cambia('Compilar', 'json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o, _parche }', "json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), documental: DOC, ...o, _parche }");
+cambia('Compilar', "// TASK-0047 · K2. Dos lecturas que no pueden depender", `// TASK-0048 · lo documental se valida antes de decidir la acción. La segunda lectura (variante B) solo aporta afirmaciones y faltantes.
+try {
+	const s2 = $('Intérprete 2').first().json, t2 = String(s2.output ?? s2.choices[0].message.content), o2 = JSON.parse(t2.slice(t2.indexOf('{'), t2.lastIndexOf('}') + 1));
+	if (Array.isArray(o2.afirmaciones) && o2.afirmaciones.length || textos(o2.falta).length) { it.afirmaciones = o2.afirmaciones; it.falta = textos(o2.falta); }
+} catch (e) {}
+DOC = documental(it);
+if (DOC.afirmaciones.length && (it.tipo === 'fuera_de_alcance' || it.tipo === 'ambigua' || it.tipo === 'orientacion' && !(it.puntos || []).length && !(it.aliados || []).length)) { validacion.corregidos.push(it.tipo + ' → institucional: hay respuesta documental'); it.tipo = 'institucional'; }
+// TASK-0047 · K2. Dos lecturas que no pueden depender`);
+cambia('Compilar', 'const anioOk = (v) =>', k('requisitos.js') + 'const LEIDOS = leerRequisitos(it, pre.chatInput);\nconst anioOk = (v) =>');
+cambia('Compilar', "map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n};", "map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 12),\n};");
+cambia('Compilar', 'S.otros = unir(S.otros, I.otros, 4);', 'S.otros = unir(S.otros, I.otros, 12);');
+cambia('Compilar', "if (it.tipo === 'institucional' || it.tipo === 'saludo') {", `if (it.tipo === 'institucional' && !est.atajo) {
+	const panel = (Array.isArray(it.puntos) ? it.puntos : []).map(String).filter((p) => PUNTOS.has(p));
+	// Preguntas sobre la propia asistente («¿qué puedes hacer?») no necesitan documento; cualquier dato de la Cámara, sí.
+	const sobreCira = /\\b(CIRA|ERES|PUEDES|AYUDAS?|AYUDARME|FUNCIONAS|HACES|GRACIAS)\\b/.test(plano(pre.chatInput)) && !/\\d/.test(str(it.respuesta) || '') && !/\\b(AFILIA|REQUISIT|COSTO|CUOTA|BENEFICI|EVENTO|CURSO|FECHA|PRECIO)/.test(plano(pre.chatInput));
+	if (DOC.pidio && !(panel.length && !DOC.afirmaciones.length) || !panel.length && !sobreCira) {
+		if (!DOC.pidio) DOC = { ...DOC, pidio: true, falta: ['esa información'], gestiona: /\\bAFILI/.test(plano(pre.chatInput)) ? 'La afiliación la gestiona' : null };
+		DOC.contacto = DOC.falta.length > 0;
+		guardar({ pendiente: null });
+		return salida({ accion: 'conversar', mensaje: '', intent: it });
+	}
+	if (panel.length && it.respuesta) it.respuesta = sinCifrasAjenas(it.respuesta, panel) || null;
+}
+if (it.tipo === 'institucional' || it.tipo === 'saludo') {`);
+cambia('Compilar', "if (cambio === 'quitar' && I.lugares.length === 0 && quitar.length === 0)", "const _nueva = cambio === 'nueva' || cambio === 'reiniciar' || !st.busqueda && !['responde_aclaracion', 'reintentar'].includes(cambio);\nif (it.tipo === 'busqueda' || it.tipo === 'ambigua') S.requisitos = combinarRequisitos(_nueva ? 'nueva' : cambio, S.requisitos, LEIDOS, quitar);\nif (LEIDOS.ilegibles.length) validacion.corregidos.push('condiciones con forma inválida: se leen del mensaje');\nif (cambio === 'quitar' && I.lugares.length === 0 && quitar.length === 0 && !LEIDOS.lista.length)");
+cambia('Compilar', "// 3a. Ficha de una empresa.", `// 3a·0. Comparar tarjetas ya mostradas.
+if (it.comparar) {
+	const ts = st.tarjetas || [], pos = Array.isArray(it.comparar) ? it.comparar.map((x) => (Number.isInteger(x) ? x : typeof x === 'string' ? ts.findIndex((t) => plano(t.nombre).includes(plano(x))) + 1 : 0)) : ts.slice(0, 3).map((_, i) => i + 1);
+	const ps = [...new Set(pos)].filter((p) => p >= 1 && p <= ts.length).slice(0, 4);
+	if (ps.length < 2) return pedir(ts.length > 1 ? \`Te mostré \${ts.length} empresas. ¿Cuáles quieres comparar?\` : '¿Qué empresas quieres comparar? Busca primero el servicio o producto y luego dime cuáles comparo.', ts.slice(0, 4).map((t) => t.nombre), S);
+	const comparadas = ps.map((p) => ({ id: ts[p - 1].id, nombre: ts[p - 1].nombre }));
+	const [una, ...resto] = comparadas.map((t) => ({ accion: 'comparar', tool: 'get_empresa', args: { id: t.id, ...((st.busqueda && st.busqueda.requisitos || []).length ? { comprobar: comprobaciones(st.busqueda.requisitos) } : {}) }, queryIntent: 'COMPANY', comparadas }));
+	return [...salida({ ...una, humanSummary: 'comparación', params: {}, voz: vozDelAgente(null), busqueda: st.busqueda || null, intent: it }), ...resto.map((json) => ({ json }))];
+}
+// 3a. Ficha de una empresa.`);
+cambia('Compilar', "(I.actividad || I.lugares.length || I.sector || I.excluir.length || I.periodo.desde || I.periodo.hasta);", "(I.actividad || I.lugares.length || I.sector || I.excluir.length || I.periodo.desde || I.periodo.hasta || LEIDOS.lista.length);");
+// Lo que antes se avisaba como «no lo puedo comprobar» ahora lo dictamina «Verificar» empresa por empresa.
+cambia('Compilar', "if (sinComprobar.length) avisos.push(", "if (sinComprobar.length && !(S.requisitos || []).length) avisos.push(");
+// Las condiciones viajan con la búsqueda: el Worker devuelve, por empresa, los textos que podrían probarlas.
+cambia('Compilar', "if (lugarParam) args.lugar = lugarParam;", "if (lugarParam) args.lugar = lugarParam;\nif ((S.requisitos || []).length) args.comprobar = comprobaciones(S.requisitos);");
+// ── Verificar ──
+cambia('Verificar', 'const fallar = (tipo, detalle)', "const fragmentosDelTurno = () => { for (const n of ['Componer 2', 'Componer']) try { return $(n).first().json.conocimiento.fragmentos || []; } catch (e) {} return []; };\n" + k('evidencias.js') + k('presentar.js') + '\nconst fallar = (tipo, detalle)');
+cambia('Verificar', 'let matiz = null;', 'let matiz = null;\nlet dictamen = null;');
+cambia('Verificar', 'if (r.error) {', k('comparar.js') + '\nif (r.error) {');
+cambia('Verificar', 'if (lugar && lugar.respaldo) { viol.push({ respaldo: true }); rows = []; }', 'if (lugar && lugar.respaldo) { viol.push({ respaldo: true }); rows = []; }\n' + k('dictamen.js'));
+cambia('Verificar', "const tarjetas = rows.map((x) => ({ id: Number(x.id), nombre: x.name }));\nif (c.accion === 'buscar')", "const tarjetas = rows.map((x, i) => ({ id: Number(x.id), nombre: x.name, ...(i < 12 && x._ev && x._ev.length ? { ev: x._ev } : {}) }));\nlet mensajeDirecto;\nif (c.accion === 'buscar')");
+cambia('Verificar', 'pendiente: null, t: Date.now() };\n} else {', `pendiente: null, t: Date.now() };
+	if (dictamen && !rows.length && dictamen.descartadas.length) {
+		const s = sinConfirmar(dictamen, c.busqueda || {});
+		mensajeDirecto = [s.mensaje, s.pregunta].filter(Boolean).join(' ');
+		if (s.pregunta) nuevo.pendiente = { pregunta: s.pregunta, opciones: s.opciones, base: { ...c.busqueda, requisitos: c.busqueda.requisitos.map((r) => ({ ...r, estricto: false })) } };
+	} else if (dictamen && dictamen.requisitos.some((r) => r.por_aclarar)) nuevo.pendiente = { ...ACLARAR_INTERNACIONAL, base: c.busqueda };
+} else {`);
+cambia('Verificar', 'search_log_id: Date.now() * 1000 + Math.floor(Math.random() * 1000), fallo: null, violaciones: viol, filtros_meta: meta, t_mcp, _nuevo: nuevo, avisosExtra, matiz', "search_log_id: Date.now() * 1000 + (Number.isSafeInteger(Number($execution.id)) ? Number($execution.id) % 1000 : Math.floor(Math.random() * 1000)), fallo: null, violaciones: viol, filtros_meta: meta, t_mcp, _nuevo: nuevo, avisosExtra, matiz, dictamen, ...(mensajeDirecto ? { mensajeDirecto } : {})");
+// ── Format Cards ──
+cambia('Format Cards', 'function renderGrouped() {', k('presentar.js') + k('encabezado.js') + 'function renderGrouped() {');
+cambia('Format Cards', "  var head = introHtml() + (soloLugar ? '' : lugarAviso())", "  lead = leadDictamen(lead);\n  var head = introHtml() + (soloLugar ? '' : lugarAviso())");
+cambia('Format Cards', 'output = contraer(renderOperadoras());', "output = contraer((DICT && DICT.requisitos.length ? para(leadDictamen('')) : '') + renderOperadoras());");
+cambia('Format Cards', 'output = contraer(renderSoloLugar());', "output = contraer((DICT && DICT.requisitos.length ? para(leadDictamen('')) : '') + renderSoloLugar());");
+cambia('Format Cards', 'body += whyDetails(r, c, vista);', 'body += lineaRequisitos(r) + whyDetails(r, c, vista);');
+// ── Final ──
+cambia('Final', 'let output;\n', k('bloque.js') + k('comparacion.js') + 'let output;\n');
+cambia('Final', "} else if (v && v.mensajeDirecto) {", "} else if (v && v.comparacion) {\n\toutput = compararHtml(v.comparacion, v._nuevo);\n} else if (c.accion === 'conversar' && c.documental && c.documental.pidio) {\n\toutput = '';\n} else if (v && v.mensajeDirecto) {");
+cambia('Final', 'const ahora = Date.now();', "const doc = bloqueDocumental(c.documental);\noutput = doc + output;\nconst ahora = Date.now();");
+cambia('Final', "traza.atajo =", "if (c.documental && c.documental.pidio) nuevo.documental = { pregunta: String(pre.chatInput).slice(0, 300) }; else if (c.accion === 'buscar') delete nuevo.documental;\ntraza.documental = c.documental ? { pidio: c.documental.pidio, afirmaciones: c.documental.afirmaciones.length, falta: c.documental.falta, descartadas: c.documental.descartadas, fallo: c.documental.fallo } : null;\ntraza.dictamen = (v && v.dictamen) || null;\ntraza.atajo =");
+cambia('Final', "return [{ json: { respuesta: { output, type }, traza,", "return [{ json: { respuesta: { output, type }, evento: { evento: 'final', output, type }, traza,");
+// ── Registro ──
+cambia('Build Search Log', "'T47-K2'", `'T48-${VARIANTE}'`);
+cambia('Build Search Log', 'if (!u || !u.t_mcp) return [];', "if (!u || !u.t_mcp || $('Compilar').first().json.accion === 'comparar') return [];");
+const CONSULTA = `// TASK-0048 · preguntas documentales: qué se respondió y qué faltó. Va a su propio registro, no al de búsquedas de empresas.
+const d = $('Compilar').first().json.documental; if (!d || !d.pidio) return [];
+const pre = $('Pre').first().json;
+return [{ json: { turno: String($workflow.id) + ':' + String($execution.id), session_ref: pre.sessionId, pregunta: String(pre.chatInput || '').slice(0, 1000), afirmaciones: d.afirmaciones.length, fragmentos: [...new Set(d.afirmaciones.flatMap((a) => a.refs))], falta: d.falta, descartadas: d.descartadas, fallo: d.fallo, version: 'T48-${VARIANTE}' } }];`;
+
+// ── Armado: nodos y conexiones ──
+const clona = (x) => JSON.parse(JSON.stringify(x)), nodo = (name, type, typeVersion, position, parameters, extra = {}) => ({ id: crypto.randomUUID(), name, type: 'n8n-nodes-base.' + type, typeVersion, position, parameters, ...extra });
+const fuera = new Set(['Build Log', "Call 'CIRA_log'"]);
+const nodos = ref.nodes.filter((n) => !fuera.has(n.name)).map((n) => { const x = clona(n); x.id = crypto.randomUUID(); if (js[n.name]) x.parameters.jsCode = js[n.name]; return x; });
+const g = (n) => nodos.find((x) => x.name === n);
+const cred = (tipo, c) => (c ? { credentials: { [tipo]: c } } : {});
+const http = (name, position, ruta, cuerpo, timeout) => nodo(name, 'httpRequest', 4.4, position, { method: 'POST', url: D.buscador + ruta, authentication: 'genericCredentialType', genericAuthType: 'httpBearerAuth', sendBody: true, specifyBody: 'json', jsonBody: cuerpo, options: { timeout } }, { onError: 'continueRegularOutput', alwaysOutputData: true, ...cred('httpBearerAuth', D.credencialBuscador) });
+for (const n of nodos) {
+	if (n.type.endsWith('.webhook')) { n.parameters.path = D.ruta; n.webhookId = D.ruta; n.parameters.options.allowedOrigins = D.origenes; }
+	if (n.type.endsWith('.dataTable')) n.parameters.dataTableId = { __rl: true, mode: 'id', value: D.tabla };
+	if (n.type.endsWith('.httpRequest')) { delete n.credentials; if (n.name === 'Intérprete') { n.parameters.url = D.modelo; Object.assign(n, cred('openAiApi', D.credencialModelo)); } else { n.parameters.url = D.buscador + new URL(n.parameters.url).pathname; Object.assign(n, cred('httpBearerAuth', D.credencialBuscador)); } }
+}
+Object.assign(g('Log Search'), { retryOnFail: true, maxTries: 3, waitBetweenTries: 1000 });
+const si = g('¿Buscar?').parameters.conditions.conditions[0]; if (!si.leftValue.includes('["buscar","detalle"]')) throw new Error('¿Buscar? cambió de forma'); si.leftValue = si.leftValue.replace('["buscar","detalle"]', '["buscar","detalle","comparar"]');
+const entradaViva = clona(g('Webhook')); Object.assign(entradaViva, { id: crypto.randomUUID(), name: 'Webhook vivo', position: [0, 520], webhookId: D.rutaViva }); entradaViva.parameters.path = D.rutaViva; entradaViva.parameters.responseMode = 'streaming';
+const cond = (expr) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: crypto.randomUUID(), leftValue: expr, rightValue: '', operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} });
+const responder = (name, pos, cuerpo) => nodo(name, 'respondToWebhook', 1.5, pos, { respondWith: 'json', responseBody: cuerpo, options: { enableStreaming: true } });
+const PREGUNTA = "={{ JSON.stringify({ consulta: $('Pre').first().json.chatInput, previa: (($('Estado').first().json.estado || {}).documental || {}).pregunta || null, limite: 8 }) }}";
+nodos.push(entradaViva, nodo('Marca viva', 'code', 2, [100, 520], { jsCode: 'return [{ json: { ...$input.first().json, vivo: true } }];' }),
+	http('Buscar conocimiento', [740, 300], '/cira-conocimiento/buscar', PREGUNTA, 2500), nodo('Componer', 'code', 2, [770, 300], { jsCode: k('componer.js') }),
+	nodo('Avance', 'code', 2, [1100, 60], { jsCode: k('bloque.js') + k('avance.js') }), responder('Enviar avance', [1200, 60], '={{ $json.evento }}'),
+	nodo('¿Vivo?', 'if', 2.2, [2560, 420], cond("={{ $('Pre').first().json.vivo }}")), responder('Responder en vivo', [2620, 520], "={{ $('Final').first().json.evento }}"),
+	nodo('Consulta documental', 'code', 2, [2700, 640], { jsCode: CONSULTA }), http('Registrar consulta', [2900, 640], '/cira-conocimiento/consulta', '={{ JSON.stringify($json) }}', 3000));
+const a = (...ds) => ds.map((node) => ({ node, type: 'main', index: 0 })), C = clona(ref.connections);
+for (const f of fuera) delete C[f];
+const TRAS = a('Limpiar estados', '¿Refrescar?', 'Build Search Log', 'Consulta documental');
+Object.assign(C, { 'Webhook vivo': { main: [a('Marca viva')] }, 'Marca viva': { main: [a('Pre')] }, '¿Inmediata?': { main: [a('Compilar'), a('Buscar conocimiento')] }, 'Buscar conocimiento': { main: [a('Componer')] }, Componer: { main: [a('Intérprete')] },
+	Compilar: { main: [a('Avance', '¿Buscar?')] }, Avance: { main: [a('Enviar avance')] }, Final: { main: [a('Guardar estado')] }, 'Guardar estado': { main: [a('¿Vivo?')] }, '¿Vivo?': { main: [a('Responder en vivo'), a('Respond')] }, Respond: { main: [TRAS] }, 'Responder en vivo': { main: [TRAS] }, 'Consulta documental': { main: [a('Registrar consulta')] } });
+if (VARIANTE === 'B') {
+	const dos = clona(g('Intérprete')); Object.assign(dos, { id: crypto.randomUUID(), name: 'Intérprete 2', position: [960, 480] }); dos.parameters.options.timeout = 12000;
+	nodos.push(nodo('Revisar', 'code', 2, [860, 300], { jsCode: k('revisar.js') }), nodo('¿Segunda lectura?', 'if', 2.2, [900, 300], cond('={{ $json._segunda }}')),
+		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', "={{ JSON.stringify({ consulta: $json._consultar.join(' · '), previa: null, limite: 8 }) }}", 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: k('componer2.js') }), dos);
+	Object.assign(C, { Intérprete: { main: [a('Revisar')] }, Revisar: { main: [a('¿Segunda lectura?')] }, '¿Segunda lectura?': { main: [a('Buscar conocimiento 2'), a('Compilar')] }, 'Buscar conocimiento 2': { main: [a('Componer 2')] }, 'Componer 2': { main: [a('Intérprete 2')] }, 'Intérprete 2': { main: [a('Compilar')] } });
+}
+const wf = { name: D.nombre, nodes: nodos, connections: C, settings: { executionOrder: 'v1' } }, texto = JSON.stringify(wf);
+// Comprobaciones de armado: nada compartido, nada de pruebas y todo conectado.
+const compartidos = [ref.id, N('Webhook').parameters.path, N('Leer estado').parameters.dataTableId.value, new URL(N('Call MCP').parameters.url).host, N("Call 'CIRA_log'").parameters.workflowId.value, ...(D.credencialBuscador ? [] : [N('Call MCP').credentials.httpBearerAuth.id])];
+for (const s of compartidos) if (texto.includes(s) && !(opc.destinos && s === D.credencialBuscador?.id)) throw new Error('queda un destino compartido en el candidato');
+if (/_t42_fallo|_sin_atajo|const REVISION = true/.test(texto)) throw new Error('queda un interruptor de prueba');
+const nombres = new Set(nodos.map((n) => n.name)); if (nombres.size !== nodos.length) throw new Error('nodos repetidos');
+for (const [o, c] of Object.entries(C)) for (const d of [o, ...c.main.flat().map((x) => x.node)]) if (!nombres.has(d)) throw new Error('conexión a un nodo que no existe: ' + d);
+for (const n of nodos) if (n.parameters.jsCode) try { new Function('$', '$input', '$json', '$getWorkflowStaticData', '$workflow', '$execution', `return (async()=>{${n.parameters.jsCode}\n})`); } catch (e) { throw new Error(`${n.name}: ${e.message}`); }
+fs.writeFileSync(salida, JSON.stringify(wf, null, 1));
+console.log(`${D.nombre}: ${nodos.length} nodos · ${Object.entries(js).filter(([n]) => !fuera.has(n)).map(([n, c]) => `${n} ${h(c)}`).join(' · ')}`);

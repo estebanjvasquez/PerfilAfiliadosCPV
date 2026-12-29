@@ -53,8 +53,7 @@ La entrada JSON no cambia: `{output, type}`. La entrada progresiva envía una l�
 
 | Evento | Cuándo | Contenido |
 |---|---|---|
-| `criterios` | Al compilar | Qué se va a consultar, sin cifras ni nombres de empresas |
-| `respuesta_documental` | Al validar las afirmaciones | Texto respaldado con sus citas |
+| `avance` | Al compilar, antes del buscador | `criterios`: qué se va a consultar, sin cifras ni nombres de empresas. `documental`: respuesta ya validada con sus citas, si la hay |
 | `final` | Al terminar | El mismo objeto `{output, type}` que la entrada JSON |
 
 Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
@@ -63,4 +62,5 @@ Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y
 
 - Cada turno tiene un número propio. Registrar dos veces el mismo turno no duplica. Si el número ya es de otro turno, se rechaza.
 - Un voto exige que la búsqueda exista y sea de la sesión que vota. Si aún no está registrada, la respuesta es «pendiente» y el cliente reintenta con límite; si no llega, muestra el error.
+- Las condiciones viajan con la búsqueda (`comprobar: [{id, textos}]`) y el buscador devuelve por empresa los textos que podrían probarlas (`comprobado`). Decide el dictamen, no el buscador.
 - El estado se guarda antes de cerrar la respuesta: el turno siguiente siempre lo encuentra.
