@@ -65,4 +65,5 @@ El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON sol
 - Cada turno tiene un número propio. Registrar dos veces el mismo turno no duplica. Si el número ya es de otro turno, se rechaza.
 - Un voto exige que la búsqueda exista y sea de la sesión que vota. Si aún no está registrada, la respuesta es «pendiente» y el cliente reintenta con límite; si no llega, muestra el error.
 - Las condiciones viajan con la búsqueda (`comprobar: [{id, textos}]`) y el buscador devuelve por empresa los textos que podrían probarlas (`comprobado`). Decide el dictamen, no el buscador.
+- Si se piden obras con lugar o fecha, la búsqueda lleva `tema_proyecto: [texto]` y el buscador devuelve `mismo_proyecto`: si una misma obra reúne tema, lugar y fecha. Sin ese parámetro el buscador responde como antes.
 - El estado se guarda antes de cerrar la respuesta: el turno siguiente siempre lo encuentra.

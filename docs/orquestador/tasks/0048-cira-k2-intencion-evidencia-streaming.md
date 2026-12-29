@@ -2,14 +2,14 @@
 
 | Campo | Registro |
 |---|---|
-| Estado | **IN_PROGRESS** · 2026-12-29 · Candidato y conector probados en aislamiento con modelo simulado. Pendiente: medición con el modelo real, que requiere autorización del propietario. Entrega parcial en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
+| Estado | **READY_FOR_REVIEW** · 2026-12-29 · SIN DESPLIEGUE. Candidato y conector probados en aislamiento, también con el modelo real en copias temporales autorizadas por el propietario y ya borradas. Quedan la comparación a ciegas, la regresión con el directorio real y el objetivo de tiempo, que no se cumple. Entrega en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
 | Fuente | [Issue #2, comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Encargo de Esteban al orquestador en el chat del 29 de diciembre |
 | Ampliación obligatoria | [Adenda de Esteban del 29/12/2026 · Issue #2, comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Leer también los apartados A–E al final de este archivo. Aplican a toda consulta y a la incorporación automática de la web oficial |
 | Coordinación | El orquestador coordina desarrollo, evidencias y revisión en Issue #2. Referenciar TASK-0048 en cada hito. El propietario conserva las decisiones de autorización |
 | Relación | Continúa TASK-0047 tras la evaluación del propietario en CIRA Test. Conserva los objetivos y resultados previos de K y K2 |
 | Base de asignación | `fix/sec-01-r4-01-role-editor-preserve` en `a3bf7de`. Revisar el estado vigente al asumir la tarea |
 | Corrección obligatoria tras TASK-0047 | [Issue #2 · comentario 8181429392](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8181429392). Leer F–J antes de ejecutar. Sustituyen las referencias históricas de §2–3 y precisan los controles de integración y regresión |
-| Siguiente paso | Medición con el modelo real, sujeta a autorización del propietario. Alcance y retirada en [RESULTADOS](../../cira/task0048/RESULTADOS.md#autorizaciones-necesarias) |
+| Siguiente paso | Revisión del orquestador. Después, decisiones del propietario en [RESULTADOS](../../cira/task0048/RESULTADOS.md#autorizaciones-necesarias) |
 
 ## Especificación del encargo
 

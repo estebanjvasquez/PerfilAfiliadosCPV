@@ -3,21 +3,25 @@
 const CONOC = (() => { for (const n of ['Componer 2', 'Componer']) try { const j = $(n).first().json; if (j && j.conocimiento) return j.conocimiento; } catch (e) {} return { estado: 'sin_consulta', fragmentos: [] }; })();
 // Las fichas manuales del panel también se citan: mismo trato que un fragmento de la web.
 const FRAG = new Map([...(est.fuentes || []).flatMap((f) => f.puntos.map((p) => [String(p.id), { id: p.id, titulo: f.titulo, seccion: p.tema, texto: p.texto, url: ((f.enlaces || [])[0] || {}).url || null, publicado: null, comprobado: f.consultada }])), ...(CONOC.fragmentos || []).map((f) => [String(f.id), f])]);
-const NEUTRAS = new Set('SOBRE ENTRE DESDE HASTA PARA COMO CUANDO DONDE ESTA ESTE ESTOS ESTAS TAMBIEN ADEMAS PUEDE PUEDEN TIENE TIENEN SEGUN CAMARA EMPRESA EMPRESAS AFILIADA AFILIADAS AFILIADOS TODOS TODAS OTROS OTRAS MISMO MISMA FUERON FUERA SERIA CADA CUENTA'.split(' '));
+const NEUTRAS = new Set('SOBRE ENTRE DESDE HASTA PARA COMO CUANDO DONDE ESTA ESTE ESTOS ESTAS TAMBIEN ADEMAS PUEDE PUEDEN TIENE TIENEN SEGUN CAMARA EMPRESA EMPRESAS AFILIADA AFILIADAS AFILIADOS TODOS TODAS OTROS OTRAS MISMO MISMA FUERON FUERA SERIA CADA CUENTA PREVISTO PREVISTA TODAVIA PASADO PASADA AHORA FECHA CANTIDAD NUMERO TOTAL AUMENTO AUMENTARON CRECIO'.split(' '));
 const quitaT = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const raicesDe = (s) => quitaT(s).split(/[^A-Z0-9]+/).filter((w) => w.length >= 5 && !NEUTRAS.has(w)).map((w) => w.slice(0, 5));
 const numerosDe = (s) => (String(s).match(/\d+(?:[.,:]\d+)*/g) || []).map((x) => x.replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'));
 const LETRAS = { DOS: 2, TRES: 3, CUATRO: 4, CINCO: 5, SEIS: 6, SIETE: 7, OCHO: 8, NUEVE: 9, DIEZ: 10, ONCE: 11, DOCE: 12 };
 const MESES = 'ENERO FEBRERO MARZO ABRIL MAYO JUNIO JULIO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DICIEMBRE'.split(' ');
+const DIA = { MONDAY: 'LUNES', TUESDAY: 'MARTES', WEDNESDAY: 'MIERCOLES', THURSDAY: 'JUEVES', FRIDAY: 'VIERNES', SATURDAY: 'SABADO', SUNDAY: 'DOMINGO' };
 const MES_EN = 'JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER'.split(' ');
 // «No incluye», «no figura»: decir que la fuente no lo trae. Vale con la cita, salvo que la fuente sí traiga lo que se niega.
 const AUSENCIA = /\bNO (?:LA |LO |LOS |LAS |SE |ME |TE )?(?:INCLUYE|FIGURA|APARECE|ESTA|CONSTA|INDICA|MENCIONA|DICE|ENUMERA|NOMBRA|ESPECIFICA|INFORMA|PRECISA|DETALLA|TENGO|ENCUENTRO|INCLUDE|LIST|MENTION)[NS]?\b/;
 const HOY = pre.hoy || new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
 const EN_INGLES = /\b(the|what|when|who|which|how|does|need|can)\b/i.test(pre.chatInput) && !/[áéíóúñ¿]|\b(que|cual|como|para|quien)\b/i.test(pre.chatInput);
-function motivoSinRespaldo(texto, fs, enOtroIdioma) {
+function motivoSinRespaldo(dicho, fs, enOtroIdioma) {
+	// La fecha de hoy la recibe el modelo aparte: nombrarla no es un dato sin fuente.
+	const texto = dicho.replace(new RegExp(`${Number(HOY.slice(8))} de ${MESES[Number(HOY.slice(5, 7)) - 1]}(?: de ${HOY.slice(0, 4)})?`, 'i'), 'hoy');
 	const base = fs.map((f) => [f.titulo, f.seccion, f.texto, f.publicado].join(' ')).join(' \n ');
 	const B = quitaT(base), T = quitaT(texto);
-	const nb = numerosDe(base).map(Number), conteos = new Set(base.split(/[.;\n]/).map((o) => o.split(/,| y | e /).filter((x) => x.trim()).length).filter((n) => n > 1));
+	// La edad de algo se calcula con el año de hoy, que el modelo recibe aparte.
+	const nb = [...numerosDe(base).map(Number), ...(/\bANOS\b|\bYEARS\b/.test(T) ? [Number(HOY.slice(0, 4))] : [])], conteos = new Set(base.split(/[.;\n]/).map((o) => o.split(/,| y | e /).filter((x) => x.trim()).length).filter((n) => n > 1));
 	const deriva = (n) => nb.some((a, i) => nb.some((b, j) => i !== j && (a + b === n || a - b === n))) || conteos.has(n);
 	// Un porcentaje vale si sale de dos cifras citadas. Un número en letras que ya venía en la pregunta («los dos cursos») no es un dato nuevo.
 	const porcentajes = new Set((texto.match(/\d+(?:[.,]\d+)?(?= ?%)/g) || []).map((x) => Number(x.replace(',', '.')))), P = quitaT(pre.chatInput);
@@ -28,14 +32,14 @@ function motivoSinRespaldo(texto, fs, enOtroIdioma) {
 	if (ajeno !== undefined) return `cifra sin respaldo: ${ajeno}`;
 	if ((texto.match(/\d+:\d+/g) || []).some((h) => !base.includes(h))) return 'hora sin respaldo';
 	// Nombres propios que no están en lo citado ni en la pregunta.
-	const conocidos = B + ' ' + quitaT(pre.chatInput) + ' CIRA VENEZUELA ' + (enOtroIdioma ? ' CHAMBER FORUM FAIR PETROLEUM MEMBERS MEMBERSHIP BOARD STATE COURSE CHAPTER ' + MES_EN.filter((_, i) => B.includes(MESES[i])).join(' ') : '');
+	const conocidos = B + ' ' + quitaT(pre.chatInput) + ' CIRA VENEZUELA ' + (enOtroIdioma ? ' CHAMBER FORUM FAIR PETROLEUM MEMBERS MEMBERSHIP BOARD STATE COURSE CHAPTER ' + [...MES_EN.filter((_, i) => B.includes(MESES[i])), ...Object.keys(DIA).filter((d) => B.includes(DIA[d]))].join(' ') : '');
 	const nombre = (texto.match(/(?<=[\p{L}\d,;] )\p{Lu}[\p{L}]{3,}/gu) || []).find((w) => !conocidos.includes(quitaT(w)));
 	if (nombre) return `nombre sin respaldo: ${nombre}`;
 	const aus = T.match(AUSENCIA);
 	if (aus) {
 		// Lo negado no puede estar en la fuente: «no incluye Falcón» cuando sí lo incluye.
 		const negado = quitaT(texto).slice(aus.index + aus[0].length).split(/[.;]/)[0].split(/[^A-Z0-9]+/).filter((w) => w.length >= 4 && !NEUTRAS.has(w));
-		if (negado.length && negado.every((w) => B.includes(w.slice(0, 6)))) return 'niega algo que la fuente sí dice';
+		if (negado.length && negado.every((w) => B.includes(w.slice(0, 6))) && !B.split(/[.;\n]/).some((o) => /\b(NO|NI|SIN)\b/.test(o) && negado.some((w) => o.includes(w.slice(0, 6))))) return 'niega algo que la fuente sí dice';
 		return null;
 	}
 	const futura = [...T.matchAll(/(\d{1,2}) DE ([A-Z]+) DE (\d{4})/g)].some((m) => MESES.includes(m[2]) && `${m[3]}-${String(MESES.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` > HOY);
@@ -61,7 +65,8 @@ function documental(it) {
 	const buenas = [], malas = [];
 	for (const p of pares.slice(0, 12)) {
 		const texto = p.texto.replace(/https?:\/\/\S+/g, '').replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim();
-		const refs = textos(p.refs).map(String), fs = refs.map((r) => FRAG.get(r)).filter(Boolean);
+		// El modelo a veces copia mal la huella del id: vale el fragmento de esa misma sección entregado en este turno. La frase se comprueba igual.
+		const refs = textos(p.refs).map(String).map((r) => (FRAG.has(r) ? r : [...FRAG.keys()].find((k) => /-/.test(r) && k.replace(/-[^-]*$/, '') === r.replace(/-[^-]*$/, '')) || r)), fs = refs.map((r) => FRAG.get(r)).filter(Boolean);
 		const motivo = !texto ? 'vacía' : !fs.length || fs.length < refs.length ? 'cita que no se entregó' : motivoSinRespaldo(texto, fs, EN_INGLES);
 		if (motivo) malas.push({ motivo }); else buenas.push({ texto, refs, fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null })) });
 	}
