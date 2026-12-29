@@ -2,7 +2,7 @@
 // se sigue con lo que sí consta. La tabla solo sale si se pide comparar; una pregunta corta sobre lo ya comparado no la repite.
 const CRITERIOS = [
 	[/\b(COBR(?!E\b(?! (?:MENOS|MAS|BARATO|POCO)))|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|COSTE|TARIFA|CHEAP|PRICE)/, 'No tengo los precios de estas empresas', 'Pídeles cotización con el mismo alcance y así podrás compararlas.'],
-	[/\b(REPUTACI|CONFIAB|RECOMEND|FAMA|OPINION|VALORACI|SERIAS?\b|RELIAB)/, 'No tengo datos de la reputación de estas empresas', 'Para decidir, pídeles referencias de trabajos parecidos al tuyo.'],
+	[/\b(REPUTACI|CONFIAB|RECOMEND|FAMA|OPINION|VALORACI|QUE TAN BUEN[AO]S?|(?:ES|SON) BUEN[AO]S?\b|HOW GOOD|SERIAS?\b|RELIAB)/, 'No tengo datos de la reputación de estas empresas', 'Para decidir, pídeles referencias de trabajos parecidos al tuyo.'],
 	[/\b(ATIEND|ATENCI|CALIDAD|QUALITY)/, 'No tengo información sobre la calidad del servicio o la atención de estas empresas', 'Para decidir, pídeles referencias de clientes.'],
 	[/\b(DISPONIB|RAPID|PLAZO|ENTREGA)/, 'No tengo datos de disponibilidad ni de plazos de estas empresas', 'Pregúntales por la fecha en que podrían atenderte.'],
 	[/\b(MEJOR|BEST|CONVIENE)/, 'No tengo valoraciones para decirte cuál es mejor', 'Para decidir, pídeles cotización y referencias.'],
@@ -10,6 +10,7 @@ const CRITERIOS = [
 /** Dato que ninguna ficha trae y se preguntó sobre UNA empresa abierta: se dice antes de mostrarla. */
 function criterioFicha(mensaje) {
 	const dicho = String(mensaje || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); if (/\[ID \d+\]/.test(dicho)) return '';
+	if (/[?]/.test(dicho) && /\b(SUBCONTRAT|(SON|ES|TIENEN?|EQUIPOS?|PERSONAL|FLOTA) PROPI[AO]S?)/.test(dicho)) return parrafo('Su perfil no indica si trabaja con equipos y personal propios o los subcontrata: pregúntaselo al contactarla.');
 	const c = /[?]/.test(dicho) ? CRITERIOS.slice(0, 4).find(([re]) => re.test(dicho)) : null;
 	return c ? parrafo(c[1].replace('estas empresas', 'esta empresa') + ': su perfil no trae ese dato. ' + c[2].replace('Pídeles', 'Pídele').replace('pídeles', 'pídele').replace(' con el mismo alcance y así podrás compararlas', '').replace('Pregúntales', 'Pregúntale').replace('podrían', 'podría')) : '';
 }
@@ -31,6 +32,7 @@ function elegirHtml(cmp) {
 		if (p.lugar && !p.pruebas.length && !p.obra) h.push(T('Ninguna de las ' + n + ' tiene su sede ahí. Sus sedes: ', 'None of the ' + n + ' is based there. Their locations: ') + xs.map((x) => negra(x) + ', ' + esc(x.sede && titulo(x.sede) || T('no la indica', 'not listed'))).join('; ') + '.');
 		else h.push(T(n === 1 ? 'No lo encontré en su perfil.' : 'No lo encontré en ninguno de los ' + n + ' perfiles.', 'I did not find it in ' + (n === 1 ? 'its profile.' : 'any of the ' + n + ' profiles.')) + (cmp.actividad && xs.some((x) => x.declara.length) ? T(' Lo que declaran: ', ' What they list: ') + xs.filter((x) => x.declara.length).map((x) => negra(x) + ' «' + esc(leve(x.declara[0])) + '»').join('; ') + '.' : ''));
 	});
+	if (cmp.eleccion.donde) for (const x of buenas) if (x.sede) h.push(negra(x) + T(' tiene su sede en ', ' is based in ') + esc(titulo(x.sede)) + '.');
 	// «¿Qué otra cosa vende?»: su catálogo, aparte de lo que ya se buscaba.
 	if (cmp.eleccion.catalogo) for (const x of buenas) { const mas = (x.catalogo || []).filter((s) => !x.declara.includes(s)).slice(0, 8); h.push(mas.length ? T('Además de lo que buscabas, ' + negra(x) + ' declara: ', 'Besides what you asked for, ' + negra(x) + ' lists: ') + mas.map((s) => '«' + esc(leve(s)) + '»').join(', ') + '.' : T('En su perfil no declara nada más.', 'Its profile lists nothing else.')); }
 	requisitos.forEach((r, i) => {

@@ -3,7 +3,7 @@
 const PLUS = { construye: /\b(CONSTRU[IYC][A-Z]*|BUILD(?:S|ING)?)\b/g, limpia: /\b(LIMPI[AE][A-Z]*|CLEAN(?:S|ING)?)\b/g, recarga: /\b(RECARG[A-Z]+|RELLEN[A-Z]+|REFILL[A-Z]*|RECHARG[A-Z]*)\b/g, transporta: /\b(TRANSPORT[AE][A-Z]*|TRASLAD[AE][A-Z]*)\b/g, inspecciona: /\b(INSPECCION[A-Z]*|INSPECT[A-Z]*)\b/g };
 /** Cómo consta cada acción en un catálogo. */
 const CONSTA = { vende: 'VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA', repara: 'REPAR|MANTEN|REHABIL', alquila: 'ALQUIL|ARREND|RENTAL', fabrica: 'FABRIC|MANUFACT', instala: 'INSTAL|MONTAJE', construye: 'CONSTRU', limpia: 'LIMPI', recarga: 'RECARG|RELLEN', transporta: 'TRANSP|TRASLAD', inspecciona: 'INSPEC' };
-const RELLENO = /^(CUAL(ES)?|QUIEN(ES)?|QUE|WHICH|ONES?|THEM|THOSE|THESE|THAT|DOES|HAVE|HAS|ALGUN[AO]S?|NINGUN[AO]|ES[AO]S?|EST[AEO]S?|ESTAN|ESTEN|ELL[AO]S|AMBAS|AMBOS|TODAS|DOS|TRES|CUATRO|CINCO|TIENEN?|TENGAN?|HACEN?|HAGAN?|PUEDEN?|PODRIAN?|SIRVEN?|SEDE|UBICAD[AO]S?|QUEDAN?|EMPRESAS?|OFRECEN?|DECLARAN?|DICEN?|TRABAJAN?|SERVICIOS?|MISM[AO]S?|TAMBIEN|ADEMAS|ENTONCES|VOLVI|BUENO|GRACIAS|SOLO|SOLAMENTE|UNICAMENTE|CON|PARA|POR|DEL|LAS|LOS|UNA|UNO|HAY|SON|FROM|WITH|THE|ARE|LOCATED|BASED|CITY|CIUDAD|ESTADO|OPERANDO|OPERAN|SIGUEN|HOY|ACTUALMENTE|PRODUCTOS?|EQUIPOS?|ELLA|TIPO|OTR[AO]S?|DIME|MUESTRAME|QUIERO|VER)$/;
+const RELLENO = /^(CUAL(ES)?|QUIEN(ES)?|QUE|WHICH|ONES?|THEM|THOSE|THESE|THAT|DOES|HAVE|HAS|ALGUN[AO]S?|NINGUN[AO]|ES[AO]S?|EST[AEO]S?|ESTAN|ESTEN|ELL[AO]S|AMBAS|AMBOS|TODAS|DOS|TRES|CUATRO|CINCO|TIENEN?|TENGAN?|HACEN?|HAGAN?|PUEDEN?|PODRIAN?|SIRVEN?|SEDE|UBICAD[AO]S?|QUEDAN?|EMPRESAS?|OFRECEN?|DECLARAN?|DICEN?|TRABAJAN?|SERVICIOS?|MISM[AO]S?|TAMBIEN|ADEMAS|ENTONCES|VOLVI|BUENO|GRACIAS|SOLO|SOLAMENTE|UNICAMENTE|CON|PARA|POR|DEL|LAS|LOS|UNA|UNO|HAY|SON|FROM|WITH|THE|ARE|LOCATED|BASED|CITY|CIUDAD|ESTADO|OPERANDO|OPERAN|SIGUEN|HOY|ACTUALMENTE|PRODUCTOS?|EQUIPOS?|ELLA|TIPO|OTR[AO]S?|DIME|DONDE|WHERE|MUESTRAME|QUIERO|VER)$/;
 /** Comparar, valorar o medir no es elegir por una condición que conste. */
 const NO_ELIGE = /\b(COMPAR|DIFERENC|VERSUS|MEJOR|PEOR|MAS|MENOS|BEST|RECOMIEND|CONVIENE|ELIG|PRIMERA|SEGUNDA|TERCERA|ULTIMA|DATOS|FICHA|PERFIL|CONTACTO|TELEFONO|CORREO|RIF)/;
 /** «¿En qué ciudad está?» justo después de hablar de una empresa: es esa, no hace falta preguntar cuál. */
@@ -36,7 +36,7 @@ function leerEleccion(it, mensaje, st) {
 	const una = Number.isInteger(e.posicion_tarjeta) ? e.posicion_tarjeta : ts.length === 1 ? 1 : null; if (una && m.split(' ').length <= 12 && /\b(QUE (ANO|FECHA)|CUANDO|WHAT YEAR|WHEN)\b/.test(m) && /\b(TRABAJ|PROYECT|OBRA|EXPERIENCI|CONTRAT|HICIERON|HIZO|WORK|PROJECT|JOB)/.test(m)) return { partes: [], requisitos: [], reciente: true, pos: [una] };
 	// «¿Esa tiene contrato vigente?»: una condición sobre la empresa abierta; repetir la ficha no la contesta.
 	const sola = !cual && Number.isInteger(e.posicion_tarjeta) && familias.length && /[?¿]/.test(mensaje) && m.split(' ').length <= 12 ? [e.posicion_tarjeta] : null;
-	if (!sola && NO_ELIGE.test(m) || !(sola || it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || esas && familias.length || de && m.split(' ').length <= 6))) return null;
+	if (!sola && NO_ELIGE.test(m) || !(sola || it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || esas && familias.length || de && m.split(' ').length <= (/\b(DONDE|WHERE)\b/.test(m) ? 9 : 6)))) return null;
 	const objeto = quitaTildes((st.busqueda || {}).actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, ''));
 	const partes = m.split(/ (?:Y|AND) (?=(?:CUAL|QUIEN|WHICH))/).map((p, i) => {
 		let resto = p.replace(/\b(HECHO|HECHAS?|OBRAS?|TRABAJ(OS?|AD[AO]S?)|PROYECTOS?|EJECUTAD[AO]S?|REALIZAD[AO]S?|EXPERIENCIAS?|HAN|HA)\b/g, ' '), accion = false; const pruebas = [], obra = resto !== p;
@@ -50,5 +50,5 @@ function leerEleccion(it, mensaje, st) {
 	const requisitos = familias.map((F, i) => { const d = [...m.matchAll(F.re)][0], v = d.slice(1).find(Boolean) || d[0].trim(); return { id: 'r' + (61 + i), campo: F.campo, valores: [F.valor(v)], dicho: v.toLowerCase(), modo: 'obligatorio', estricto: false }; });
 	if (!partes.length && !requisitos.length) return null;
 	const pos = sola || varias || (Array.isArray(it.comparar) ? it.comparar : ts.slice(0, 8).map((_, i) => i + 1));
-	return { partes, requisitos, pos };
+	return { partes, requisitos, pos, donde: de && /\b(DONDE|WHERE)\b/.test(m) }; // «¿y la que las fabrica dónde está?»: quién y su sede
 }
