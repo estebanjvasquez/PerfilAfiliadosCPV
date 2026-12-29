@@ -447,6 +447,9 @@ function documental(it) {
 		if (!texto || !fs.length) { malas.push(texto ? 'cita que no se entregó' : 'vacía'); continue; }
 		const prueba = R.comprueba(cuerpo, fs, previo);
 		if (prueba) { previo = prueba.suj || previo; pon({ texto, fs: [...prueba] }); continue; }
+		// «… que la primera, que se realizó en 1986»: si solo falla el inciso final, se publica lo demás.
+		const sinInciso = cuerpo.replace(/,\s*(?:que|la cual|el cual|which)\s[^,.;]+(?=[.;]?$)/i, ''), pi = sinInciso !== cuerpo && R.comprueba(sinInciso, fs, previo);
+		if (pi) { previo = pi.suj || previo; pon({ texto: sinInciso, fs: [...pi] }); continue; }
 		const ps = R.pasajes(cuerpo, fs); if (!ps.length) { malas.push('sin respaldo en lo citado'); continue; }
 		validacion.corregidos.push('frase no comprobable: se cita la fuente'); for (const x of ps) if (!citas.some((c) => c.o === x.o)) { citas.push(x); buenas.push({ cita: x }); }
 	}
