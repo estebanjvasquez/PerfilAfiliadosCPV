@@ -45,7 +45,9 @@
 		const COMUN_ = /^(PETRO|CRUDO|VENEZ|NACIO|INDUS|MATER|PRODU)/, cosas2 = (t) => [...new Set(cosas(t).filter((w) => !COMUN_.test(w)))], frases_ = [...String(B.actividad || '').split(/[()]/), ...(B.exactos || [])].map(cosas2).filter((k) => k.length), pedido_ = frases_[0] || [];
 		const formas = frases_.filter((k) => k.length > 1 || !pedido_.includes(k[0])), nombra = (t) => { const c = cosas2(t); return formas.some((k) => k.every((w) => c.includes(w))); };
 		if (pedido_.length > 1 && rows.some((x) => x.grupo !== 'experiencia' && entradasDe(x).some((e) => nombra(e[1])))) for (const x of rows) if (x.grupo === 'experiencia') { const fs = (x.experiencias_relacionadas || []).map((e) => String(e.fragmento || e.texto || '')).filter(Boolean); if (fs.length && fs.every((f) => f.length < 270 && !nombra(f))) veredicto.get(x).sobra = true; }
-		const enLugar = (B.lugares || []).filter((l) => l.relacion === 'sin_precisar').map((l) => Q(l.texto).replace(/^(EL )?ESTADO /, '')), lejos = (x) => (enLugar.length && ![x.state_name, x.city_name].some((s) => enLugar.includes(Q(s))) ? 1 : 0), hace = activos.findIndex((r) => r.campo === 'accion'), noHace = (x) => (hace >= 0 && veredicto.get(x).ev[hace].estado !== 'confirmado' ? 1 : 0);
+		const enLugar = (B.lugares || []).filter((l) => l.relacion === 'sin_precisar').map((l) => Q(l.texto).replace(/^(EL )?ESTADO /, '')), lejos = (x) => (enLugar.length && ![x.state_name, x.city_name].some((s) => enLugar.includes(Q(s))) ? 1 : 0), hace = activos.findIndex((r) => r.campo === 'accion'), noHace = (x) => (hace >= 0 && veredicto.get(x).ev[hace].estado !== 'confirmado' ? 1 : 0), tipoCliente = activos.findIndex((r) => r.campo === 'clientela' && r.tipo), sinTipo = (x) => (tipoCliente >= 0 && !veredicto.get(x).ev[tipoCliente].exacta ? 1 : 0);
+		// «Se alquilan camiones de vacío»: primero quien declara el alquiler, también entre las ofertas más generales.
+		const labora = ['vende', 'repara', 'alquila', 'fabrica', 'instala', 'transporta'].includes(B.relacion) ? new Map(rows.map((x) => [x, probar(x, { id: 'rel', campo: 'accion', valores: [B.relacion] }).estado === 'confirmado' ? 0 : 1])) : null, noLabora = (x) => (labora && x._c === 'g' ? labora.get(x) : 0);
 		const revisadas = rows.length, fuera = [], ORDEN = { r: 0, e: 1, g: 2, a: 3 };
 		// Ampliar (tras decir que sí) deja pasar lo no confirmado, nunca lo contradicho.
 		rows = rows.filter((x) => {
@@ -56,7 +58,7 @@
 			fuera.push({ id: Number(x.id), motivo, evidencias: d.ev.filter((e) => e.estado !== 'confirmado') }); viol.push({ id: x.id, v: 'requisito_' + motivo });
 			return false;
 		});
-		if (activos.length || enLugar.length) rows = rows.map((x, i) => [x, i]).sort((a, b) => (a[0].grupo === 'experiencia') - (b[0].grupo === 'experiencia') || (ORDEN[a[0]._c] || 0) - (ORDEN[b[0]._c] || 0) || (veredicto.get(a[0]).coincidencia !== 'completa') - (veredicto.get(b[0]).coincidencia !== 'completa') || noHace(a[0]) - noHace(b[0]) || lejos(a[0]) - lejos(b[0]) || a[1] - b[1]).map((p) => p[0]);
+		if (activos.length || enLugar.length || labora) rows = rows.map((x, i) => [x, i]).sort((a, b) => (a[0].grupo === 'experiencia') - (b[0].grupo === 'experiencia') || (ORDEN[a[0]._c] || 0) - (ORDEN[b[0]._c] || 0) || (veredicto.get(a[0]).coincidencia !== 'completa') - (veredicto.get(b[0]).coincidencia !== 'completa') || sinTipo(a[0]) - sinTipo(b[0]) || noHace(a[0]) - noHace(b[0]) || noLabora(a[0]) - noLabora(b[0]) || lejos(a[0]) - lejos(b[0]) || a[1] - b[1]).map((p) => p[0]);
 		for (const x of rows) x._ev = veredicto.get(x).ev;
 		if (matiz && rows.length < revisadas) {
 			const n = (k, exp) => rows.filter((x) => k.includes(x._c) && (x.grupo === 'experiencia') === !!exp).length;
@@ -69,7 +71,7 @@
 		const cuenta = (i, e) => rows.filter((x) => veredicto.get(x).ev[i].estado === e).length;
 		dictamen = {
 			version: 'cira-dictamen-1', revisadas, tope: (Array.isArray(body) ? body : body.resultados || []).length >= (c.args.limit || 60),
-			requisitos: activos.map((r, i) => ({ id: r.id, campo: r.campo, valores: r.valores, dicho: r.dicho, modo: r.modo, estricto: r.estricto, callado: callado(r), en_objeto: enObjeto(r), confirmadas: cuenta(i, 'confirmado'), sin_dato: cuenta(i, 'sin_dato'), por_aclarar: cuenta(i, 'pendiente_aclaracion') })),
+			requisitos: activos.map((r, i) => ({ id: r.id, campo: r.campo, valores: r.valores, dicho: r.dicho, modo: r.modo, estricto: r.estricto, callado: callado(r), en_objeto: enObjeto(r), ...(r.tipo ? { tipo: r.tipo, exactas: rows.filter((x) => veredicto.get(x).ev[i].exacta).length } : {}), confirmadas: cuenta(i, 'confirmado'), sin_dato: cuenta(i, 'sin_dato'), por_aclarar: cuenta(i, 'pendiente_aclaracion') })),
 			etiquetas: [...etiquetas].map(([nombre, s]) => ({ nombre, n: s.size })).sort((a, b) => b.n - a.n).slice(0, 2),
 			empresas: rows.map((x) => ({ id: Number(x.id), coincidencia: veredicto.get(x).coincidencia, evidencias: veredicto.get(x).ev })), descartadas: fuera,
 		};

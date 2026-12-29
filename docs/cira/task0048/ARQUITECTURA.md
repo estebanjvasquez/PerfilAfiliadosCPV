@@ -37,6 +37,8 @@ flowchart TD
 - **El estado** se guarda justo después de responder. Si el turno siguiente llega antes, espera a que esté escrito: la página envía el número de turno y el flujo lo compara.
 - **Turnos sin buscador.** Si no hay que buscar empresas, «Compilar» termina la respuesta y no se pasa por los nodos siguientes.
 - **Llamada colgada.** El modelo tiene 7 segundos. Si no contesta, la llamada se corta y se repite, hasta tres intentos. K2 esperaría hasta 30 s.
+- **Rechazo del servidor.** Si la petición se rechaza de inmediato (502, 503 o 504), la página la repite una vez.
+- **Fragmentos vecinos.** De las tres páginas que mejor responden se entregan también hasta cuatro secciones hermanas, para no contestar con media página.
 
 ## Variantes medidas
 

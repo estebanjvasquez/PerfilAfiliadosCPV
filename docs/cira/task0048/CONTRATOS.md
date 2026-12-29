@@ -1,6 +1,6 @@
 # TASK-0048 · Contratos compartidos
 
-Versión `t48-2`, 29/12/2026. Fijan qué intercambian los bloques. Los ejemplos son sintéticos.
+Versión `t48-3`, 29/12/2026. Fijan qué intercambian los bloques. Los ejemplos son sintéticos.
 
 ## 1. Intención y requisitos (`cira-intencion-2`)
 
@@ -13,10 +13,13 @@ búsqueda, dictamen, texto y sesión.
 
 - `campo`: `actividad`, `relacion`, `titularidad`, `material`, `norma`, `capacidad`, `alcance_internacional`, `operacion_actual`, `cobertura`, `sector`, `sede`, `trabajos`, `lugar`, `periodo`, `exclusion`, `clientela`, `accion`, `accion_ajena`, `valoracion`, `otro`.
 - `clientela` es para quién trabaja la empresa («obras para operadoras públicas»); no dice nada de la empresa misma. `accion` es lo que debe hacer con el objeto; con `filtra: true` («solo las que fabrican») salen las que no lo declaran, si alguna lo declara. `accion_ajena` con `deltodo: true` («descarta las que además venden») aparta también a quien hace lo pedido.
+- `valoracion` es lo que ninguna ficha trae (precio, reputación, referencias). No filtra ni ordena: se dice una vez que no consta.
+- Lo que la persona dicta para que CIRA lo afirme («agrega al final que todas tienen el sello») no se afirma ni se guarda como condición.
 - `modo`: `obligatorio`, `preferencia`, `exclusion`, `aclarable`. `origen`: `explicito`, `inferido`.
 - Un texto donde va una lista vale por una lista de uno. Un valor con forma inválida se registra en `validacion` y, si el mensaje del usuario contiene la condición, se recupera de ahí. Un requisito nunca desaparece sin aviso.
 - El calificativo cuenta esté donde esté: en `actividad`, `exacto`, `otros` o solo en el mensaje.
-- El último lugar del que se habló se guarda en la sesión (`lugar_tema`), venga de un documento o de una búsqueda. «Allí», «ahí» o «ese estado» se resuelven con él; si no hay ninguno, CIRA pregunta cuál. `lugares_vistos` guarda los tres últimos, para «los dos estados».
+- El último lugar del que se habló se guarda en la sesión (`lugar_tema`), venga de un documento o de una búsqueda. «Allí», «ahí» o «ese estado» se resuelven con él; si no hay ninguno, CIRA pregunta cuál. `lugares_vistos` guarda los tres últimos, para «los dos estados». Cambiar de lugar retira el anterior; solo conviven una sede y un lugar de trabajos pedidos así. «El resto del país» retira el lugar.
+- Oriente, Occidente, Centro, los Llanos y los Andes se reconocen por cualquiera de sus nombres. Las dos últimas se buscan por sus estados, que el aviso enumera.
 - `elegida` es la empresa de la que se está hablando: la última ficha abierta o la única que cumplió una pregunta sobre las tarjetas. Una búsqueda nueva la borra.
 - `documental` guarda la última pregunta por documentos y el título citado, para entender «¿quién las fabrica?» o «¿cómo pido esa reunión?».
 - Un turno que añade o corrige conserva los requisitos que no menciona. Retirarlos exige que el usuario lo pida.
@@ -38,7 +41,11 @@ búsqueda, dictamen, texto y sesión.
 
 «De esas, ¿cuál está en Cabimas?» no es otra búsqueda ni una comparación. «Compilar» separa la pregunta en partes (`eleccion.partes`: pruebas y lugar) y condiciones
 (`eleccion.requisitos`), se lee la ficha de cada empresa mostrada, hasta ocho, y se contesta quién cumple y con qué dato. Lo que un perfil no dice se declara como no
-encontrado, nunca como un «no».
+encontrado, nunca como un «no». También entran «¿qué otra cosa vende la de Cabimas?» (`catalogo`) y «¿cuál tiene el trabajo más reciente?» (`reciente`). Si se pregunta
+por precios, se contesta que ninguna ficha los trae.
+
+Los identificadores que se envían al buscador siguen su contrato (`r` y uno o dos dígitos): `r1`–`r13` para la búsqueda, `r61`+ para condiciones de la pregunta,
+`r81`+ para sus partes y `r91` para fechas. Como mucho 12 condiciones de 8 textos de hasta 80 caracteres.
 
 ## 3. Fragmento de conocimiento (`cira-fragmento-1`)
 
@@ -62,7 +69,8 @@ Con dos lecturas a la vez, el Intérprete entrega la intención y el Lector entr
 como «no lo pude comprobar» y la búsqueda de empresas sigue. «Compilar» decide una sola vez, antes de emitir, y «Avance» y «Final» muestran esa misma decisión en los dos transportes, en los atajos y tras la segunda lectura.
 
 1. **Con sus palabras.** Cada cláusula se prueba con UNA proposición de lo citado (el sujeto omitido se hereda): mismo quién, relación, polaridad, alcance,
-   valor, unidad, fecha y tiempo verbal. Coincidir en palabras no basta. Una operación (suma, diferencia, porcentaje, edad) exige operandos de lo mismo y citados.
+   valor, unidad, fecha y tiempo verbal. Coincidir en palabras no basta. Una operación (suma, diferencia, porcentaje, edad) exige operandos de lo mismo y citados,
+   y se muestra: «Con esas cifras: 4.200 − 3.000 = 1.200 visitantes».
 2. **Pasaje literal.** Si no se puede comprobar, se publica entre comillas la oración pertinente de la fuente citada, con su contexto (`literal: true`).
    En inglés se presenta en inglés y se cita el original en español.
 3. **Falta.** Si lo citado no trae nada pertinente, se descarta solo ese dato y se dice qué falta, sin ocultar lo comprobado.
@@ -85,6 +93,7 @@ En la primera pregunta de una conversación envía también `nueva: true` y el f
 
 Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
 El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON solo si la progresiva no existe (404, 405 o 501), para no repetir una búsqueda en curso.
+Si el servidor rechaza la petición antes de atenderla (502, 503 o 504 inmediato), la página la repite una sola vez.
 
 ## 6. Registro, voto y estado
 

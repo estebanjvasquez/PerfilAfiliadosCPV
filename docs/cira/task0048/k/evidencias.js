@@ -57,9 +57,10 @@ function probador(actividad, docs, relacion) {
 		// Para quién trabaja: lo dicen sus servicios o sus obras, nunca que ella misma sea operadora.
 		clientela: (x, r) => {
 			const re = r.valores[0] === 'PDVSA' ? /\bPDVSA\b/ : r.valores[0] === 'empresas mixtas' ? /\bEMPRESAS? MIXTAS?\b/ : /\bOPERADORAS?\b(?! DE )|\bPDVSA\b|\bEMPRESAS? MIXTAS?\b/;
-			for (const [f, t] of entradas(x)) if (f !== 'sector' && !/^OPERADOR/.test(Q(t)) && re.test(Q(t))) return si(f, t);
-			for (const t of trabajos(x)) if (re.test(Q(t.texto))) return si('experiencia', t.texto, { fecha: t.fecha || null });
-			return nada;
+			const dichas = [...entradas(x).filter(([f, t]) => f !== 'sector' && !/^OPERADOR/.test(Q(t))).map(([f, t]) => [f, t]), ...trabajos(x).map((t) => ['experiencia', t.texto, t.fecha])].filter(([, t]) => re.test(Q(t)));
+			// «Una operadora privada»: vale más quien lo dice así que quien solo dice «operadoras».
+			const justa = r.tipo && dichas.find(([, t]) => new RegExp(`\\b(OPERADORAS?|PETROLERAS)( PETROLERAS?)? ${r.tipo === 'privada' ? 'PRIVADAS?' : '(PUBLICAS?|ESTATAL(ES)?|DEL ESTADO)'}\\b`).test(Q(t)) || r.tipo === 'publica' && /\bPDVSA\b/.test(Q(t))), d = justa || dichas[0]; if (!d) return nada;
+			return si(d[0], d[1], { ...(d[0] === 'experiencia' ? { fecha: d[2] || null } : {}), ...(justa ? { exacta: true } : {}) });
 		},
 		// Acción rechazada («que no la venda»). «confirmado» = con ese objeto solo consta lo rechazado. Si también consta lo pedido, no estorba.
 		accion_ajena: (x, r) => {
