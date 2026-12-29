@@ -25,6 +25,15 @@ No cambia la tarea activa ni el propósito de ninguna tarea, y no asigna impleme
 ningún estado de abajo pasa por eso a APPROVED, DEPLOYED o CLOSED. El bloque de TASK-0013 de abajo es del 2026-11-06: los
 pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
+## 2026-12-29 · **TASK-0048** · CIRA K2 · Comprensión de intención, evidencia por requisito y streaming · **ASSIGNED** ← tarea activa
+
+| Campo | Valor |
+|---|---|
+| Archivo | [TASK-0048](tasks/0048-cira-k2-intencion-evidencia-streaming.md) |
+| Fuente y coordinación | [Issue #2 · comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Esteban encarga al orquestador coordinar a los agentes de desarrollo y la revisión por este canal |
+| Alcance | Candidato aislado y pruebas de intención, evidencia y respuesta. Preservar streaming, JSON, sesión, votos y evaluación. Aplican los gates de PROTOCOL.md |
+| Siguiente paso | El responsable de desarrollo congela las referencias K2 y CIRA Test, reproduce el caso de operadoras (39962) y comunica inicio y reparto en Issue #2 |
+
 ## 2026-12-28: **TASK-0047** — CIRA K2: qué prueba cada empresa, categorías superiores y ciudades excluidas — **K2 desplegado en CIRA Test (staging) el 2026-12-29** con autorización de Esteban; espera su prueba (fuente: chat, 2026-12-28 y 29)
 
 Una empresa con «Macho» o «Bola» (dentro de «Válvulas») no salía entre las que ofrecen válvulas. Corregido con la opción
