@@ -1,0 +1,43 @@
+// TASK-0048 · servicios simulados del banco: modelo (guion por mensaje), buscador, configuración, registro y votos en memoria.
+import { buscar, ficha } from './directorio.mjs';
+import { delModelo, delBuscador } from './ejecutor.mjs';
+
+/** Registro y votos con las mismas reglas que el Worker de referencia (86d8a46, src/search-feedback.ts). */
+export class Registro {
+	constructor() { this.filas = new Map(); this.votos = []; }
+	insertar(b) {
+		const id = b.id ?? this.filas.size + 1;
+		if (this.filas.has(id)) throw Object.assign(new Error('duplicate key value violates unique constraint "cira_search_log_pkey"'), { status: 500 });
+		this.filas.set(id, structuredClone(b)); return { ok: true, id };
+	}
+	votar(v) {
+		const f = this.filas.get(v.search_log_id);
+		if (!f) return { status: 404, ok: false, error: 'búsqueda no encontrada' };
+		if (v.empresa_id && !f.result_empresa_ids.includes(v.empresa_id)) return { status: 422, ok: false, error: 'la empresa no está en los resultados de esa búsqueda' };
+		this.votos.push(v); return { status: 200, ok: true };
+	}
+	/** CiraEvaluationService::claimableLog de 4ded44a. */
+	evaluable(log, sid) { const f = this.filas.get(log); return !!f && f.session_ref === sid; }
+}
+
+export function servicios({ modelo, empresas, fuentes = [], registro = new Registro(), barreras = {}, tablas = new Map(), extra = {} }) {
+	const llamadas = [];
+	const espera = async (n) => { if (barreras[n]) await barreras[n]; };
+	const mcp = async (c) => {
+		llamadas.push(c.params); await espera('buscador');
+		const { name, arguments: a } = c.params;
+		return delBuscador(name === 'get_empresa' ? ficha(a, empresas) : buscar(a, empresas));
+	};
+	return {
+		llamadas, registro, tablas,
+		'/v1/chat/completions': async (c) => { llamadas.push({ name: 'modelo', cuerpo: c }); await espera('modelo'); const r = modelo(c); return r && r.choices ? r : delModelo(r); },
+		'/mcp': mcp,
+		'/cira-config/reglas': async () => ({ texto: '', conocimiento: { version: 'sintetica', fuentes } }),
+		'/search-log': async (b) => { await espera('registro'); return registro.insertar(b); },
+		antesDeTabla: async ({ nodo }) => { await espera(nodo); },
+		...extra,
+	};
+}
+export const texto = (r) => String(r?.output ?? '').replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&aacute;/g, 'á').replace(/&eacute;/g, 'é').replace(/&iacute;/g, 'í').replace(/&oacute;/g, 'ó').replace(/&uacute;/g, 'ú').replace(/&ntilde;/g, 'ñ').replace(/&iquest;/g, '¿').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+export const tarjetas = (r) => [...new Set([...String(r?.output ?? '').matchAll(/\[ID (\d+)\]/g)].map((m) => Number(m[1])))];
+export const registroDe = (r) => Number((String(r?.output ?? '').match(/data-log="(\d+)"/) || [])[1] || 0);

@@ -1,0 +1,66 @@
+# TASK-0048 · Contratos compartidos
+
+Versión `t48-1`, 29/12/2026. Fijan qué intercambian los bloques. Los ejemplos son sintéticos.
+
+## 1. Intención y requisitos (`cira-intencion-2`)
+
+El modelo sigue devolviendo la salida compacta de K2. «Compilar» la expande, la valida y añade `requisitos`, que es lo que consumen
+búsqueda, dictamen, texto y sesión.
+
+```json
+{"id": "r2", "campo": "titularidad", "valor": "publica", "dicho": "públicas", "origen": "explicito", "modo": "obligatorio"}
+```
+
+- `campo`: `actividad`, `relacion`, `titularidad`, `material`, `norma`, `capacidad`, `alcance_internacional`, `operacion_actual`, `cobertura`, `sector`, `sede`, `trabajos`, `lugar`, `periodo`, `exclusion`, `otro`.
+- `modo`: `obligatorio`, `preferencia`, `exclusion`, `aclarable`. `origen`: `explicito`, `inferido`.
+- Un texto donde va una lista vale por una lista de uno. Un valor con forma inválida se registra en `validacion` y, si el mensaje del usuario contiene la condición, se recupera de ahí. Un requisito nunca desaparece sin aviso.
+- El calificativo cuenta esté donde esté: en `actividad`, `exacto`, `otros` o solo en el mensaje.
+- Un turno que añade o corrige conserva los requisitos que no menciona. Retirarlos exige que el usuario lo pida.
+
+## 2. Dictamen por empresa y requisito (`cira-dictamen-1`)
+
+```json
+{"id": 9001, "coincidencia": "parcial", "evidencias": [
+  {"requisito": "r1", "estado": "confirmado", "fuente": "servicio", "valor": "OPERADOR PRIVADO"},
+  {"requisito": "r2", "estado": "contradicho", "fuente": "servicio", "valor": "OPERADOR PRIVADO"}]}
+```
+
+- `estado`: `confirmado`, `contradicho`, `sin_dato`, `pendiente_aclaracion`, `fallo_tecnico`.
+- `coincidencia`: `completa` (todo lo obligatorio confirmado), `parcial` (algo `sin_dato`), `excluida` (algo contradicho).
+- Texto, cifras, tarjetas, registro y seguimiento leen este dictamen. Nadie vuelve a decidir por su cuenta.
+- Con «solo» o una negación, lo parcial no se muestra como resultado: se dice qué no se pudo confirmar y se pregunta si amplía.
+
+## 3. Fragmento de conocimiento (`cira-fragmento-1`)
+
+```json
+{"id": "d12.3-7f3a9c21", "origen": "web", "documento": 12, "titulo": "Capítulos", "seccion": "Carabobo", "texto": "…",
+ "url": "https://…", "publicado": "2026-01-15", "comprobado": "2026-12-29", "valido_hasta": null, "sensible": false}
+```
+
+- El identificador lleva la huella del texto: si el texto cambia, cambia el identificador. Una cita vieja nunca apunta a un texto nuevo.
+- Solo llegan fragmentos de fuentes autorizadas para respuestas, activas, publicadas y vigentes. El filtro está en la consulta, no en el prompt.
+- Las fichas manuales del panel llegan con la misma forma (`origen: "panel"`).
+
+## 4. Afirmaciones con respaldo
+
+El modelo entrega `afirmaciones: [["texto", ["id de fragmento"]]]`, `falta: ["qué dato no está"]` y, si lo recibido no basta, `consultar: ["…"]`.
+«Compilar» publica una afirmación solo si cada cita existe en lo entregado, sus cifras están en los fragmentos citados y sus palabras de contenido
+están respaldadas. Lo que no pasa se descarta y se dice que ese dato no está.
+
+## 5. Entrega (`cira-entrega-1`)
+
+La entrada JSON no cambia: `{output, type}`. La entrada progresiva envía una línea JSON por evento:
+
+| Evento | Cuándo | Contenido |
+|---|---|---|
+| `criterios` | Al compilar | Qué se va a consultar, sin cifras ni nombres de empresas |
+| `respuesta_documental` | Al validar las afirmaciones | Texto respaldado con sus citas |
+| `final` | Al terminar | El mismo objeto `{output, type}` que la entrada JSON |
+
+Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
+
+## 6. Registro, voto y estado
+
+- Cada turno tiene un número propio. Registrar dos veces el mismo turno no duplica. Si el número ya es de otro turno, se rechaza.
+- Un voto exige que la búsqueda exista y sea de la sesión que vota. Si aún no está registrada, la respuesta es «pendiente» y el cliente reintenta con límite; si no llega, muestra el error.
+- El estado se guarda antes de cerrar la respuesta: el turno siguiente siempre lo encuentra.

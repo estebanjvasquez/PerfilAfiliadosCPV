@@ -1,0 +1,84 @@
+{
+ "version": "t48-manifiesto-1",
+ "leido": "2026-12-29",
+ "flujos": {
+  "cira_test": {
+   "flujo": "zbVLoCdR09IA9yQK",
+   "version": "149cf292-a1f9-4980-977d-8e1c4a1265c3",
+   "actualizado": "2026-12-29T09:32:33.909Z",
+   "nodos": 27,
+   "entradas": [
+    {
+     "nodo": "Webhook",
+     "modo": "responseNode"
+    }
+   ],
+   "responde_por_partes": false,
+   "interprete": {
+    "tipo": "httpRequest",
+    "modelo": "gpt-6-luna",
+    "esfuerzo_declarado": "low"
+   },
+   "borradores": false,
+   "interruptores_de_prueba": false,
+   "registra_busquedas": true,
+   "despues_de_responder": [
+    "Guardar estado",
+    "Build Search Log",
+    "Build Log"
+   ],
+   "huellas": {
+    "Estado": "a1bc1d01b364b0c8",
+    "Compilar": "a345ae1b2b3416b0",
+    "Verificar": "fa0403718aed9d6a",
+    "Format Cards": "18bf03fcd7077340",
+    "Final": "e5fcd12cc83ba3be"
+   }
+  },
+  "k2": {
+   "flujo": "Ihf6jX1Dt8mIzYN4",
+   "version": "622ee15e-fbd0-486e-b79c-978d5b4e5b2b",
+   "actualizado": "2026-12-29T09:31:59.164Z",
+   "nodos": 24,
+   "entradas": [
+    {
+     "nodo": "Webhook",
+     "modo": "responseNode"
+    },
+    {
+     "nodo": "Webhook vivo",
+     "modo": "streaming"
+    }
+   ],
+   "responde_por_partes": true,
+   "interprete": {
+    "tipo": "agent",
+    "modelo": "gpt-6-luna",
+    "esfuerzo_declarado": "low",
+    "nota": "el nodo de n8n descarta este esfuerzo; el efectivo es el que el proveedor aplica por omisión"
+   },
+   "borradores": true,
+   "interruptores_de_prueba": true,
+   "registra_busquedas": false,
+   "despues_de_responder": [
+    "Guardar estado"
+   ],
+   "huellas": {
+    "Estado": "2376c30cb7cd4436",
+    "Compilar": "a345ae1b2b3416b0",
+    "Verificar": "9f1c28633258920d",
+    "Format Cards": "18bf03fcd7077340",
+    "Final": "f09aa4f4bfdb4ad8"
+   }
+  }
+ },
+ "codigo": {
+  "repositorio": "74017d5",
+  "buscador": "86d8a46 (desplegado d2a37660, según registros)",
+  "aplicacion": "4ded44a"
+ },
+ "datos": {
+  "empresas": 402,
+  "fuentes_del_panel": "3, todas en borrador: el candidato público no usa ninguna"
+ }
+}
