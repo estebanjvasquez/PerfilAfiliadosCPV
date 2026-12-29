@@ -170,18 +170,22 @@ const _corre = async (n, items, f) => { const r = await f(_de, { first: () => it
 ${partes.map(([n, c], i) => `const _p${i} = async ($, $input, $json) => { ${c}\n};`).join('\n')}
 ${cuerpo}`;
 	const cod = (n) => g(n).parameters.jsCode, quita = (...ns) => { for (const n of ns) { nodos.splice(nodos.findIndex((x) => x.name === n), 1); delete C[n]; } };
-	g('Compilar').parameters.jsCode = fusiona([['Compilar', cod('Compilar')], ['Avance', cod('Avance')]], ['Pre', 'Estado', 'Intérprete', 'Intérprete 2', 'Componer', 'Componer 2'],
-		"const _s = await _corre('Compilar', $input.all(), _p0), _a = _s[0].json.accion === 'conversar' || _s[0].json.accion === 'orientacion' && !_s[0].json.tool ? [] : await _corre('Avance', _s, _p1);\nif (_a.length) _s[0].json.avance = _a[0].json.evento;\nreturn _s;");
-	const buscaExpr = si.leftValue.replace(/^=\{\{|\}\}$/g, ''), ceroExpr = '$json.rows.length === 0';
-	g('Final').parameters.jsCode = fusiona([['Verificar', cod('Verificar')], ['Sin resultados', cod('Sin resultados')], ['Format Cards', cod('Format Cards')], ['Final', cod('Final')], ['Build Search Log', cod('Build Search Log')], ['Consulta documental', cod('Consulta documental')]], ['Pre', 'Estado', 'Compilar', 'Intérprete'],
+	// Se responde antes de guardar, como K2. El estado lleva la cuenta de turnos y el cliente dice cuántos recibió: si falta el último, se espera un instante y se relee.
+	const deEstado = 'estado: JSON.stringify(nuevo),', buscaExpr = si.leftValue.replace(/^=\{\{|\}\}$/g, ''), ceroExpr = '$json.rows.length === 0'; if (cod('Final').split(deEstado).length !== 2) throw new Error('Final: ' + deEstado);
+	const cierre = [['Final', cod('Final').replace(deEstado, 'estado: JSON.stringify({ ...nuevo, turnos: Math.max(pre.turno || 0, (previo.turnos || 0)) + 1 }),')], ['Build Search Log', cod('Build Search Log')], ['Consulta documental', cod('Consulta documental')]];
+	const cierra = (i) => `const _f = (await _corre('Final', _i, _p${i}))[0].json, _r = await _corre('Build Search Log', [{ json: {} }], _p${i + 1}), _q = await _corre('Consulta documental', [{ json: {} }], _p${i + 2}), _fin = { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.length ? _q[0].json : null, ids: (_n['Verificar'] ? _n['Verificar'][0].json.rows || [] : []).map((x) => Number(x.id)) };`;
+	// Lo que no necesita el buscador (documentos, aclaraciones, comparaciones) se termina aquí mismo: un salto menos antes de responder.
+	g('Compilar').parameters.jsCode = fusiona([['Compilar', cod('Compilar')], ['Avance', cod('Avance')], ...cierre], ['Pre', 'Estado', 'Intérprete', 'Intérprete 2', 'Componer', 'Componer 2'],
+		`const _s = await _corre('Compilar', $input.all(), _p0), _i = _s;
+if (!(($json) => (${buscaExpr}))(_s[0].json)) { ${cierra(2)} return [{ json: { ..._s[0].json, fin: _fin } }]; }
+const _a = await _corre('Avance', _s, _p1); if (_a.length) _s[0].json.avance = _a[0].json.evento;
+return _s;`);
+	g('Final').parameters.jsCode = fusiona([['Verificar', cod('Verificar')], ['Sin resultados', cod('Sin resultados')], ['Format Cards', cod('Format Cards')], ...cierre], ['Pre', 'Estado', 'Compilar', 'Intérprete'],
 		`let _i = $input.all(); const _hubo = (($json) => (${buscaExpr}))($('Compilar').first().json);
 if (_hubo) { _i = await _corre('Verificar', _i, _p0); const $json = _i[0].json; if (!$json.mensajeDirecto) _i = ${ceroExpr} ? await _corre('Sin resultados', _i, _p1) : await _corre('Format Cards', _i, _p2); }
-const _f = (await _corre('Final', _i, _p3))[0].json, _r = await _corre('Build Search Log', [{ json: {} }], _p4), _q = await _corre('Consulta documental', [{ json: {} }], _p5);
-return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.length ? _q[0].json : null, ids: (_n['Verificar'] ? _n['Verificar'][0].json.rows || [] : []).map((x) => Number(x.id)) } }];`);
+${cierra(3)}
+return [{ json: _fin }];`);
 	quita('Avance', 'Marca viva', 'Verificar', '¿Directo?', '¿Cero?', 'Sin resultados', 'Format Cards', 'Build Search Log', 'Consulta documental');
-	const cambiaFinal = (de, a) => { const j = g('Final').parameters; if (j.jsCode.split(de).length !== 2) throw new Error('Final: ' + de); j.jsCode = j.jsCode.replace(de, () => a); };
-	// Se responde antes de guardar, como K2. El estado lleva la cuenta de turnos y el cliente dice cuántos recibió: si falta el último, se espera un instante y se relee.
-	cambiaFinal('estado: JSON.stringify(nuevo),', "estado: JSON.stringify({ ...nuevo, turnos: Math.max(pre.turno || 0, (previo.turnos || 0)) + 1 }),");
 	const leer = g('Leer estado'); leer.executeOnce = true; leer.parameters.filters.conditions[0].keyValue = "={{ $('Pre').first().json.sessionId }}";
 	g('Log Search').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.registro) }}"; g('Registrar consulta').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.consulta) }}";
 	g('Enviar avance').parameters.responseBody = '={{ $json.avance }}';
@@ -197,11 +201,12 @@ return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.l
 	// Se saltó la lectura de documentos y hacía falta: se leen ahora y solo se llama al lector.
 	nodos.push(nodo('¿Faltan documentos?', 'if', 2.2, [880, 300], cond("={{ !$('Estado').first().json.doc && /\"tipo\"\\s*:\\s*\"institucional\"|\"(consultar|afirmaciones|falta)\"\\s*:\\s*\\[\\s*[^\\]\\s]/.test(String((($json.choices || [])[0] || { message: {} }).message.content || '')) }}")),
 		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', PREGUNTA, 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: doc(true) }), nodo('¿Leer?', 'if', 2.2, [945, 480], cond('={{ !$json.saltar }}')), dos);
+	for (const n of nodos) if (!/code$/.test(n.type)) n.parameters = JSON.parse(JSON.stringify(n.parameters).replaceAll("$('Final').first().json", "($('Compilar').first().json.fin || $('Final').first().json)"));
 	const FIN = a('Limpiar estados', '¿Refrescar?', '¿Registrar?', '¿Anotar?');
 	Object.assign(C, { 'Webhook vivo': { main: [a('Pre')] }, Pre: { main: [a('¿Sesión nueva?')] }, '¿Sesión nueva?': { main: [a('¿Reglas en memoria?'), a('Leer estado')] }, 'Leer estado': { main: [a('¿Al día?')] }, '¿Al día?': { main: [a('¿Reglas en memoria?'), a('Esperar')] }, Esperar: { main: [a('Leer estado')] },
 		'¿Inmediata?': { main: [a('Compilar'), a('¿Documentos?')] }, '¿Documentos?': { main: [a('Buscar conocimiento'), a('Intérprete')] }, Intérprete: { main: [a('¿Faltan documentos?')] }, '¿Faltan documentos?': { main: [a('Buscar conocimiento 2'), a('Compilar')] },
 		'Buscar conocimiento 2': { main: [a('Componer 2')] }, 'Componer 2': { main: [a('¿Leer?')] }, '¿Leer?': { main: [a('Intérprete 2'), a('Compilar')] }, 'Intérprete 2': { main: [a('Compilar')] },
-		Compilar: { main: [a('¿Avance?', '¿Buscar?')] }, '¿Avance?': { main: [a('Enviar avance')] }, 'Call MCP': { main: [a('Final')] }, Final: { main: [a('¿Vivo?')] }, Respond: { main: [a('Guardar estado')] }, 'Responder en vivo': { main: [a('Guardar estado')] }, 'Guardar estado': { main: [FIN] },
+		Compilar: { main: [a('¿Avance?', '¿Buscar?')] }, '¿Avance?': { main: [a('Enviar avance')] }, '¿Buscar?': { main: [a('Call MCP'), a('¿Vivo?')] }, 'Call MCP': { main: [a('Final')] }, Final: { main: [a('¿Vivo?')] }, Respond: { main: [a('Guardar estado')] }, 'Responder en vivo': { main: [a('Guardar estado')] }, 'Guardar estado': { main: [FIN] },
 		'¿Registrar?': { main: [a('Log Search')] }, '¿Anotar?': { main: [a('Registrar consulta')] } });
 	Object.assign(g('¿Faltan documentos?'), { executeOnce: true });
 }
