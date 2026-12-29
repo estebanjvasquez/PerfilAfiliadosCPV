@@ -31,9 +31,11 @@ function leerEleccion(it, mensaje, st) {
 	if (sede && catalogo && ts.length > 1) return { partes: [{ id: 'r81', pruebas: [], lugar: sede, obra: false, conObjeto: false }], requisitos: [], catalogo: true, pos: ts.slice(0, 8).map((_, i) => i + 1) };
 	// «¿Cuál tiene el trabajo más reciente?»: lo dicen las fechas de sus trabajos.
 	if (ts.length > 1 && /\b(MAS (RECIENTES?|NUEV[AO]S?)|ULTIM[AO]S? (TRABAJOS?|PROYECTOS?|OBRAS?)|MOST RECENT|LATEST)\b/.test(m) && /\b(TRABAJ|PROYECT|OBRA|EXPERIENCI|CONTRAT|WORK|PROJECT|JOB)/.test(m)) return { partes: [], requisitos: [], reciente: true, pos: varias || (Array.isArray(it.comparar) ? it.comparar : ts.slice(0, 8).map((_, i) => i + 1)) };
+	// «¿De qué año es ese trabajo?», con una tarjeta señalada o una sola: la fecha de su trabajo, no la ficha entera.
+	const una = Number.isInteger(e.posicion_tarjeta) ? e.posicion_tarjeta : ts.length === 1 ? 1 : null; if (una && m.split(' ').length <= 12 && /\b(QUE (ANO|FECHA)|CUANDO|WHAT YEAR|WHEN)\b/.test(m) && /\b(TRABAJ|PROYECT|OBRA|EXPERIENCI|CONTRAT|HICIERON|HIZO|WORK|PROJECT|JOB)/.test(m)) return { partes: [], requisitos: [], reciente: true, pos: [una] };
 	// «¿Esa tiene contrato vigente?»: una condición sobre la empresa abierta; repetir la ficha no la contesta.
 	const sola = !cual && Number.isInteger(e.posicion_tarjeta) && familias.length && /[?¿]/.test(mensaje) && m.split(' ').length <= 12 ? [e.posicion_tarjeta] : null;
-	if (!sola && NO_ELIGE.test(m) || !(sola || it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || de && m.split(' ').length <= 6))) return null;
+	if (!sola && NO_ELIGE.test(m) || !(sola || it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || esas && familias.length || de && m.split(' ').length <= 6))) return null;
 	const objeto = quitaTildes((st.busqueda || {}).actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, ''));
 	const partes = m.split(/ (?:Y|AND) (?=(?:CUAL|QUIEN|WHICH))/).map((p, i) => {
 		let resto = p.replace(/\b(HECHO|HECHAS?|OBRAS?|TRABAJ(OS?|AD[AO]S?)|PROYECTOS?|EJECUTAD[AO]S?|REALIZAD[AO]S?|EXPERIENCIAS?|HAN|HA)\b/g, ' '), accion = false; const pruebas = [], obra = resto !== p;

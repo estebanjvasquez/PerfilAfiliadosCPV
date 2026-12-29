@@ -6,7 +6,8 @@ const base = new Base(SINTETICOS), limpio = (s) => String(s).normalize('NFD').re
 const s = servicios({ empresas: [...OPERADORAS_12, ...EXTRA_OPERADORAS, ...GENERAL], modelo: () => { throw new Error('sin modelo'); } }), tic = (ms) => new Promise((r) => setTimeout(r, ms));
 // Entiende la pregunta con la función del Worker real (`gruposDe`: sinónimos, inglés) y selecciona como él: con sus pesos, hasta tres
 // fragmentos por documento y, si cubren menos de la mitad, los títulos. El índice de texto de PostgreSQL se imita por principio de palabra.
-const conocimiento = ({ consulta, previa, limite = 8 }) => { let gs = gruposDe(consulta); if (gs.length < 4 && previa) gs = [...gs, ...gruposDe(previa)].slice(0, 16);
+const conocimiento = ({ consulta, previa, limite = 8 }) => { const r = conocimiento1({ consulta, previa, limite }); return r.fragmentos.length || !previa || gruposDe(consulta).length < 4 ? r : conocimiento1({ consulta: previa, previa: null, limite }); };
+const conocimiento1 = ({ consulta, previa, limite = 8 }) => { let gs = gruposDe(consulta); if (gs.length < 4 && previa) gs = [...gs, ...gruposDe(previa)].slice(0, 16);
 	// Mismos pesos que la consulta real: lo escrito vale 1 y un equivalente 0,6; en el título, 1,6; lo que está en todas partes pesa poco; derivadas y
 	// erratas solo si lo escrito no aparece; y suma la mitad de lo que cubre la página entera.
 	const raiz = (x) => (x.length >= 5 ? x.slice(0, Math.max(5, x.length - 3)) : x), casa = (t, x) => t.some((y) => y === x || x.length >= 5 && y.startsWith(raiz(x))), trozos = (x) => limpio(x).split(/[^a-z0-9]+/), propios = gruposDe(consulta).length, n = {}, filas0 = hoy().flatMap((d) => d.secciones.map(([seccion, texto], i) => ({ d, seccion, texto, i, t: trozos([d.titulo, seccion, texto].join(' ')), tt: trozos([d.titulo, seccion].join(' ')), v: new Map() })));

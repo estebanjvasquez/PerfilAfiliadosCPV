@@ -424,8 +424,19 @@ function decirFalta(xs) {
 }
 /** «¿Cuántos visitantes más tuvo?», «¿cuánto sería el año?»: la frase no está escrita en ninguna parte, pero su cifra sale de las citadas. Se publica la
  *  operación con sus números, no la frase. Solo si la pregunta pide esa operación y hay una única forma de llegar a la cifra. */
-function cuentaDe(cuerpo, ps) {
+function cuentaDe(cuerpo, ps, fs = []) {
 	const R = RESPALDO, ns = (t) => R.leer(t).filter((x) => x.k === 'n'), P = R.llano(pre.chatInput), C = R.llano(cuerpo), fuente = ps.flatMap((x) => x.o.ks.filter((t) => t.k === 'n').map((t) => ({ t, x }))), hay = new Set(fuente.map((y) => y.t.v)), enP = new Set(ns(pre.chatInput).map((t) => t.v));
+	// El operando puede estar en otra oración de lo citado («480 unidades» en una, «10 % de descuento» en otra). Entonces la frase tiene que nombrarlo, o ser la
+	// única cifra con la que sale; y se cita también esa oración.
+	if (fs.length) {
+		const X = fs.map(R.fuente).flatMap((F) => F.os.map((o) => ({ F, o }))), T = X.flatMap((x) => x.o.ks.filter((t) => t.k === 'n').map((t) => ({ t, x }))), enC = new Set(ns(cuerpo).map((t) => t.v)), nv = [...new Set([...enC].filter((v) => !T.some((y) => y.t.v === v) && !enP.has(v)))], eq = (a, b) => Math.abs(a - b) < 0.005, cf = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+		if (nv.length === 1 && nv[0] > 0) {
+			const r = [], pc = (y) => y.t.u === '%' || /%/.test(String(y.t.raw)), agrega = (op, de, otras) => { if (!r.some((z) => z.op === op)) r.push({ op, de, otras }); };
+			for (const b of T.filter(pc)) if (b.t.v > 0 && b.t.v < 100 && /\b(DESCUENTO|REBAJA|DISCOUNT)/.test(R.llano(b.x.o.o))) for (const a of T) if (!pc(a) && enC.has(a.t.v) && eq(a.t.v * (1 - b.t.v / 100), nv[0])) agrega(`${cf(a.t.v)} − ${cf(b.t.v)} %`, a, [a.x, b.x]);
+			for (const m of X.filter((x) => /\b(LA MITAD|HALF)\b/.test(R.llano(x.o.o)))) if (/\b(MITAD|HALF)\b/.test(C)) for (const a of T) if (a.x.F.f === m.F.f && !pc(a) && eq(a.t.v / 2, nv[0])) agrega(`${cf(a.t.v)} ÷ 2`, a, [a.x, m]);
+			if (r.length === 1) { const { op, de: a, otras } = r[0], fr = String(a.x.o.o), en = fr.toLowerCase().indexOf(String(a.t.raw).toLowerCase().trim()), un = fr.slice(Math.max(0, en)).match(/^[\d.,]*\d\s+(\p{L}{4,})/u); return { texto: (EN_INGLES ? 'With those figures: ' : 'Con esas cifras: ') + op + ' = ' + cf(nv[0]) + (un && !/^(más|menos|para|como|cada|entre)$/i.test(un[1]) ? ' ' + un[1] : '') + '.', fs: [...new Set(otras.map((x) => x.F.f))], citar: otras }; }
+		}
+	}
 	const nuevas = [...new Map(ns(cuerpo).filter((t) => !hay.has(t.v) && !enP.has(t.v)).map((t) => [t.v, t])).values()]; if (nuevas.length !== 1 || !(nuevas[0].v > 0)) return null;
 	const N = nuevas[0], pct = (y) => /^ ?(%|POR CIENTO|PERCENT)/.test(R.llano(y.x.o.o).slice(R.llano(y.x.o.o).indexOf(R.llano(y.t.raw)) + String(y.t.raw).length)) || /%/.test(y.t.raw) || y.t.u === '%', q = fuente.filter((y) => !pct(y)), p = fuente.filter(pct), u = (y) => y.t.u || '', salen = [], igual = (a, b) => Math.abs(a - b) < 0.005, cifra = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 	const pon = (op, de) => { if (!salen.some((s) => s.op === op)) salen.push({ op, de }); };
@@ -465,9 +476,9 @@ function documental(it) {
 		// «… que la primera, que se realizó en 1986»: si solo falla el inciso final, se publica lo demás.
 		const sinInciso = cuerpo.replace(/,\s*(?:que|la cual|el cual|which|\p{L}+(?:ad[oa]s?|id[oa]s?|ed)\s(?:en|el|in|on))\s[^,.;]+(?=[.;]?$)/iu, ''), pi = sinInciso !== cuerpo && R.comprueba(sinInciso, fs, previo);
 		if (pi) { previo = pi.suj || previo; pon({ texto: sinInciso, fs: [...pi] }); continue; }
-		const ps = R.pasajes(cuerpo, fs); if (!ps.length) { malas.push('sin respaldo en lo citado'); continue; }
+		const ps = R.pasajes(cuerpo, fs), doble = cuentaDe(cuerpo, ps, fs); if (doble && doble.citar) for (const x of doble.citar) if (!ps.some((y) => y.o === x.o)) ps.push(x); if (!ps.length) { malas.push('sin respaldo en lo citado'); continue; }
 		validacion.corregidos.push('frase no comprobable: se cita la fuente'); for (const x of ps) if (!citas.some((c) => c.o === x.o)) { citas.push(x); buenas.push({ cita: x }); }
-		const cuenta = cuentaDe(cuerpo, ps); if (cuenta && !cuentas.some((c) => c.texto === cuenta.texto)) cuentas.push({ ...cuenta, literal: true });
+		const cuenta = doble && doble.citar ? doble : cuentaDe(cuerpo, ps); if (cuenta && !cuentas.some((c) => c.texto === cuenta.texto)) cuentas.push({ ...cuenta, literal: true });
 	}
 	// Pasajes literales: juntos si son de la misma fuente, en su orden, y sin repetir lo que ya se dijo con otras palabras de esa oración.
 	const hechas = new Set(), salida = [];

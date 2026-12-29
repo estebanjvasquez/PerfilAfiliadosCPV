@@ -60,6 +60,8 @@ function compararHtml(cmp, est) {
 		h += '<div style="overflow-x:auto;margin:0 0 8px 0"><table style="border-collapse:collapse;width:100%"><tr>' + td('', 1) + xs.map((x) => td(e(x.nombre), 1)).join('') + '</tr>';
 		h += fila('Sede', (x) => e(x.sede || 'No la indica')) + fila('Sector', (x) => e(x.sectores || 'No lo indica'));
 		if (cmp.actividad) h += fila('Lo que declara', (x) => (x.declara.length ? x.declara.map(e).join('<br>') : 'Nada específico en su catálogo'));
+		if (xs.some((x) => (x.otros || []).length)) h += fila('También declara', (x) => ((x.otros || []).length ? x.otros.map((s) => e(leve(s))).join('<br>') : '—'));
+		if (xs.some((x) => x.trabajo)) h += fila('Un trabajo suyo', (x) => (x.trabajo ? e(leve(x.trabajo.texto)) + (x.trabajo.fecha ? ' (' + e(x.trabajo.fecha) + ')' : '') : 'No encontré ninguno en su perfil'));
 		cmp.requisitos.forEach((r, i) => { h += fila(REQ(r), (x) => celda(x.evidencias[i])); });
 		h += '</table></div>';
 	}

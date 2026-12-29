@@ -67,12 +67,13 @@ function probador(actividad, docs, relacion) {
 			const A = { vende: /VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA/, repara: /REPAR|MANTEN|REHABIL/, alquila: /ALQUIL|ARREND|RENTAL/, fabrica: /FABRIC|MANUFACT/, instala: /INSTAL|MONTAJE/, transporta: /TRANSP|TRASLAD/ };
 			const suyas = [...entradas(x).filter((e) => e[0] !== 'sector'), ...trabajos(x).map((e) => ['experiencia', e.texto])].filter(([, t]) => nombraObjeto(t)), hace = (k) => suyas.find(([, t]) => A[k].test(Q(t)));
 			const pedida = relacion && A[relacion] && (hace(relacion) || relacion === 'fabrica' && /FABRICANTES/.test(Q(x.sectores)) || relacion === 'vende' && /SUPLIDORES|FABRICANTES/.test(Q(x.sectores)));
-			const mala = hace(r.valores[0]); if (!mala || !r.deltodo && pedida || !r.deltodo && Object.keys(A).some((k) => k !== r.valores[0] && hace(k))) return nada;
+			const mala = hace(r.valores[0]) || (r.deltodo && r.valores[0] === 'fabrica' && !hace('vende') && /FABRICANTES/.test(Q(x.sectores)) ? ['sector', 'Fabricantes'] : null); if (!mala || !r.deltodo && pedida || !r.deltodo && Object.keys(A).some((k) => k !== r.valores[0] && hace(k))) return nada;
 			return si(...mala);
 		},
 		// Acción con la que hay que quedarse («las que los construyen») o que se prefiere («alquiler o venta»), sobre el mismo objeto.
 		accion: (x, r) => {
 			const A = { vende: /VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA/, repara: /REPAR|MANTEN|REHABIL/, alquila: /ALQUIL|ARREND|RENTAL/, fabrica: /FABRIC|MANUFACT/, instala: /INSTAL|MONTAJE/, construye: /CONSTRU|FABRIC/, limpia: /LIMPI/, recarga: /RECARG|RELLEN/, transporta: /TRANSP|TRASLAD/, inspecciona: /INSPEC/ };
+			if (r.ambas) { const suyas = r.valores.map((v) => probar.accion(x, { valores: [v] })); return suyas.every((e) => e.estado === 'confirmado') ? suyas[0] : nada; }
 			for (const v of r.valores) for (const [f, t] of [...entradas(x).filter((e) => e[0] !== 'sector'), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (nombraObjeto(t) && A[v].test(Q(t))) return si(f, t);
 			return nada;
 		},

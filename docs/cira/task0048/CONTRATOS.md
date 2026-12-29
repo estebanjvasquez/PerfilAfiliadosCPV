@@ -45,7 +45,7 @@ encontrado, nunca como un «no». También entran «¿qué otra cosa vende la de
 por precios, se contesta que ninguna ficha los trae.
 
 Los identificadores que se envían al buscador siguen su contrato (`r` y uno o dos dígitos): `r1`–`r13` para la búsqueda, `r61`+ para condiciones de la pregunta,
-`r81`+ para sus partes y `r91` para fechas. Como mucho 12 condiciones de 8 textos de hasta 80 caracteres.
+`r81`+ para sus partes, `r91` para fechas y `r92` para el trabajo que se enseña al comparar. Como mucho 12 condiciones de 8 textos de hasta 80 caracteres.
 
 ## 3. Fragmento de conocimiento (`cira-fragmento-1`)
 
