@@ -234,6 +234,43 @@ del configurador del panel sigue usando el buscador anterior y puede dar listas 
 
 **Volver atrás:** `publish_promo.mjs revertir <respaldo> <promo>`. Respaldo fuera del repo: `~/.cpv/t47/promo/cira_test_ff553344.json`.
 
+## CIRA Test más rápida, operadoras y acceso a evaluar, 2026-12-29
+
+Encargo de Esteban en el chat: acelerar las búsquedas nuevas, revisar el error 403 al evaluar y que CIRA entienda que «operadora» y
+«OPERADOR PRIVADO» son lo mismo.
+
+**Velocidad.** El nodo de modelo de n8n descarta el ajuste de razonamiento sin avisar, así que el intérprete gastaba entre 460 y 650 tokens
+por respuesta y solo unos 120 eran útiles. Ahora llama al modelo directamente (`task0047/interprete_directo.mjs`) y el registro de la búsqueda se
+guarda después de responder, con un número que asigna el propio flujo.
+
+| Variante (149 casos) | Aciertos | Falsos vacíos | Mediana, 5 búsquedas de una en una |
+|---|---|---|---|
+| K2 anterior | 147 | 0 | 8,8 s |
+| **Razonamiento bajo (elegida)** | 145–146 | 0 | 5,2 s |
+| Sin razonamiento | 143 | 1 | 3,7 s |
+
+Sin razonamiento es más rápida, pero dio un falso vacío y cambió más las listas. Con cuatro búsquedas en CIRA Test, el promedio pasó de 8,1 a
+4,5 s (de 4,1 a 4,9 s); con varias conversaciones a la vez hubo respuestas de hasta 10 s. En dos corridas hubo N-14 (criterio del evaluador) y N-08 (gasoductos) siempre,
+y N-09, R-16 e I-G7-04 solo a veces. El último ajuste (ignorar «50 empresas» como exigencia) se comprobó con casos dirigidos, sin repetir los 149.
+
+**Transmisión progresiva.** La página de CIRA Test ya recibía la respuesta en un solo bloque y sigue igual. La llamada directa no admite
+transmisión: quien trabaje en TASK-0048 debe tenerlo en cuenta. La copia K2 conserva su entrada con transmisión.
+
+**Operadoras.** «Operadoras» reconoce OPERADOR PRIVADO y OPERADOR PÚBLICO. Lo que el directorio no registra («internacionales», «que estén
+operando actualmente») se avisa. Además:
+
+- El intérprete a veces escribe un texto donde va una lista y esa exigencia se perdía sin aviso (caso 39962). Ya no: 5 de 5 en la frase original.
+- «Operadoras públicas» ya no presenta como públicas a las que declaran OPERADOR PRIVADO.
+- **Pendiente (TASK-0048):** ante «operadoras públicas», CIRA muestra el sector sin decir que ninguna declara ser pública.
+- Un mensaje que es solo un nombre propio («International Offshore») se trata como empresa.
+
+**Evaluar resultados.** El 403 no era un fallo técnico: solo evaluaba quien tuviera invitación a la campaña abierta, y la cuenta del administrador no la
+tenía. En la rama `feat/t47-evaluacion-administradores` (`4ded44a`, sin migraciones, 874 pruebas correctas) un administrador entra solo
+en la campaña abierta. **Sin instalar en staging:** requiere autorización. Mientras tanto puede invitarse desde el panel.
+
+**Versiones.** CIRA Test `zbVLoCdR09IA9yQK`: `12d0223d` → `149cf292`. Buscador `-t42-prueba`: `27616cd5` → `d2a37660` (acepta el número del
+flujo). **Volver atrás:** `publish_promo.mjs revertir` con el respaldo `cira_test_12d0223d.json`; el buscador nuevo sirve a las dos versiones.
+
 ## Pendiente de la Cámara
 
 1. Revisar los nueve puntos de las tres fuentes y los dos resúmenes que aparecen en la primera respuesta.

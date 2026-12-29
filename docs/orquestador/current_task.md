@@ -37,6 +37,11 @@ pasos 2 a 4 cambiaron después el ranking y están en vivo (`tasks/0013`).
 
 ## 2026-12-28: **TASK-0047** — CIRA K2: qué prueba cada empresa, categorías superiores y ciudades excluidas — **K2 desplegado en CIRA Test (staging) el 2026-12-29** con autorización de Esteban; espera su prueba (fuente: chat, 2026-12-28 y 29)
 
+**2026-12-29, segunda entrega:** CIRA Test `149cf292` (búsquedas de 8,1 a 4,5 s de promedio, «operadoras» = OPERADOR PRIVADO/PÚBLICO) y
+buscador `-t42-prueba` @ `d2a37660`. **Quien tome TASK-0048 debe congelar estas versiones, no `12d0223d`**, y saber que la llamada directa al
+modelo no admite transmisión progresiva (la página ya recibía la respuesta de una vez). El arreglo del 403 al evaluar está en
+`feat/t47-evaluacion-administradores` (`4ded44a`), sin instalar.
+
 Una empresa con «Macho» o «Bola» (dentro de «Válvulas») no salía entre las que ofrecen válvulas. Corregido con la opción
 `ramas` del buscador aislado, que solo envía K2. Detalle: [`docs/cira/task0046/RESULTADOS.md`](../cira/task0046/RESULTADOS.md).
 CIRA Test (`zbVLoCdR09IA9yQK`) pasó de `ff553344` a `12d0223d` y usa el buscador `-t42-prueba`; el buscador vivo y producción no cambian. Falso vacío R-15

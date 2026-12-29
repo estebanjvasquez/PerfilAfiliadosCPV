@@ -19,7 +19,7 @@
 			const exacto = (texto) => B.exactos.some((e) => dice(texto, e));
 			const fuentes = (x) => (x.explain && x.explain.fuentes) || [];
 			const caps = (x) => (x.capacidades || (x.capacidad ? [x.capacidad] : [])).filter((k) => k.tipo !== 'sostenibilidad');
-			const catalogo = (x) => [x.name, ...String(x.servicios || '').split(/,\s+/), ...caps(x).filter((k) => k.tipo !== 'texto_perfil' && k.tipo !== 'nombre').map((k) => k.nombre)].filter(Boolean);
+			const catalogo = (x) => [x.name, ...String(x.sectores || '').split(/,\s+/), ...String(x.servicios || '').split(/,\s+/), ...caps(x).filter((k) => k.tipo !== 'texto_perfil' && k.tipo !== 'nombre').map((k) => k.nombre)].filter(Boolean);
 			const textosExp = (x) => [...(x.experiencias_relacionadas || []).map((e) => e.fragmento), ...fuentes(x).filter((s) => s.lista === 'lexical_experiencia' || s.lista === 'fulltext' && x.grupo === 'experiencia').map((s) => String(s.detalle || '').replace(/"[^"]*"/g, ' ').replace(/ solo por .*?\):| y tambi[eé]n con .*?\):/, ' '))].filter(Boolean); // sin la frase buscada, que no prueba nada
 			const exs = new Set(B.exactos.map(plano));
 			// La palabra pedida o su raíz («gandol» de «gandola»): el texto del perfil la contiene de verdad.

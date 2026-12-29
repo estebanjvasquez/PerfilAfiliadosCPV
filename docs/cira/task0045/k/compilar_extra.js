@@ -10,12 +10,22 @@ function terminosValidos(xs, actividad) {
 		.map((x) => { const p = _pl(x); const w = p.length <= 4 && _pl(actividad).split(/[^A-Z0-9]+/).find((y) => y.length > p.length && y.startsWith(p)); return w ? w.toLowerCase().replace(/([^aeiou])es$|s$/, '$1') : x; })
 		.filter((x) => { const p = _pl(x); if (p.length < 4 || p.length > 140 || GENERICOS.has(p) || vistos.has(p)) return false; vistos.add(p); return true; }).slice(0, 5);
 }
+// El intérprete a veces escribe un texto suelto donde va una lista: vale por uno. Descartarlo perdía la exigencia sin avisar.
+function textos(v) { return Array.isArray(v) ? v : typeof v === 'string' && v.trim() ? [v.trim()] : []; }
 // Palabras que prueban exactamente lo pedido; admiten siglas de dos o tres letras («PVC», «EPP») porque luego se comparan palabra a palabra.
-function exactosValidos(xs, relacion, actividad) {
+function exactosValidos(xs, relacion, actividad, otros) {
+	// «operadora internacional» con «internacionales» en «otros»: el directorio no puede comprobarlo y ya se avisa; no debe impedir
+	// reconocer a las operadoras. Las exigencias con números («API 6A») sí se comprueban y se quedan.
+	const deActividad = _pl(actividad);
+	const aparte = _pl((Array.isArray(otros) ? otros : []).filter((x) => typeof x === 'string').join(' ')).split(/[^A-Z0-9]+/).filter((w) => w.length > 5 && !deActividad.includes(w.slice(0, 7)));
+	const sinAparte = (x) => { const ws = x.split(' '); const r = ws.filter((w) => !aparte.some((a) => _pl(w).length > 5 && _pl(w).slice(0, 7) === a.slice(0, 7))); return r.length && r.length < ws.length && !/\d/.test(x) ? r.join(' ').replace(/\s+(de|con|para|en)$/i, '') : x; };
 	// Si lo pedido es solo una palabra general («mantenimiento»), esa palabra es la prueba.
 	const soloGeneral = _pl(actividad).split(/[^A-Z0-9]+/).filter((w) => w.length > 3).every((w) => GENERICOS.has(w));
+	// «operadoras públicas»: ser operadora no prueba que sea pública. Si alguna palabra lleva el subtipo, solo esas sirven.
+	const subtipo = (deActividad.match(/\b(PUBLIC|PRIVAD|MIXT)[AO]S?\b/) || [])[1];
+	if (subtipo && Array.isArray(xs) && xs.some((x) => _pl(x).includes(subtipo))) xs = xs.filter((x) => _pl(x).includes(subtipo));
 	const vistos = new Set();
-	return (Array.isArray(xs) ? xs : []).filter((x) => typeof x === 'string').map((x) => x.replace(/[«»"<>{}%]/g, '').replace(/\s+/g, ' ').trim())
+	return (Array.isArray(xs) ? xs : []).filter((x) => typeof x === 'string').map((x) => x.replace(/[«»"<>{}%]/g, '').replace(/\s+/g, ' ').trim()).map(sinAparte)
 		.map((x) => (relacion ? x.replace(/^(alquiler|renta|arrendamiento|venta|suministro|fabricaci[oó]n|fabricantes?|proveedor(?:es)?) de /i, '') : x))
 		// «mantenimiento de compresores»: el objeto es «compresores»; quien además declara mantenimiento va primero.
 		.map((x) => { const y = relacion === 'repara' ? x.replace(/^(?:servicios? de )?(?:\S+ y )?(?:mantenimiento|reparaci[oó]n)(?: y \S+)? (?:de|a) (?:la |las |los |el )?/i, '') : x; return GENERICOS.has(_pl(y)) ? x : y; })

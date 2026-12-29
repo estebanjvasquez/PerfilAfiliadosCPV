@@ -41,3 +41,5 @@ if (it.tipo === 'busqueda') {
 	const normas = (String(pre.chatInput).match(/\b(ISO|API|ASME|ASTM|OHSAS|COVENIN|NACE)[\s-]*\d+[A-Z]?\b/gi) || []).filter((n) => !leido.includes(junto(n)));
 	if (normas.length) it.otros = [...(Array.isArray(it.otros) ? it.otros : []), ...normas];
 }
+// 6) «en Venezuela» no distingue nada en un directorio venezolano: exigirlo como lugar solo quita empresas que no lo escriben.
+if (it.tipo === 'busqueda' && Array.isArray(it.lugares)) it.lugares = it.lugares.filter((l) => !(l && /^(VENEZUELA|(TODO )?EL PAIS|TODA VENEZUELA|(A )?NIVEL NACIONAL)$/.test(plano(l.texto))));
