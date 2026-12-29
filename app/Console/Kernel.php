@@ -41,6 +41,10 @@ class Kernel extends ConsoleKernel
         // más seguido que 1 vez al día - `--limit=20` mantiene cada corrida corta en el mismo
         // hosting compartido.
         $schedule->command('taxonomy:sync-source-bindings --limit=20')->daily()->withoutOverlapping();
+
+        // TASK-0048: recorre los sitios web que alguien aprobó en CIRA → Sitios web y cuyo turno llegó. Sin sitios aprobados
+        // no hace nada, ni siquiera una conexión de red. Cada sitio fija su frecuencia (por defecto, una vez al día).
+        $schedule->command('cira:sincronizar-sitios')->everyFifteenMinutes()->withoutOverlapping(30);
     }
 
     /**

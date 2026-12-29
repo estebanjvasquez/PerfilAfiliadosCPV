@@ -355,6 +355,31 @@ class CiraEvaluationModuleTest extends TestCase
         $this->form($this->otherEvaluator, ['log' => $this->logId])->assertSet('logRefused', true)->assertDontSee('ZZZT27 EMPRESA ALFA');
     }
 
+    /** TASK-0048: CIRA answers before storing the search; the page waits for it, and only its owner gets it. */
+    #[Test]
+    public function the_page_waits_for_a_search_that_is_still_being_stored(): void
+    {
+        $id = now()->getTimestampMs() * 1000 + 7;
+        $page = $this->form($this->evaluator, ['log' => $id, 'sid' => $this->sid])->assertSet('logRefused', false)->assertSet('logEnCamino', $id)->assertSee('Cargando la búsqueda');
+        $page->call('comprobarRegistro')->assertSet('logId', null)->assertSet('logRefused', false);
+        $this->searchLog($this->sid, 'ZZZT48 recién hecha', [$this->companies[0]], ['id' => $id]);
+        $page->call('comprobarRegistro')->assertSet('logId', $id)->assertSet('logEnCamino', null)->assertSee('ZZZT48 recién hecha');
+        $page->fillForm(['test_code' => 'CPV-01', 'rating' => 'correcta'])->call('submit')->assertHasNoFormErrors();
+        $this->assertSame($id, (int) CiraEvaluation::query()->sole()->search_log_id);
+
+        // Stored by another session: refused at once, or as soon as it lands. Never shown.
+        $this->form($this->otherEvaluator, ['log' => $id, 'sid' => 'test-'.Str::uuid()])->assertSet('logRefused', true)->assertDontSee('ZZZT48');
+        $otra = $this->form($this->otherEvaluator, ['log' => $id + 1, 'sid' => 'test-'.Str::uuid()])->assertSet('logEnCamino', $id + 1);
+        $this->searchLog($this->sid, 'ZZZT48 ajena', [], ['id' => $id + 1]);
+        $otra->call('comprobarRegistro')->assertSet('logRefused', true)->assertSet('logId', null)->assertDontSee('ZZZT48 ajena');
+
+        // It never arrives: after a minute it says so instead of waiting forever.
+        $nunca = $this->form($this->evaluator, ['log' => $id + 2, 'sid' => $this->sid]);
+        $this->travel(61)->seconds();
+        $nunca->call('comprobarRegistro')->assertSet('logRefused', true);
+        $this->form($this->evaluator, ['log' => 123, 'sid' => $this->sid])->assertSet('logRefused', true);
+    }
+
     #[Test]
     public function nobody_opens_another_evaluators_evaluation(): void
     {

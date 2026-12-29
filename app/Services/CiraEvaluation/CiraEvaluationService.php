@@ -143,6 +143,20 @@ class CiraEvaluationService
         return hash_equals($log->session_ref, (string) $sid) ? $log : null;
     }
 
+    /**
+     * TASK-0048: a number assigned by the flow (milliseconds x 1000 + n) less than a minute ago and not stored at all yet.
+     * A stored log of another session is refused at once, as always.
+     */
+    public static function registroEnCamino(?int $logId, ?string $sid): bool
+    {
+        if (! $logId || $logId < 1_700_000_000_000_000 || ! self::isValidSid($sid)) {
+            return false;
+        }
+        $edad = now()->getTimestampMs() - intdiv($logId, 1000);
+
+        return $edad > -5_000 && $edad < 60_000 && ! CiraSearchLog::query()->whereKey($logId)->exists();
+    }
+
     /** id => name of affiliate companies, read straight from the table (no model scopes), id and name only. */
     public static function companyNames(array $ids): array
     {

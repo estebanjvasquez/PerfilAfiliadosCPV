@@ -57,6 +57,10 @@ class CiraEvaluationFormPage extends Page implements HasForms
     #[Locked]
     public bool $logRefused = false;
 
+    /** TASK-0048: CIRA responde antes de guardar la búsqueda. Mientras se guarda, la página espera en vez de rechazarla. */
+    #[Locked]
+    public ?int $logEnCamino = null;
+
     public ?array $data = [];
 
     public function mount(): void
@@ -78,7 +82,7 @@ class CiraEvaluationFormPage extends Page implements HasForms
             $sid = (string) $request->query('sid', '');
             $log = $this->service()->claimableLog($logId, $sid);
             if ($log === null) {
-                $this->logRefused = true;
+                CiraEvaluationService::registroEnCamino($logId, $sid) ? $this->esperar($logId, $sid) : $this->logRefused = true;
             } else {
                 $this->logId = (int) $log->id;
                 $this->sid = $sid;
@@ -94,6 +98,37 @@ class CiraEvaluationFormPage extends Page implements HasForms
 
         $this->clientToken = (string) Str::uuid();
         $this->form->fill(['test_code' => $test, 'extra_empresa_ids' => [], 'missing_empresa_ids' => []]);
+    }
+
+    private function esperar(int $logId, string $sid): void
+    {
+        $this->logEnCamino = $logId;
+        $this->sid = $sid;
+    }
+
+    /** La llama la propia página cada dos segundos. Las reglas de propiedad son las mismas que al entrar. */
+    public function comprobarRegistro(): void
+    {
+        if ($this->logEnCamino === null || $this->evaluationId !== null || $this->logId !== null) {
+            return;
+        }
+        $invitation = $this->service()->requireInvitation(Auth::user());
+        $log = $this->service()->claimableLog($this->logEnCamino, $this->sid);
+        if ($log === null) {
+            if (! CiraEvaluationService::registroEnCamino($this->logEnCamino, $this->sid)) {
+                $this->logEnCamino = null;
+                $this->sid = null;
+                $this->logRefused = true;
+            }
+
+            return;
+        }
+        $this->logEnCamino = null;
+        $this->logId = (int) $log->id;
+        $test = (string) ($this->data['test_code'] ?? '');
+        if (in_array($test, CiraEvaluationService::testCodes(), true) && ($existing = $this->service()->existingFor($invitation, $test, $this->logId))) {
+            $this->loadEvaluation($existing);
+        }
     }
 
     private function loadEvaluation(CiraEvaluation $evaluation): void

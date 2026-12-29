@@ -9,6 +9,10 @@
         };
     @endphp
 
+    @if ($this->logEnCamino)
+        <div wire:poll.2s="comprobarRegistro" class="text-sm" data-cira-log-en-camino>Cargando la búsqueda que acaba de hacer…</div>
+    @endif
+
     @if ($this->logRefused)
         <x-filament::section>
             <x-slot name="heading">Esta búsqueda no se puede evaluar desde aquí</x-slot>
