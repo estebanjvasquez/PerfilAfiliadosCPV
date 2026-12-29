@@ -459,7 +459,9 @@ function documental(it) {
 		const vencida = os.some((o) => o.ts.some((t) => t.k === 'd' && /^[FR]\d/.test(t.c) && t.c.slice(1, 11) < HOY) && /\b(será|serán|abrirá|comenzará|iniciará|empezará|habrá)\b/i.test(o.o));
 		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) }], oraciones: os });
 	}
-	const finales = salida.filter((b) => b.literal || !salida.some((c) => c.literal && b.refs.length === 1 && c.refs[0] === b.refs[0] && c.oraciones.some((o) => R.comprueba(b.texto, [{ ...FRAG.get(b.refs[0]), texto: o.o }], null)))).filter((b, i, l) => l.findIndex((c) => c.texto === b.texto) === i);
+	// «También recomienda X», sin sujeto, junto a la oración completa que ya dice X.
+	const pal = (t) => (plano(t).match(/[A-Z0-9Ñ]{4,}/g) || []).filter((w) => !/^(TAMBIEN|ADEMAS|ASIMISMO|LUEGO|DESPUES)$/.test(w)), dicha = (t, o) => { const en = new Set(pal(o)), ws = pal(t); return ws.length > 1 && ws.every((w) => en.has(w)); };
+	const finales = salida.filter((b) => b.literal || !salida.some((c) => c.literal && b.refs.length === 1 && c.refs[0] === b.refs[0] && c.oraciones.some((o) => R.comprueba(b.texto, [{ ...FRAG.get(b.refs[0]), texto: o.o }], null) || dicha(b.texto, o.o)))).filter((b, i, l) => l.findIndex((c) => c.texto === b.texto) === i);
 	finales.forEach((b) => delete b.oraciones);
 	// Dos fuentes entregadas que no coinciden: se dicen los dos valores con su fecha.
 	const usadas = [...new Set(finales.flatMap((b) => b.refs.map((r) => FRAG.get(r))))], dia = (s) => String(s).slice(0, 10).split('-').reverse().join('/');

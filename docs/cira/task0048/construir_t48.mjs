@@ -43,6 +43,8 @@ try {
 // Nadie leyó documentos (no había, o falló) y el intérprete dijo qué se pregunta: ese es el dato que falta.
 if (!(it.afirmaciones || []).length && !textos(it.falta).length && textos(it.consultar).length && it.tipo !== 'fuera_de_alcance') it.falta = textos(it.consultar);
 DOC = documental(it);
+// Quien dice que quiere invertir recibe los pasos con su cita y una forma concreta de seguir, aunque no haya preguntado nada.
+if (DOC.afirmaciones.length && it.tipo === 'orientacion' && it.rol === 'inversionista' && !it.paso && !(it.aliados || []).length && !(it.ambiguedad || {}).pregunta) { it.abierta = false; it.respuesta = null; it.ambiguedad = { hay: true, pregunta: '¿Quieres participar en un proyecto, buscar un socio local o introducir tus productos y servicios en Venezuela?', opciones: [] }; it.voz = { ...(it.voz || {}), sugerencias: ['Participar en un proyecto de producción', 'Buscar un socio local', 'Ofrecer productos o servicios'] }; }
 if (DOC.afirmaciones.length && (it.tipo === 'fuera_de_alcance' || it.tipo === 'ambigua' || it.tipo === 'orientacion' && !(it.aliados || []).length && !(it.puntos || []).length && !(it.ambiguedad || {}).pregunta)) { validacion.corregidos.push(it.tipo + ' → institucional: hay respuesta documental'); it.tipo = 'institucional'; }
 ${k('lugares.js')}// TASK-0047 · K2. Dos lecturas que no pueden depender`);
 cambia('Estado', 'if (st.pendiente) resumen.pendiente =', 'if ((st.lugar_tema || []).length && !((st.busqueda || {}).lugares || []).length) resumen.lugar_anterior = st.lugar_tema.map((l) => l.texto);\n\tif (st.pendiente) resumen.pendiente =');
