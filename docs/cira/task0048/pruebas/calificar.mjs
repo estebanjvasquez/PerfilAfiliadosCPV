@@ -12,8 +12,9 @@ export const tarjetas = (h) => [...new Set([...String(h ?? '').matchAll(/\[ID (\
 const RESERVA = /no (?:lo |la |se )?(?:encuentr|encontr|teng|tienen|puedo|pude|figura|aparece|consta|indica|especific|declara|est[áa])|sin confirmar|conf[ií]rma|no hay (?:dato|informaci)|can(?:'|no)t|don't have|could not|not (?:find|found|listed)/i;
 // ── Reserva independiente (formato en su FORMATO.md): se califica con sus propios campos. `--datos=carpeta` da las direcciones de sus documentos. ──
 const DATOS = (process.argv.find((a) => a.startsWith('--datos=')) || '').slice(8), URLR = new Map(DATOS ? JSON.parse(fs.readFileSync(path.join(DATOS, 'documentos_reserva.json'))).documentos.map((d) => [d.id, d.url]) : []), PREVIAS = new Map();
+// «¿Cuál de esas sale más barata?» no fija empresas: nombrar las que el diálogo ya esperaba no es traer empresas ajenas (`_antes`).
 /** Prepara casos y corridas de la reserva: cada turno lleva sus campos y se recuerda qué tarjetas mostró cada sesión. */
-export const preparaCasos = (cs) => { for (const c of cs) for (const t of c.turnos) if (t.criterio && t.recorrido) (t.espera ??= {})._r = t; return cs; };
+export const preparaCasos = (cs) => { for (const c of cs) c.turnos.forEach((t, i) => { if (!t.criterio || !t.recorrido) return; (t.espera ??= {})._r = t; if (t.empresas && ![...(t.empresas.esperadas || []), ...(t.empresas.opcionales || [])].length && !t.espera.sin_tarjetas) t._antes = c.turnos.slice(0, i).flatMap((q) => [...(q.empresas?.esperadas || []), ...(q.empresas?.opcionales || [])]); }); return cs; };
 export const recuerda = (R) => { for (const y of R) if (y.final) PREVIAS.set(y.sid + '|' + y.turno, tarjetas(y.final.output)); };
 export function calificaReserva(x, t) {
 	if (!x.final) return ['sin respuesta: ' + (x.error || x.estado)];
@@ -23,7 +24,7 @@ export function calificaReserva(x, t) {
 	const mal = (E.prohibidas || []).filter((i) => ids.includes(i)); if (mal.length) malo.push('empresas prohibidas: ' + mal.length);
 	if (t.admite_aclarar && aclara) return malo;
 	const falta = (E.esperadas || []).filter((i) => !ids.includes(i)); if (falta.length) malo.push('empresas que faltan: ' + falta.length);
-	const ajenas = ids.filter((i) => ![...(E.esperadas || []), ...(E.opcionales || []), ...(E.prohibidas || [])].includes(i)); if (ajenas.length && t.empresas) malo.push('empresas ajenas: ' + ajenas.length);
+	const ajenas = ids.filter((i) => ![...(E.esperadas || []), ...(E.opcionales || []), ...(E.prohibidas || []), ...(t._antes || [])].includes(i)); if (ajenas.length && t.empresas) malo.push('empresas ajenas: ' + ajenas.length);
 	if (t.espera?.sin_tarjetas && ids.length) malo.push('mostró tarjetas');
 	if (t.orden && ids.some((i, k) => (E.opcionales || []).includes(i) && ids.slice(k + 1).some((j) => (E.esperadas || []).includes(j)))) malo.push('orden');
 	for (const q of t.hechos || []) { if (!re(q.patron).test(s)) malo.push('falta un hecho'); else if (q.documento && URLR.get(q.documento) && !String(h).includes(URLR.get(q.documento))) malo.push('hecho sin su cita'); }
