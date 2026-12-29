@@ -266,7 +266,9 @@ operando actualmente») se avisa. Además:
 
 **Evaluar resultados.** El 403 no era un fallo técnico: solo evaluaba quien tuviera invitación a la campaña abierta, y la cuenta del administrador no la
 tenía. En la rama `feat/t47-evaluacion-administradores` (`4ded44a`, sin migraciones, 874 pruebas correctas) un administrador entra solo
-en la campaña abierta. **Sin instalar en staging:** requiere autorización. Mientras tanto puede invitarse desde el panel.
+en la campaña abierta más reciente. **Instalado en staging** el 2026-12-29 con autorización de Esteban en el chat: `ccdb3f1` → `4ded44a`.
+Comprobado en vivo, en solo lectura: los cuatro usuarios del panel pueden evaluar, los 367 usuarios sin panel ni invitación no, y los conteos no
+cambiaron. **Volver atrás:** imagen `pre-t47-ccdb3f1` y rama de staging a `ccdb3f1`; respaldo `/root/backups/t47-eval-20261229T094214Z`.
 
 **Versiones.** CIRA Test `zbVLoCdR09IA9yQK`: `12d0223d` → `149cf292`. Buscador `-t42-prueba`: `27616cd5` → `d2a37660` (acepta el número del
 flujo). **Volver atrás:** `publish_promo.mjs revertir` con el respaldo `cira_test_12d0223d.json`; el buscador nuevo sirve a las dos versiones.
