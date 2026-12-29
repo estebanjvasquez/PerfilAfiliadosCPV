@@ -7,7 +7,7 @@ function probador(actividad, docs, relacion) {
 	const entradas = entradasDe;
 	const trabajos = (x) => { const v = new Map(); for (const e of [...(x.experiencias_relacionadas || []), ...(Array.isArray(x.filtro_evidencia) ? x.filtro_evidencia : x.filtro_evidencia ? [x.filtro_evidencia] : [])]) { const t = typeof e === 'string' ? e : e.fragmento || e.texto || e.descripcion; if (t) v.set(Q(t), { texto: String(t), fecha: String((e && (e.fecha || e.anio)) || '') }); } return [...v.values()]; };
 	const raiz = (w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, '');
-	const objeto = Q(actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map(raiz);
+	const LABORES = /^(MANTEN|SERVIC|CONSTRU|REPARA|INSTAL|FABRIC|ALQUIL|VENTA|SUMINI|TRANSP|INSPEC|LIMPIE|RECARG|EMPRES)/, palabras = Q(actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3), objeto = (palabras.some((w) => !LABORES.test(w)) ? palabras.filter((w) => !LABORES.test(w)) : palabras).map(raiz);
 	const nombraObjeto = (t) => !objeto.length || objeto.some((w) => Q(t).includes(w));
 	const ANIO = Number(new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 4));
 	const si = (fuente, valor, extra) => ({ estado: 'confirmado', fuente, valor: String(valor).slice(0, 140), ...extra }), no = (fuente, valor) => ({ estado: 'contradicho', fuente, valor: String(valor).slice(0, 140) }), nada = { estado: 'sin_dato' };
@@ -66,8 +66,14 @@ function probador(actividad, docs, relacion) {
 			const A = { vende: /VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA/, repara: /REPAR|MANTEN|REHABIL/, alquila: /ALQUIL|ARREND|RENTAL/, fabrica: /FABRIC|MANUFACT/, instala: /INSTAL|MONTAJE/, transporta: /TRANSP|TRASLAD/ };
 			const suyas = [...entradas(x).filter((e) => e[0] !== 'sector'), ...trabajos(x).map((e) => ['experiencia', e.texto])].filter(([, t]) => nombraObjeto(t)), hace = (k) => suyas.find(([, t]) => A[k].test(Q(t)));
 			const pedida = relacion && A[relacion] && (hace(relacion) || relacion === 'fabrica' && /FABRICANTES/.test(Q(x.sectores)) || relacion === 'vende' && /SUPLIDORES|FABRICANTES/.test(Q(x.sectores)));
-			const mala = hace(r.valores[0]); if (!mala || pedida || Object.keys(A).some((k) => k !== r.valores[0] && hace(k))) return nada;
+			const mala = hace(r.valores[0]); if (!mala || !r.deltodo && pedida || !r.deltodo && Object.keys(A).some((k) => k !== r.valores[0] && hace(k))) return nada;
 			return si(...mala);
+		},
+		// Acción con la que hay que quedarse («las que los construyen») o que se prefiere («alquiler o venta»), sobre el mismo objeto.
+		accion: (x, r) => {
+			const A = { vende: /VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA/, repara: /REPAR|MANTEN|REHABIL/, alquila: /ALQUIL|ARREND|RENTAL/, fabrica: /FABRIC|MANUFACT/, instala: /INSTAL|MONTAJE/, construye: /CONSTRU|FABRIC/, limpia: /LIMPI/, recarga: /RECARG|RELLEN/, transporta: /TRANSP|TRASLAD/, inspecciona: /INSPEC/ };
+			for (const v of r.valores) for (const [f, t] of [...entradas(x).filter((e) => e[0] !== 'sector'), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (nombraObjeto(t) && A[v].test(Q(t))) return si(f, t);
+			return nada;
 		},
 		valoracion: () => nada,
 		otro: (x, r) => { const ws = Q(r.valores[0]).split(/[^A-Z0-9]+/).filter((w) => w.length > 2 && !/^(CON|QUE|PARA|LAS|LOS|DEL|TENGAN?|SEAN?|CUENTEN?|UNA?)$/.test(w)).map((w) => (/\d/.test(w) ? w : raiz(w))); if (!ws.length) return nada; for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (ws.every((w) => Q(t).includes(w))) return si(f, t); return nada; },

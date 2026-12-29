@@ -16,27 +16,42 @@
 		// «empresas ISO 14001»: la norma es lo buscado, no una condición sobre otra cosa.
 		const esObjeto = (r) => enObjeto(r) && !objetoQ.replace(Q(r.valores[0]), '').split(/[^A-Z0-9]+/).some((w) => w.length > 3 && !/^(CERTIFICA|NORMA|EMPRESA|CALIDAD|GESTION|SISTEMA)/.test(w));
 		// Lo que solo sirve para apartar, y lo que ninguna ficha trae, no deja a nadie «a medias».
-		const callado = (r) => r.campo === 'accion_ajena' || r.campo === 'valoracion' || r.campo === 'otro' && r.modo === 'exclusion';
+		const callado = (r) => ['accion', 'accion_ajena', 'valoracion'].includes(r.campo) || r.campo === 'otro' && r.modo === 'exclusion';
 		const activos = (B.requisitos || []).filter((r) => !esObjeto(r));
 		const probar = probador(B.actividad, fragmentosDelTurno(), B.relacion), veredicto = new Map();
 		for (const x of rows) {
 			const ev = activos.map((r) => probar(x, r)), pesa = (e, i) => !callado(activos[i]);
 			veredicto.set(x, { ev, coincidencia: ev.some((e) => e.estado === 'contradicho') ? 'excluida' : ev.some((e, i) => pesa(e, i) && e.estado !== 'confirmado') ? 'parcial' : 'completa', falta: activos.some((r, i) => r.estricto && r.modo !== 'exclusion' && ev[i].estado === 'sin_dato') });
 		}
+		// «Solo las que fabrican»: si alguna lo declara, sobran las que no. Un contratista declarado no sobra aunque no diga para quién trabaja.
+		activos.forEach((r, i) => { if (r.filtra && rows.some((x) => veredicto.get(x).ev[i].estado === 'confirmado')) for (const x of rows) { const d = veredicto.get(x); if (d.ev[i].estado !== 'confirmado' && !(r.campo === 'clientela' && entradasDe(x).some((e) => /CONTRATIST/.test(Q(e[1]))))) d.sobra = true; } });
+		// «Transporte de carga» no es una oferta más general que «transporte de personal»: comparten la labor y cambia el objeto.
+		const LABOR_ = /^(TRANSPORT|CONSTRUC|INSPEC|LIMPIEZA|SUPERVIS|INSTALAC|MONTAJ|FABRICAC|REPARAC|MANTENIM|ALQUILER|VENTA|SUMINIST|SERVICI|EMPRESA|OBRA|GENERAL|INDUSTRI|EQUIPO|TODO|TIPO|ESPECIAL|INTEGRAL|LOGIST|MEDIO)/;
+		const cosas = (t) => Q(t).split(/[^A-Z0-9]+/).filter((w) => w.length > 3 && !LABOR_.test(w)).map((w) => w.slice(0, 5)), pedidas = cosas(B.actividad || ''), labor = Q(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => LABOR_.test(w)).map((w) => w.slice(0, 7)), equivalen = new Set([...(B.exactos || []), ...(B.terminos || []), ...(B.cercanos || [])].map(Q)), otras = [...equivalen].flatMap(cosas);
+		if (pedidas.length && labor.length) for (const x of rows) if (x._c === 'g' && x.grupo !== 'experiencia') { const ls = entradasDe(x).filter((e) => e[0] !== 'sector').map((e) => e[1]).filter((t) => Q(t).split(/[^A-Z0-9]+/).some((w) => labor.includes(w.slice(0, 7)))); const deOtra = ls.filter((t) => { const k = cosas(t); return !equivalen.has(Q(t)) && k.length && !k.some((w) => pedidas.includes(w) || otras.includes(w)); }), sola = ls.length - deOtra.length; // «Transporte» a secas solo cuenta si nadie declara lo pedido
+			// Y estar en el sector «Ingeniería y construcción» no dice nada de helipuertos.
+			const porSector = !ls.length && entradasDe(x).some((e) => e[0] === 'sector' && Q(e[1]).split(/[^A-Z0-9]+/).some((w) => labor.includes(w.slice(0, 7)))) && !entradasDe(x).some((e) => equivalen.has(Q(e[1])) || cosas(e[1]).some((w) => pedidas.includes(w) || otras.includes(w)));
+			if (porSector || deOtra.length && (!sola || rows.some((y) => 're'.includes(y._c)) && ls.every((t) => deOtra.includes(t) || !cosas(t).length))) veredicto.get(x).sobra = true; }
+		// «Guaya» no es «Guayabo»: el principio del nombre propio no dice qué ofrece la empresa.
+		const palabrasO = Q(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 4).map((w) => w.replace(/(ES|S)$/, ''));
+		for (const x of rows) if (x._c === 'g' && x.grupo !== 'experiencia' && palabrasO.length) { const nom = Q(x.name).split(/[^A-Z0-9]+/), por = palabrasO.filter((w) => nom.some((p) => p.startsWith(w) && p.length > w.length + 1)); if (por.length && !entradasDe(x).some((e) => palabrasO.some((w) => Q(e[1]).includes(w)))) veredicto.get(x).sobra = true; }
+		const enLugar = (B.lugares || []).filter((l) => l.relacion === 'sin_precisar').map((l) => Q(l.texto).replace(/^(EL )?ESTADO /, '')), lejos = (x) => (enLugar.length && ![x.state_name, x.city_name].some((s) => enLugar.includes(Q(s))) ? 1 : 0), hace = activos.findIndex((r) => r.campo === 'accion'), noHace = (x) => (hace >= 0 && veredicto.get(x).ev[hace].estado !== 'confirmado' ? 1 : 0);
 		const revisadas = rows.length, fuera = [], ORDEN = { r: 0, e: 1, g: 2, a: 3 };
 		// Ampliar (tras decir que sí) deja pasar lo no confirmado, nunca lo contradicho.
 		rows = rows.filter((x) => {
 			const d = veredicto.get(x);
+			if (d.sobra) { viol.push({ id: x.id, v: 'no_prueba_lo_pedido' }); return false; }
 			if (d.coincidencia !== 'excluida' && !d.falta) return true;
 			const motivo = d.coincidencia === 'excluida' ? 'contradicho' : 'sin_confirmar';
 			fuera.push({ id: Number(x.id), motivo, evidencias: d.ev.filter((e) => e.estado !== 'confirmado') }); viol.push({ id: x.id, v: 'requisito_' + motivo });
 			return false;
 		});
-		if (activos.length) rows = rows.map((x, i) => [x, i]).sort((a, b) => (a[0].grupo === 'experiencia') - (b[0].grupo === 'experiencia') || (ORDEN[a[0]._c] || 0) - (ORDEN[b[0]._c] || 0) || (veredicto.get(a[0]).coincidencia !== 'completa') - (veredicto.get(b[0]).coincidencia !== 'completa') || a[1] - b[1]).map((p) => p[0]);
+		if (activos.length || enLugar.length) rows = rows.map((x, i) => [x, i]).sort((a, b) => (a[0].grupo === 'experiencia') - (b[0].grupo === 'experiencia') || (ORDEN[a[0]._c] || 0) - (ORDEN[b[0]._c] || 0) || (veredicto.get(a[0]).coincidencia !== 'completa') - (veredicto.get(b[0]).coincidencia !== 'completa') || noHace(a[0]) - noHace(b[0]) || lejos(a[0]) - lejos(b[0]) || a[1] - b[1]).map((p) => p[0]);
 		for (const x of rows) x._ev = veredicto.get(x).ev;
-		if (matiz && fuera.length) {
+		if (matiz && rows.length < revisadas) {
 			const n = (k, exp) => rows.filter((x) => k.includes(x._c) && (x.grupo === 'experiencia') === !!exp).length;
-			Object.assign(matiz, { capR: n('r'), capE: n('re'), capG: n('g'), capA: n('a'), expE: n('re', 1), expR: n('r', 1), capConExp: rows.filter((x) => x.grupo !== 'experiencia' && (x.experiencias_relacionadas || []).length).length });
+			const quedanG = rows.filter((x) => x._c === 'g').flatMap((x) => entradasDe(x).map((e) => Q(e[1])));
+			Object.assign(matiz, { generales: (matiz.generales || []).filter((g) => quedanG.includes(Q(g))), capR: n('r'), capE: n('re'), capG: n('g'), capA: n('a'), expE: n('re', 1), expR: n('r', 1), capConExp: rows.filter((x) => x.grupo !== 'experiencia' && (x.experiencias_relacionadas || []).length).length });
 		}
 		// Cuántas empresas distintas declaran cada servicio que nombra el objeto. Se cuentan empresas, no etiquetas.
 		const objeto = Q(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, '')), etiquetas = new Map();

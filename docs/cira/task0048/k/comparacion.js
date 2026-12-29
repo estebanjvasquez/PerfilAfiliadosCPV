@@ -7,7 +7,38 @@ const CRITERIOS = [
 	[/\b(DISPONIB|RAPID|PLAZO|ENTREGA)/, 'No tengo datos de disponibilidad ni de plazos de estas empresas', 'Pregúntales por la fecha en que podrían atenderte.'],
 	[/\b(MEJOR|BEST|CONVIENE)/, 'No tengo valoraciones para decirte cuál es mejor', 'Para decidir, pídeles cotización y referencias.'],
 ];
+/** Dato que ninguna ficha trae y se preguntó sobre UNA empresa abierta: se dice antes de mostrarla. */
+function criterioFicha(mensaje) {
+	const dicho = String(mensaje || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); if (/\[ID \d+\]/.test(dicho)) return '';
+	const c = /[?]/.test(dicho) ? CRITERIOS.slice(0, 4).find(([re]) => re.test(dicho)) : null;
+	return c ? parrafo(c[1].replace('estas empresas', 'esta empresa') + ': su perfil no trae ese dato. ' + c[2].replace('Pídeles', 'Pídele').replace('pídeles', 'pídele').replace(' con el mismo alcance y así podrás compararlas', '').replace('Pregúntales', 'Pregúntale').replace('podrían', 'podría')) : '';
+}
+/** Respuesta a una pregunta sobre las tarjetas: quién cumple y con qué dato. Lo que un perfil no dice no es un «no». */
+function elegirHtml(cmp) {
+	const { partes, requisitos, ingles } = cmp.eleccion, T = (es, en) => (ingles ? en : es), xs = cmp.empresas.filter((x) => !x.fallo), n = xs.length, negra = (x) => '<strong>' + esc(x.nombre) + '</strong>', lista = (ys) => ys.map(negra).join(', ').replace(/, ([^,]*)$/, T(' y ', ' and ') + '$1');
+	const leve = (s) => (String(s) === String(s).toUpperCase() ? String(s)[0] + String(s).slice(1).toLowerCase() : String(s));
+	const titulo = (s) => String(s).toLowerCase().replace(/(^|[\s(])([a-záéíóúñ])/g, (_, a, l) => a + l.toUpperCase()).replace(/ (De|Del|La|Los|Las|El) /g, (t) => t.toLowerCase());
+	const dato = (x, r) => (r.fuente === 'sede' ? T('tiene su sede en ', 'is based in ') + esc(titulo(r.valor)) : r.fuente === 'trabajo' ? T('lo menciona en un trabajo: ', 'mentions it in past work: ') + '«' + esc(leve(r.valor)) + '»' : T('declara ', 'lists ') + '«' + esc(leve(r.valor)) + '»');
+	const h = [], buenas = new Set();
+	partes.forEach((p, i) => {
+		const si = xs.filter((x) => x.partes[i]), faltan = n - si.length; si.forEach((x) => buenas.add(x));
+		if (si.length) { h.push(si.map((x) => negra(x) + ' ' + dato(x, x.partes[i])).join('; ') + '.' + (partes.length === 1 && faltan && si[0].partes[i].fuente !== 'sede' ? T(faltan === 1 ? ' En el perfil de la otra no lo encontré.' : ' En los perfiles de las otras ' + faltan + ' no lo encontré.', ' I did not find it in the other ' + (faltan === 1 ? 'profile.' : faltan + ' profiles.')) : '')); return; }
+		if (p.lugar && !p.pruebas.length && !p.obra) h.push(T('Ninguna de las ' + n + ' tiene su sede ahí. Sus sedes: ', 'None of the ' + n + ' is based there. Their locations: ') + xs.map((x) => negra(x) + ', ' + esc(x.sede && titulo(x.sede) || T('no la indica', 'not listed'))).join('; ') + '.');
+		else h.push(T(n === 1 ? 'No lo encontré en su perfil.' : 'No lo encontré en ninguno de los ' + n + ' perfiles.', 'I did not find it in ' + (n === 1 ? 'its profile.' : 'any of the ' + n + ' profiles.')) + (cmp.actividad && xs.some((x) => x.declara.length) ? T(' Lo que declaran: ', ' What they list: ') + xs.filter((x) => x.declara.length).map((x) => negra(x) + ' «' + esc(leve(x.declara[0])) + '»').join('; ') + '.' : ''));
+	});
+	requisitos.forEach((r, i) => {
+		const de = (e) => xs.filter((x) => x.preguntas[i].estado === e), si = de('confirmado'), no = de('contradicho'), callan = xs.filter((x) => !si.includes(x) && !no.includes(x)); si.forEach((x) => buenas.add(x));
+		const prueba = (x) => negra(x) + ': «' + esc(leve(x.preguntas[i].valor)) + '»' + (x.preguntas[i].fecha ? ' (' + esc(x.preguntas[i].fecha) + ')' : '');
+		const que = r.campo === 'operacion_actual' ? T('si ' + (callan.length === 1 ? 'opera' : 'operan') + ' actualmente', 'whether ' + (callan.length === 1 ? 'it is' : 'they are') + ' currently operating') : '«' + esc(r.dicho) + '»';
+		if (si.length) h.push(T('Consta en ', 'Confirmed by the profile of ') + si.map(prueba).join('; ') + '.');
+		if (no.length) h.push(T('Indica lo contrario ', 'Says otherwise: ') + no.map(prueba).join('; ') + '.');
+		if (callan.length) h.push(T('No puedo confirmar ' + que + ' en el perfil de ' + lista(callan) + ': pregúntaselo a la empresa.', 'I cannot confirm ' + que + ' in the profile of ' + lista(callan) + ': ask them directly.'));
+	});
+	const ver = buenas.size ? [...buenas] : xs;
+	return h.map(parrafo).join('') + '<div>' + ver.slice(0, 5).map((x) => pildora(T('Contacto de ', 'Contact ') + String(x.nombre).trim(), 'dame información sobre la empresa ' + String(x.nombre).replace(/\s+/g, ' ').trim() + ' [ID ' + x.id + ']')).join('') + '</div>';
+}
 function compararHtml(cmp, est) {
+	if (cmp.eleccion) return elegirHtml(cmp);
 	const e = esc, td = (s, cab) => `<t${cab ? 'h' : 'd'} style="text-align:left;vertical-align:top;padding:6px 8px;border-bottom:0.5px solid #ddd;font-size:13px">${s}</t${cab ? 'h' : 'd'}>`;
 	const dicho = String(pre.chatInput || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), criterio = CRITERIOS.find(([re]) => re.test(dicho));
 	const leve = (s) => (String(s) === String(s).toUpperCase() ? String(s)[0] + String(s).slice(1).toLowerCase().replace(/\b(iso|api|asme|astm|pvc|pead|nace) ?(?=\d|\b)/g, (x) => x.toUpperCase()) : String(s));
