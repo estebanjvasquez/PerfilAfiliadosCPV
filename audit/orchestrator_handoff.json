@@ -1,4 +1,41 @@
 {
+  "task_0048_cira_intent_evidence_streaming": {
+      "task_id": "TASK-0048",
+      "title": "CIRA K2: intent, per-requirement evidence, Chamber sources and progressive delivery (isolated candidate)",
+      "source": "Issue #2 comments 8180473485, 8180657242 (addendum A-E) and 8181429392 (mandatory correction F-J)",
+      "status": "READY_FOR_REVIEW - SIN DEPLOY",
+      "code_deployed": false,
+      "migration_executed": false,
+      "review_base_sha": "74017d5",
+      "review_head_sha": "f925315a28265a4c50c2f69ec1771843371cc556",
+      "handoff_commit_sha": "the commit on fix/sec-01-r4-01-role-editor-preserve that adds this block",
+      "related_heads": {
+        "laravel": "feat/t48-conector-web a5bcc47",
+        "worker": "feat/t48-conocimiento 05d299a"
+      },
+      "deliverables": "docs/cira/task0048/README.md",
+      "tests": {
+        "assembled_candidate": "101/101 (scripted model)",
+        "control_149_recorded": "REF 147, candidate 147, no regressions",
+        "client": "17/17",
+        "local_n8n_and_browser": "A 14/14, B 14/14",
+        "worker": "66/66 on disposable PostgreSQL",
+        "laravel": "925 at 2cb3381; 83 related at a5bcc47",
+        "chain": "7/7, not repeated after the last flow corrections",
+        "real_model_reserved_first_run": "REF 25/72, A 57/72, B 56/72",
+        "real_model_reserved_final": "A 68/72, B 68/72 (lot no longer blind)",
+        "real_model_critical_x3": "A 27/27, B 27/27, 6 concurrent",
+        "real_model_149_interpretation": "REF 175/179, A 176/179 (before the last three fixes)"
+      },
+      "not_met": "latency targets: first useful content p50 4.7 s, final p50 5.6 s (A)",
+      "pending": [
+        "blind A/B comparison with evaluators",
+        "regression against the real directory",
+        "publication, migration and use of the official website: owner decisions"
+      ],
+      "database_mutations": "none on shared databases",
+      "temporary_resources": "n8n copies, tables, credential and test Worker created with owner authorization (chat, 2026-12-29) and deleted the same day"
+  },
   "task_0033_pre_uat_institutional_readiness": {
       "task_id": "TASK-0033",
       "title": "Pre-UAT institutional readiness of CPV: analysis, isolated read-only checks and documentation (six deliverables E1-E6)",
