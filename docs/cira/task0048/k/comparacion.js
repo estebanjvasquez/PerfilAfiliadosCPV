@@ -1,7 +1,7 @@
 // TASK-0048 · respuesta de la comparación. Primero lo que se preguntó: si es un dato que ninguna ficha trae (precio, reputación…) se dice, y
 // se sigue con lo que sí consta. La tabla solo sale si se pide comparar; una pregunta corta sobre lo ya comparado no la repite.
 const CRITERIOS = [
-	[/\b(COBR|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|COSTE|TARIFA|CHEAP|PRICE)/, 'No tengo los precios de estas empresas', 'Pídeles cotización con el mismo alcance y así podrás compararlas.'],
+	[/\b(COBR(?!E\b(?! (?:MENOS|MAS|BARATO|POCO)))|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|COSTE|TARIFA|CHEAP|PRICE)/, 'No tengo los precios de estas empresas', 'Pídeles cotización con el mismo alcance y así podrás compararlas.'],
 	[/\b(REPUTACI|CONFIAB|RECOMEND|FAMA|OPINION|VALORACI|SERIAS?\b|RELIAB)/, 'No tengo datos de la reputación de estas empresas', 'Para decidir, pídeles referencias de trabajos parecidos al tuyo.'],
 	[/\b(ATIEND|ATENCI|CALIDAD|QUALITY)/, 'No tengo información sobre la calidad del servicio o la atención de estas empresas', 'Para decidir, pídeles referencias de clientes.'],
 	[/\b(DISPONIB|RAPID|PLAZO|ENTREGA)/, 'No tengo datos de disponibilidad ni de plazos de estas empresas', 'Pregúntales por la fecha en que podrían atenderte.'],

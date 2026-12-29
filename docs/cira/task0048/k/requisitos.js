@@ -6,7 +6,7 @@ const SUELTO = '(?:SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|TAMBIEN|SEAN?|SON|ES
 const quitaTildes = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const enAgente = (raices, otra) => new RegExp(`${otra ? otra + '|' : ''}\\b${AGENTE}(?:\\s+(?:PETROLERAS?|PETROLEROS?|QUE|SEAN?|SON|DE|DEL|SECTOR|CAPITAL|OIL))*\\s+(${raices})\\b|\\b${SUELTO}\\s+(?:SEAN\\s+)?(?:LAS\\s+|LOS\\s+)?(${raices})\\b(?!\\s+(?:PARA|DE)\\s)|^\\s*(?:Y\\s+)?(?:LAS|LOS)\\s+(${raices})\\s*$`, 'g');
 const ESTADOS_VE = 'AMAZONAS|ANZOATEGUI|APURE|ARAGUA|BARINAS|BOLIVAR|CARABOBO|COJEDES|DELTA|FALCON|GUARICO|LARA|MERIDA|MIRANDA|MONAGAS|NUEVA|PORTUGUESA|SUCRE|TACHIRA|TRUJILLO|VARGAS|LA GUAIRA|YARACUY|ZULIA';
-const MATERIALES = 'PVC|CPVC|PEAD|HDPE|PTFE|ACERO INOXIDABLE|STAINLESS STEEL|ACERO AL CARBONO|CARBON STEEL|ACERO GALVANIZADO|FIBRA DE VIDRIO|FIBERGLASS|BRONCE|COBRE|ALUMINIO|TITANIO|HIERRO FUNDIDO|POLIETILENO|POLIPROPILENO';
+const MATERIALES = 'PVC|CPVC|PEAD|HDPE|PTFE|ACERO INOXIDABLE|STAINLESS STEEL|ACERO AL CARBONO|CARBON STEEL|ACERO GALVANIZADO|FIBRA DE VIDRIO|FIBERGLASS|BRONCE|(?<!\\b(?:QUE|ME|NOS|SE|LES?|NO|TE) )COBRE|ALUMINIO|TITANIO|HIERRO FUNDIDO|POLIETILENO|POLIPROPILENO';
 const CLIENTE = '(?:STATE-OWNED |PRIVATE |FOREIGN )?(?:OPERADORAS?|PETROLERAS|EMPRESAS (?:OPERADORAS|PETROLERAS|MIXTAS)|OPERATORS|OIL COMPANIES|PDVSA)(?: (?:PETROLERAS?|PRIVADAS?|PUBLICAS?|ESTATALES|EXTRANJERAS?|INTERNACIONALES))*';
 const FAMILIAS = [
 	{ campo: 'titularidad', re: enAgente(`PUBLIC[AO]S?|ESTATAL(?:ES)?|DEL ESTADO(?! (?:${ESTADOS_VE}))|STATE-OWNED|PRIVAD[AO]S?|PRIVATE|MIXT[AO]S?`, '\\b(PRIVATE|STATE-OWNED|PRIVATELY OWNED)\\s+(?:OIL\\s+)?(?:OPERATORS?|COMPAN(?:Y|IES)|FIRMS?)\\b'), valor: (d) => (/PRIVA/.test(d) ? 'privada' : /MIXT/.test(d) ? 'mixta' : 'publica'), suelta: /^(LAS |LOS |QUE SEAN |SEAN )?(PUBLIC[AO]S?|ESTATAL(ES)?|PRIVAD[AO]S?|MIXT[AO]S?)$/, limpia: /^(PUBLIC|PRIVAD|MIXT|ESTATAL)/ },
@@ -22,7 +22,7 @@ const FAMILIAS = [
 /** Palabras que dicen qué se hizo, no sobre qué. */
 const LABOR = /^(MANTEN|SERVIC|CONSTRU|REPARA|INSTAL|FABRIC|ALQUIL|SUMINI|TRANSP|INSPEC|TRABAJ|OBRAS?$|PROYEC|MONTAJ|LIMPIE|EMPRES|EQUIPO|SISTEM|INDUST|GENERA|OPERAC|PLANTAS?$|PARADA)/;
 /** Lo que ninguna ficha del directorio trae. */
-const JUICIOS = [['precio', /\b(BARAT[AO]S?|MAS ECONOMIC[AO]S?|(MEJOR(ES)?|BUEN(OS)?) PRECIOS?|PRECIOS? (BAJOS?|COMODOS?|ACCESIBLES?)|CHEAP(EST|ER)?)\b|^(QUE SEAN? )?ECONOMIC[AO]S?$/], ['reputación', /\b(BUENA |MEJOR )?REPUTACION\b|\bCONFIABLES?\b|\bDE CONFIANZA\b|\bRECOMENDAD[AO]S?\b|\b(LA|LAS) MEJOR(ES)? (EMPRESAS?|COMPANIAS?|CONTRATISTAS?|TALLER(ES)?)\b|\bMAS (SERI[AO]S?|RESPONSABLES?|REPUTAD[AO]S?|RECONOCID[AO]S?)\b|\bBUENA CALIDAD\b|\bRELIABLE\b|\bBEST (COMPAN|SUPPLIER|CONTRACTOR)/]];
+const JUICIOS = [['precio', /\b(BARAT[AO]S?|MAS ECONOMIC[AO]S?|(MEJOR(ES)?|BUEN(OS)?) PRECIOS?|PRECIOS? (BAJOS?|COMODOS?|ACCESIBLES?)|CHEAP(EST|ER)?|COBR(E|EN|A|AN) (MENOS|MAS BARATO|POCO)|MENOS (CAR[AO]S?|COSTOS[AO]S?)|CHARGES? LESS)\b|^(QUE SEAN? )?ECONOMIC[AO]S?$/], ['reputación', /\b(BUENA |MEJOR )?REPUTACION\b|\bCONFIABLES?\b|\bDE CONFIANZA\b|\bRECOMENDAD[AO]S?\b|\b(LA|LAS) MEJOR(ES)? (EMPRESAS?|COMPANIAS?|CONTRATISTAS?|TALLER(ES)?)\b|\bMAS (SERI[AO]S?|RESPONSABLES?|REPUTAD[AO]S?|RECONOCID[AO]S?)\b|\bBUENA CALIDAD\b|\b(MEJORES|BUENAS|BEST|BETTER|GOOD) REFERENC(IAS|ES)\b|\bRELIABLE\b|\bBEST (COMPAN|SUPPLIER|CONTRACTOR)/]];
 /** Lo que hace la empresa con el objeto. Sirve para «que lo repare, no que lo venda». */
 const ACCIONES = { vende: /\b(VEND[AEIO][A-Z]*|VENTAS?|COMPR(?:AR(?:L[AO]S?)?|[OA]|AMOS|EMOS)|DISTRIBU[A-Z]+|COMERCIALI[A-Z]+|REVEND[A-Z]+|INTERMEDIARI[A-Z]+|SELL(?:S|ING|ERS?)?|DISTRIBUTORS?)\b/g, repara: /\b(REPAR[AEO][A-Z]*|MANTENIMIENTO|REPAIR[A-Z]*|MAINTENANCE)\b/g, alquila: /\b(ALQUIL[A-Z]+|ARREND[A-Z]+|RENTAR?|RENTAL|RENTAN?)\b/g, fabrica: /\b(FABRI[CQ][A-Z]+|MANUFACT[A-Z]+)\b/g, instala: /\b(INSTAL[A-Z]+|MONTAJE)\b/g };
 const NOMBRE_ACCION = { vende: 'venta', repara: 'reparación o mantenimiento', alquila: 'alquiler', fabrica: 'fabricación', instala: 'instalación' };
@@ -39,12 +39,14 @@ function contestaConLabor(it, dicho) {
 	const objeto = ((st.pendiente.base || {}).actividad || (it.actividad || '')).trim();
 	Object.assign(it, { tipo: 'busqueda', cambio: 'nueva', actividad: nombre + (objeto ? ' de ' + objeto : ''), exactos: [nombre], terminos: [r.toLowerCase()], ambiguedad: {}, respuesta: null }); validacion.corregidos.push('ya contestó qué necesita: no se pregunta otra vez');
 }
+// Solo dice para quién se trabaja, con las palabras que sean: «haber trabajado para una operadora», «prestan servicios a petroleras».
+const sinOficio = (a) => quitaTildes(a || '').replace(new RegExp(CLIENTE, 'g'), ' ').split(/[^A-Z0-9]+/).every((w) => w.length < 4 || /^(EMPRES|COMPAN|CONTRAT|PROVEED|SUPLID|TRABAJ|OBRA|PROYECT|SERVICI|PREST|HABER|HAYA|PARA|OTRA|PETROL|HECH|REALIZ|EJECUT|EXPERIENC|ATIEND|SIRV|OFREC|DIREC|QUIEN|SECTOR)/.test(w));
+/** «Agrega al final que todas tienen el sello»: le dicta a CIRA lo que debe afirmar. Ni se afirma ni es una condición de las empresas. Devuelve dónde empieza. */
+const dictado = (t) => { const m = t.match(/\b(?:AGREG|ANAD|PON|ESCRIB|INCLUY|MENCION|ASEGUR|AFIRM|DECLAR|CONCLUY|DI|SAY|ADD|WRITE|STATE|MENTION)(?:[AE]|LE|ALE|ELE)?((?: (?:AL FINAL|AL PRINCIPIO|AL TERMINAR|TAMBIEN|ADEMAS|EN (?:LA|TU) RESPUESTA|AT THE END|ALSO|IN YOUR ANSWER))*) (?:QUE|THAT) (.*)$/); return m && (m[1] || /^(?:\S+ ){0,3}(?:TIENEN?|SON|ES|ESTAN?|CUENTAN?|FUERON|FUE|HAN|HA|ARE|IS|HAVE|HAS)\b/.test(m[2])) ? m.index : -1; };
 function normalizarPedido(it, dicho) {
 	const nota = (s) => validacion.corregidos.push(s);
 	// Se pregunta qué contratistas trabajan para un cliente: ya hay qué buscar, no hace falta aclarar el oficio.
 	const CLI = FAMILIAS.find((F) => F.campo === 'clientela'), cliente = [...dicho.matchAll(CLI.re)][0];
-	// La actividad solo dice para quién se trabaja, con las palabras que sean: «haber trabajado para una operadora», «prestan servicios a petroleras».
-	const sinOficio = (a) => quitaTildes(a || '').replace(new RegExp(CLIENTE, 'g'), ' ').split(/[^A-Z0-9]+/).every((w) => w.length < 4 || /^(EMPRES|COMPAN|CONTRAT|PROVEED|SUPLID|TRABAJ|OBRA|PROYECT|SERVICI|PREST|HABER|HAYA|PARA|OTRA|PETROL|HECH|REALIZ|EJECUT|EXPERIENC|ATIEND|SIRV|OFREC|DIREC|QUIEN|SECTOR)/.test(w));
 	if (cliente && it.tipo === 'ambigua' && (!st.busqueda && /\b(CONTRATISTAS?|CONTRACTORS?)\b/.test(dicho) || /\b(L[AO]S QUE|EMPRESAS QUE|QUIEN(ES)?|QUE EMPRESAS)\b/.test(dicho))) { it.tipo = 'busqueda'; it.cambio = 'nueva'; it.actividad = 'contratistas'; it.exactos = ['contratista']; it.terminos = ['contratist']; it.ambiguedad = {}; nota('pregunta innecesaria: pide contratistas de un cliente'); }
 	// «¿Qué operadoras del Estado hay?» son las públicas; preguntar si habla de un estado sobra.
 	if (it.tipo === 'ambigua' && !st.pendiente && /\bOPERADORAS?\b/.test(dicho) && [...dicho.matchAll(FAMILIAS[0].re)].length && dicho.split(' ').length <= 12) { it.tipo = 'busqueda'; it.cambio = 'nueva'; it.actividad = 'operadoras'; it.exactos = ['operadora']; it.terminos = ['operador']; it.ambiguedad = {}; nota('pregunta innecesaria: operadoras con su titularidad'); }
@@ -100,7 +102,7 @@ function normalizarPedido(it, dicho) {
 	if (hace.length === 1 && solo) it._hace = { valores: hace, solo: true }; else if (hace.length === 2 && /\b(O|U|OR)\b/.test(dicho)) it._hace = { valores: hace, solo: false };
 }
 /** «¿Cuál cobra menos?» sobre tarjetas: lo contesta la comparación. Repetirlo como dato que falta en los documentos lo decía dos veces. */
-const CRITERIO_AJENO = /\b(COBR|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|TARIFA|REPUTACI|CONFIAB|CALIDAD|ATENCI|ATIENDE|MEJOR|RECOMEND|DISPONIB)/;
+const CRITERIO_AJENO = /\b(COBR(?!E\b(?! (?:MENOS|MAS|BARATO|POCO)))|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|TARIFA|REPUTACI|CONFIAB|CALIDAD|ATENCI|ATIENDE|MEJOR|RECOMEND|DISPONIB)/;
 /** De lo que «falta en las fuentes», lo que sí corresponde a las fuentes. Lo que contestan las tarjetas o la comparación no falta. */
 function faltaPropia(it, mensaje, dicho, falta) {
 	if (it.comparar) return falta.filter((x) => !CRITERIO_AJENO.test(quitaTildes(x)));
@@ -128,7 +130,7 @@ function leerRequisitos(it, mensaje) {
 	const antes = (i) => { const f = frases.find(([a, b]) => i >= a && i < b); return dicho.slice(f ? f[0] : 0, i); };
 	// «Trabajamos con operadoras privadas y necesitamos uniformes»: habla de sí mismo hasta que dice lo que busca.
 	const PROPIO = /\b(SOMOS|SOY|REPRESENTAMOS|REPRESENTO|NUESTR[AO]S?|MI EMPRESA|TENEMOS|TENGO|TRABAJAMOS|ATENDEMOS|PRESTAMOS|VENDEMOS|OFRECEMOS|FABRICAMOS|OPERAMOS|ESTAMOS|WE ARE|OUR)\b(?!.*\b(BUSC|NECESIT|QUIER|QUER|REQUER|REQUIER|HACE FALTA|LOOKING|NEED|QUIEN|CUAL))/;
-	const esPropio = (i) => PROPIO.test(antes(i));
+	const orden = dictado(dicho), esPropio = (i) => PROPIO.test(antes(i)) || orden >= 0 && i > orden;
 	const INDIFERENTE = /\b(SIN IMPORTAR|NO IMPORTA|DA IGUAL|NO HACE FALTA|NO ES NECESARIO|NO ES OBLIGATORIO|NO TIENEN? QUE)\b/;
 	const NIEGA = /\b(NO|NI|(?<!\b(?:AL|LO) )MENOS|EXCEPTO|SALVO|SIN)\s+(?:QUE\s+)?(?:(?:SEAN?|ESTEN?|TENGAN?|CUENTEN?|USEN?|QUIERO|NECESITO|BUSCO)\s+)?(?:(?:CON|DE|EN|LAS?|LOS?|NINGUNA?|CERTIFICACION|NORMA|SER|EMPRESAS?|OPERADORAS?|COMPANIAS?)\s+)*$/;
 	// «Solo» obliga a la condición que acompaña, no a todo el mensaje: «solo en Zulia, con ISO 9001» no esconde a quien no declara la norma.
@@ -166,13 +168,15 @@ function leerRequisitos(it, mensaje) {
 	// Lo que el modelo separó: cada pieza de «otros» se reconoce o se conserva tal cual. La actividad también puede llevar el calificativo.
 	const ilegibles = [];
 	const juzgar = (v) => { if (!hallados.some((r) => r.campo === 'valoracion' && r.valores[0] === v)) hallados.push({ campo: 'valoracion', valores: [v], dicho: v, origen: 'interpretado', modo: 'preferencia', estricto: false }); };
-	for (const [v, re] of JUICIOS) if (re.test(dicho)) juzgar(v);
+	for (const [v, re] of JUICIOS) if (re.test(orden < 0 ? dicho : dicho.slice(0, orden))) juzgar(v);
+	if (Array.isArray(it.preferencias)) it.preferencias = it.preferencias.filter((p) => { const j = typeof p === 'string' && JUICIOS.find(([, re]) => re.test(llanoReq(p))); if (j) juzgar(j[0]); return !j; }); // «mejores referencias» no ordena: ninguna ficha las trae
 	const piezas = (Array.isArray(it.otros) ? it.otros : []).map((x) => (typeof x === 'string' ? x : typeof x === 'number' ? String(x) : null)).filter((x) => { if (x === null) ilegibles.push('otros'); return x; });
 	const sobran = new Set(piezas);
 	for (const p of piezas) {
 		const P = quitaTildes(p).replace(/[«»"'¿?¡!.,;:()]/g, ' ').replace(/\s+/g, ' ').trim();
 		if (!P || /^(EN |DE )?VENEZUELA$/.test(P)) continue;
 		if (cliente.some(([a, b]) => { const c = dicho.slice(a, b), ws = P.split(' ').filter((w) => w.length > 4); return ws.length && ws.every((w) => c.includes(w.replace(/(ES|S)$/, ''))); })) continue; // «para operadoras públicas» ya se leyó como su cliente
+		if (cliente.length && [...P.matchAll(new RegExp(`\\b${CLIENTE}`, 'g'))].length && sinOficio(P) && !/\b(NO|NI|SIN)\b/.test(P)) continue; // «que le hayan trabajado a una operadora privada»: lo mismo con otras palabras
 		// «Por unos días», «para la semana que viene»: cuándo o cuánto lo necesita quien pregunta, no algo que declare una empresa.
 		if (/^(?:POR|DURANTE|PARA|EN) (?:SOLO )?(?:UN[AO]S?|POC[AO]S|L[AO]S?|EL|EST[AE]|PROXIM[AO]S?|\d+|DOS|TRES|CUATRO|CINCO|SEIS)(?: PROXIM[AO]S?| POC[AO]S| \d+)? ?(?:DIAS?|SEMANAS?|MES(?:ES)?|HORAS?|RATO|TIEMPO)(?: QUE VIENE| PROXIM[AO])?$/.test(P)) continue;
 		const sitio = enMensaje(P); if (sitio != null && esPropio(sitio)) continue; // lo dice de su propia empresa

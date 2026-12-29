@@ -10,6 +10,7 @@ const ZONAS_POR_ESTADO = { LLANOS: ['BARINAS', 'APURE', 'PORTUGUESA', 'GUARICO',
 	const RESTO = /\b(RESTO DEL PAIS|RESTO DE VENEZUELA|OTROS ESTADOS|OTRAS (PARTES|ZONAS|REGIONES|CIUDADES)|CUALQUIER (PARTE|ESTADO|LUGAR|CIUDAD)|REST OF THE COUNTRY|ELSEWHERE|OTHER STATES)\b/, NO_LUGAR = /\b(OFICINA|CAMARA|EVENTO|EXPO|FERIA|FORO|DESAYUNO|CURSO|TALLER|JUNTA|DIRECTORIO|OFFICE|CHAMBER)\b/;
 	if (Array.isArray(it.lugares)) {
 		const amplia = it.lugares.some((l) => l && RESTO.test(plano(l.texto))) || it.tipo === 'busqueda' && RESTO.test(plano(pre.chatInput)) && !!st.busqueda;
+		if (amplia) it.lugares = it.lugares.filter((l) => l && !/^(TODA )?VENEZUELA$|^(TODO )?EL PAIS$/.test(plano(l.texto)));
 		it.lugares = it.lugares.filter((l) => l && typeof l.texto === 'string').map((l) => { const z = ZONA.find(([re]) => re.test(plano(l.texto))); return z ? { ...l, texto: z[1] } : l; }).filter((l) => !RESTO.test(plano(l.texto)) && !(NO_LUGAR.test(plano(l.texto)) && clase(limpiaLugar(l.texto)) === 'otro' && !nombresDeEstado(l.texto)));
 		if (amplia && it.tipo === 'busqueda' && st.busqueda && !it.lugares.length) { it.quitar = [...new Set([...(Array.isArray(it.quitar) ? it.quitar : []), 'lugares'])]; if (it.cambio !== 'nueva') it.cambio = 'quitar'; validacion.corregidos.push('el resto del país: se retira el lugar'); }
 	}

@@ -17,6 +17,10 @@ function pideOtraQueHace(it, mensaje, st) {
 	const q = m.match(/\b(?:LA|EL|LAS|LOS|ALGUNA|ALGUNO) QUE (?:L[AEO]S? )?([A-Z]+)/); if (!q) return null;
 	const k = Object.keys(ACCIONES).find((a) => [...q[1].matchAll(ACCIONES[a])].length); return k && B.relacion !== k ? k : null;
 }
+/** «¿Cuánto cobran por metro?», con las tarjetas a la vista: ninguna ficha trae precios; preguntar de cuál de ellas solo lo retrasa. */
+function preguntaPrecio(it, mensaje, st) {
+	const m = llanoReq(mensaje); return ['ambigua', 'ficha'].includes(it.tipo) && !it.comparar && !(it.empresa && (it.empresa.nombre || it.empresa.id || it.empresa.posicion_tarjeta)) && (st.tarjetas || []).length > 1 && m.split(' ').length <= 10 && /\b(CUANTO|PRECIOS?|TARIFAS?|HOW MUCH|PRICES?|RATES?)\b/.test(m) && /\b(COBR|CUEST|CUESTA|VALE|SALE|PRECIO|TARIFA|CHARGE|COST|PRICE|RATE)/.test(m) && !/\b(AFILIA|CAMARA|CUOTA|INSCRI|APORTE|MEMBRES|MEMBER|CHAMBER)/.test(m);
+}
 /** Los identificadores siguen el contrato de «comprobar» del buscador (r1…r99) y no coinciden con los de la búsqueda (r1…r13). */
 function leerEleccion(it, mensaje, st) {
 	const ts = st.tarjetas || []; if (!ts.length || !['ficha', 'ambigua'].includes(it.tipo) || /\[ID \d+\]/.test(mensaje)) return null;
