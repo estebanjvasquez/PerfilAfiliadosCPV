@@ -36,15 +36,17 @@
 	 * Un turno. Devuelve { output, type, primeroMs, totalMs, modo }. `alAvance({ criterios, documental })` puede no llamarse nunca.
 	 * El respaldo sin partes se usa solo si la entrada progresiva no existe o el navegador no puede leerla: en cualquier otro fallo la
 	 * pregunta pudo haberse procesado, y repetirla sola haría dos búsquedas. Ahí se informa y la persona decide si reintenta.
+	 * Única excepción: un 502, 503 o 504 en menos de 1,5 s. Es la puerta de entrada, que no llegó a pasar la pregunta; se envía una vez más.
 	 */
 	async function turno(o) {
 		var pedir = o.fetch || raiz.fetch.bind(raiz), nueva = !conocidas[o.sesion], t0 = Date.now(), control = new AbortController();
 		if (o.senal) o.senal.addEventListener("abort", function () { control.abort(); });
 		var enviar = function (url) { return pedir(url, { method: "POST", signal: control.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatInput: o.mensaje, sessionId: o.sesion, meta: { turno: recibidas[o.sesion] || 0, nueva: nueva } }) }); };
+		var insistir = async function (url) { var t = Date.now(), r = await enviar(url); if ([502, 503, 504].indexOf(r.status) < 0 || Date.now() - t > 1500) return r; await espera(300); return enviar(url); };
 		conocidas[o.sesion] = true;
 		var tope = o.silencioMs || 45000, primero = null, ultimo = null;
 		if (o.urlViva && !o.sinPartes && typeof ReadableStream !== "undefined") {
-			var r = await enviar(o.urlViva);
+			var r = await insistir(o.urlViva);
 			if (r.ok && r.body && r.body.getReader) {
 				await leerEventos(r, function (e) {
 					if (!e || (e.evento !== "avance" && e.evento !== "final") || ultimo) return;
@@ -59,7 +61,7 @@
 		}
 		var reloj = setTimeout(function () { control.abort(); }, tope);
 		try {
-			var j = await enviar(o.url);
+			var j = await insistir(o.url);
 			if (!j.ok) throw new Error("HTTP " + j.status);
 			var t = await j.text();
 			if (!t) throw new Error("la respuesta llegó vacía");

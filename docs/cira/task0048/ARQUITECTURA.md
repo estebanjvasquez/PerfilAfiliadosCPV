@@ -35,6 +35,7 @@ flowchart TD
 - **El Intérprete no redacta hechos.** Propone la intención. El Lector propone afirmaciones con cita. «Compilar» comprueba ambas y decide qué se publica, antes del primer evento y en los dos transportes. Una segunda IA no cuenta como fuente.
 - **El avance** muestra los criterios y lo documental ya comprobado. Nunca cifras ni empresas del directorio, porque aún no se han buscado.
 - **El estado** se guarda justo después de responder. Si el turno siguiente llega antes, espera a que esté escrito: la página envía el número de turno y el flujo lo compara.
+- **Turnos sin buscador.** Si no hay que buscar empresas, «Compilar» termina la respuesta y no se pasa por los nodos siguientes.
 - **Llamada colgada.** El modelo tiene 7 segundos. Si no contesta, la llamada se corta y se repite, hasta tres intentos. K2 esperaría hasta 30 s.
 
 ## Variantes medidas

@@ -7,7 +7,10 @@
 	const antes = Array.isArray(st.lugar_tema) ? st.lugar_tema : [];
 	// «Las de los dos estados»: los dos últimos lugares por los que se preguntó lo mismo.
 	const vistos = Array.isArray(st.lugares_vistos) ? st.lugares_vistos : [], AMBOS = /\b(L[AO]S DOS|AMB[AO]S|BOTH) (ESTADOS?|CIUDADES|ZONAS|REGIONES|LUGARES|SITIOS|STATES|CITIES|PLACES)\b|\bEN (AMBOS|AMBAS|BOTH|L[AO]S DOS)\b/.test(texto);
-	if (AMBOS && vistos.length > 1 && !propios.length && st.busqueda && ['busqueda', 'ambigua'].includes(it.tipo)) { propios.push(...vistos.slice(-2).map((l) => ({ ...l }))); it.tipo = 'busqueda'; it.ambiguedad = {}; it.cambio = 'anadir'; it.lugares = propios.map((l) => ({ ...l })); validacion.corregidos.push('los dos lugares de los que se venía hablando'); }
+	const deVerdad = propios.filter((l) => !/\b(DOS|AMB[AO]S|BOTH)\b/.test(plano(l.texto)));
+	// «¿Y en Valencia hay?» cambia de lugar; sumarlo al anterior exige decirlo («también», «además»).
+	if (it.tipo === 'busqueda' && it.cambio === 'anadir' && propios.length === 1 && st.busqueda && (st.busqueda.lugares || []).length === 1 && plano(st.busqueda.lugares[0].texto) !== plano(propios[0].texto) && /^¿?\s*(Y|PERO|AHORA|AND)?\s*(HAY )?(EN|IN|POR)\b/.test(texto) && texto.split(/\s+/).length <= 7 && !/\b(TAMBIEN|ADEMAS|SUMA|AGREGA|INCLUYE|ALSO|TOO)\b/.test(texto)) { it.cambio = 'sustituir'; validacion.corregidos.push('«¿y en X?» cambia el lugar'); }
+	if (AMBOS && vistos.length > 1 && deVerdad.length < 2 && st.busqueda && ['busqueda', 'ambigua'].includes(it.tipo)) { propios.splice(0, propios.length, ...vistos.slice(-2).map((l) => ({ ...l }))); it.tipo = 'busqueda'; it.ambiguedad = {}; it.cambio = 'anadir'; it.lugares = propios.map((l) => ({ ...l })); validacion.corregidos.push('los dos lugares de los que se venía hablando'); }
 	let tema = propios;
 	if (['busqueda', 'ambigua'].includes(it.tipo) && (propios.length < lugares.length || !propios.length && EN_MENSAJE.test(texto))) {
 		tema = propios.length ? propios : nombrados(pre.chatInput).length ? nombrados(pre.chatInput) : antes;

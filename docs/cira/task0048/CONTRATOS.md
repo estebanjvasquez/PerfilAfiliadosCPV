@@ -1,6 +1,6 @@
 # TASK-0048 · Contratos compartidos
 
-Versión `t48-1`, 29/12/2026. Fijan qué intercambian los bloques. Los ejemplos son sintéticos.
+Versión `t48-2`, 29/12/2026. Fijan qué intercambian los bloques. Los ejemplos son sintéticos.
 
 ## 1. Intención y requisitos (`cira-intencion-2`)
 
@@ -11,11 +11,14 @@ búsqueda, dictamen, texto y sesión.
 {"id": "r2", "campo": "titularidad", "valor": "publica", "dicho": "públicas", "origen": "explicito", "modo": "obligatorio"}
 ```
 
-- `campo`: `actividad`, `relacion`, `titularidad`, `material`, `norma`, `capacidad`, `alcance_internacional`, `operacion_actual`, `cobertura`, `sector`, `sede`, `trabajos`, `lugar`, `periodo`, `exclusion`, `otro`.
+- `campo`: `actividad`, `relacion`, `titularidad`, `material`, `norma`, `capacidad`, `alcance_internacional`, `operacion_actual`, `cobertura`, `sector`, `sede`, `trabajos`, `lugar`, `periodo`, `exclusion`, `clientela`, `accion`, `accion_ajena`, `valoracion`, `otro`.
+- `clientela` es para quién trabaja la empresa («obras para operadoras públicas»); no dice nada de la empresa misma. `accion` es lo que debe hacer con el objeto; con `filtra: true` («solo las que fabrican») salen las que no lo declaran, si alguna lo declara. `accion_ajena` con `deltodo: true` («descarta las que además venden») aparta también a quien hace lo pedido.
 - `modo`: `obligatorio`, `preferencia`, `exclusion`, `aclarable`. `origen`: `explicito`, `inferido`.
 - Un texto donde va una lista vale por una lista de uno. Un valor con forma inválida se registra en `validacion` y, si el mensaje del usuario contiene la condición, se recupera de ahí. Un requisito nunca desaparece sin aviso.
 - El calificativo cuenta esté donde esté: en `actividad`, `exacto`, `otros` o solo en el mensaje.
-- El último lugar del que se habló se guarda en la sesión (`lugar_tema`), venga de un documento o de una búsqueda. «Allí», «ahí» o «ese estado» se resuelven con él; si no hay ninguno, CIRA pregunta cuál.
+- El último lugar del que se habló se guarda en la sesión (`lugar_tema`), venga de un documento o de una búsqueda. «Allí», «ahí» o «ese estado» se resuelven con él; si no hay ninguno, CIRA pregunta cuál. `lugares_vistos` guarda los tres últimos, para «los dos estados».
+- `elegida` es la empresa de la que se está hablando: la última ficha abierta o la única que cumplió una pregunta sobre las tarjetas. Una búsqueda nueva la borra.
+- `documental` guarda la última pregunta por documentos y el título citado, para entender «¿quién las fabrica?» o «¿cómo pido esa reunión?».
 - Un turno que añade o corrige conserva los requisitos que no menciona. Retirarlos exige que el usuario lo pida.
 
 ## 2. Dictamen por empresa y requisito (`cira-dictamen-1`)
@@ -30,6 +33,12 @@ búsqueda, dictamen, texto y sesión.
 - `coincidencia`: `completa` (todo lo obligatorio confirmado), `parcial` (algo `sin_dato`), `excluida` (algo contradicho).
 - Texto, cifras, tarjetas, registro y seguimiento leen este dictamen. Nadie vuelve a decidir por su cuenta.
 - Con «solo» o una negación, lo parcial no se muestra como resultado: se dice qué no se pudo confirmar y se pregunta si amplía.
+
+### Pregunta sobre las tarjetas mostradas
+
+«De esas, ¿cuál está en Cabimas?» no es otra búsqueda ni una comparación. «Compilar» separa la pregunta en partes (`eleccion.partes`: pruebas y lugar) y condiciones
+(`eleccion.requisitos`), se lee la ficha de cada empresa mostrada, hasta ocho, y se contesta quién cumple y con qué dato. Lo que un perfil no dice se declara como no
+encontrado, nunca como un «no».
 
 ## 3. Fragmento de conocimiento (`cira-fragmento-1`)
 
@@ -72,6 +81,7 @@ La entrada JSON no cambia: `{output, type}`. La entrada progresiva envía una l�
 | `final` | Al terminar | El mismo objeto `{output, type}` que la entrada JSON |
 
 La página envía `meta: {turno: n}`, los turnos que ya terminó. Si el estado guardado va por detrás, el flujo espera a que esté escrito antes de interpretar.
+En la primera pregunta de una conversación envía también `nueva: true` y el flujo no lee un estado que no existe. Si la página no lo envía, el flujo lo lee como siempre.
 
 Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
 El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON solo si la progresiva no existe (404, 405 o 501), para no repetir una búsqueda en curso.
