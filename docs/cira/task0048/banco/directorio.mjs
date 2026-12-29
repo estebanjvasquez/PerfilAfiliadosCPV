@@ -55,6 +55,7 @@ function hallazgos(e, frases) {
 export function buscar(args, empresas) {
 	const f = args.filtros || {}, frases = [args.query, ...(args.resolvedPhrases || [])].filter(Boolean);
 	const lista = [];
+	const tema = args.tema_proyecto || null;
 	for (const e of empresas) {
 		if (f.sectores && !f.sectores.some((s) => e.sectores.map(plano).includes(plano(s)))) continue;
 		if (f.excluir_sectores && f.excluir_sectores.some((s) => e.sectores.map(plano).includes(plano(s)))) continue;
@@ -67,12 +68,12 @@ export function buscar(args, empresas) {
 			const x = f.experiencia;
 			const ok = e.exps.filter(([d, a]) => (!x.estados || x.estados.some((l) => enLugar(d, l))) && (!x.textos || x.textos.some((t) => contiene(d, t))) && (!x.desde || a >= x.desde) && (!x.hasta || a <= x.hasta));
 			if (!ok.length) continue;
-			evidencia = ok.map(([d, a]) => ({ fragmento: d, fecha: a }));
+			evidencia = ok.map(([d, a]) => ({ fragmento: d, fecha: a })); if (tema) evidencia.mismo = ok.some(([d]) => tema.some((t) => contiene(d, t)));
 		}
 		const h = hallazgos(e, frases);
 		if (frases.length && !h.fuentes.length) continue;
 		const grupo = h.caps.length || !frases.length ? 'capacidad' : 'experiencia';
-		lista.push({ id: String(e.id), rif: null, name: e.nombre, phone: null, website: null, city_name: e.ciudad, state_name: e.estado, sectores: e.sectores.join(', '), servicios: e.servicios.join(', '), grupo, match_type: 'exact', matched_via: null, match_level: 'declarado', capacidad: h.caps[0] || null, capacidades: h.caps, experiencias_relacionadas: h.exps, ...(evidencia ? { filtro_evidencia: evidencia } : {}), explain: { puntaje: h.fuentes.length / 10, puntaje_relativo: 100, nivel: 'declarado', fuentes: h.fuentes } });
+		lista.push({ id: String(e.id), rif: null, name: e.nombre, phone: null, website: null, city_name: e.ciudad, state_name: e.estado, sectores: e.sectores.join(', '), servicios: e.servicios.join(', '), grupo, match_type: 'exact', matched_via: null, match_level: 'declarado', capacidad: h.caps[0] || null, capacidades: h.caps, experiencias_relacionadas: h.exps, ...(evidencia ? { filtro_evidencia: evidencia, ...(tema ? { mismo_proyecto: evidencia.mismo } : {}) } : {}), explain: { puntaje: h.fuentes.length / 10, puntaje_relativo: 100, nivel: 'declarado', fuentes: h.fuentes } });
 	}
 	lista.sort((a, b) => (a.grupo === 'experiencia') - (b.grupo === 'experiencia') || b.explain.puntaje - a.explain.puntaje);
 	return { resultados: lista.slice(0, args.limit || 60), filtros: f };

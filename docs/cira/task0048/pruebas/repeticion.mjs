@@ -6,7 +6,7 @@ const [ruta, grab, orac, salida, etiqueta] = process.argv.slice(2), leer = (f) =
 const wf = leer(ruta), G = leer(grab), empresas = new Map(leer(orac).map((e) => [Number(e.id), e]));
 const canon = (x) => (Array.isArray(x) ? x.map(canon) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, canon(x[k])])) : x);
 const llano = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const clave = (tool, a) => { const { comprobar, grupos, perfil, ramas, ...r } = a || {}; return tool + JSON.stringify(canon(r)); };
+const clave = (tool, a) => { const { comprobar, tema_proyecto, grupos, perfil, ramas, ...r } = a || {}; return tool + JSON.stringify(canon(r)); };
 const datos = (j) => { const t = String(j.data), m = t.match(/data:\s*(\{[\s\S]*\})/); return JSON.parse(JSON.parse(m ? m[1] : t).result.content[0].text); };
 const flujos = new Map(), turnos = [], distintas = [];
 for (const t of G.turnos) {

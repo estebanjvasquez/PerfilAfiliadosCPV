@@ -34,11 +34,23 @@ try {
 	if (Array.isArray(o2.afirmaciones) && o2.afirmaciones.length || textos(o2.falta).length) { it.afirmaciones = o2.afirmaciones; it.falta = textos(o2.falta); }
 } catch (e) {}
 DOC = documental(it);
-if (DOC.afirmaciones.length && (it.tipo === 'fuera_de_alcance' || it.tipo === 'ambigua' || it.tipo === 'orientacion' && !(it.puntos || []).length && !(it.aliados || []).length)) { validacion.corregidos.push(it.tipo + ' → institucional: hay respuesta documental'); it.tipo = 'institucional'; }
+if (DOC.afirmaciones.length && (it.tipo === 'fuera_de_alcance' || it.tipo === 'ambigua' || it.tipo === 'orientacion' && !(it.aliados || []).length && !(it.puntos || []).length)) { validacion.corregidos.push(it.tipo + ' → institucional: hay respuesta documental'); it.tipo = 'institucional'; }
 // TASK-0047 · K2. Dos lecturas que no pueden depender`);
 cambia('Compilar', 'const anioOk = (v) =>', k('requisitos.js') + 'const LEIDOS = leerRequisitos(it, pre.chatInput);\nconst anioOk = (v) =>');
 cambia('Compilar', "map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 4),\n};", "map((x) => str(Array.isArray(x) ? x[x.length - 1] : x)).filter(Boolean).slice(0, 12),\n};");
 cambia('Compilar', 'S.otros = unir(S.otros, I.otros, 4);', 'S.otros = unir(S.otros, I.otros, 12);');
+// La frase de contexto que el modelo añadía de memoria («los gasoductos transportan gas…») no tiene fuente: no se publica.
+cambia('Compilar', 'else out.intro = intro;', "else out.introDescartada = 'sin_fuente';");
+// Orientación con respaldo de la web: el texto ya va arriba, frase por frase y con cita. No se repite sin ella.
+cambia('Compilar', "	if (!texto) { validacion.corregidos.push('orientación sin texto');", "	if (DOC.afirmaciones.length) texto = '';\n	else if (!texto) { validacion.corregidos.push('orientación sin texto');");
+// Fuera de lo que cubren las fuentes: no se publica lo que el modelo sepa por su cuenta.
+cambia('Compilar', "mensaje: str(it.respuesta) || 'Eso queda fuera de lo que puedo ayudarte. Puedo buscar empresas afiliadas a la Cámara Petrolera por servicio, producto, sector o lugar.'", "mensaje: ingles ? 'I don\\'t have that information in the member profiles or in the Chamber sources I can check. I can look for member companies by service, product, sector or place.' : 'No tengo ese dato en los perfiles ni en las fuentes de la Cámara que puedo consultar. Puedo buscar empresas afiliadas por servicio, producto, sector o lugar.'");
+cambia('Compilar', "if (it.tipo === 'fuera_de_alcance') {", "if (it.tipo === 'fuera_de_alcance') {\n	const ingles = EN_INGLES;\n	DOC = { ...DOC, pidio: false };");
+// «Que repare, no que venda»: es la relación pedida, no una actividad ajena. Se ordena por ella y se avisa de lo que no se puede descartar.
+cambia('Compilar', "for (const x of S.excluir) {\n	if (x.campo === 'sector') {", "const raicesO = (s) => plano(s).split(/[^A-Z0-9]+/).filter((w) => w.length > 4).map((w) => w.slice(0, 6));\nif (S.relacion) S.excluir = S.excluir.filter((x) => { if (x.campo !== 'actividad' || !raicesO(x.valor).some((w) => raicesO(S.actividad || '').includes(w))) return true; avisos.push('Primero las que declaran lo que pides; no puedo descartar a las que además hacen lo otro.'); return false; });\nfor (const x of S.excluir) {\n	if (x.campo === 'sector') {");
+// Tema, lugar y fecha tienen que estar en la MISMA obra: el buscador lo comprueba y «Verificar» aparta las que solo lo cumplen por separado.
+cambia('Compilar', "if (lugarParam) args.lugar = lugarParam;", "if (filtros.experiencia && !filtros.experiencia.textos && S.actividad && (filtros.experiencia.estados || filtros.experiencia.desde > 1900 || filtros.experiencia.hasta)) args.tema_proyecto = [...new Set([...(S.exactos || []), ...(S.terminos || [])].map((t) => plano(t).toLowerCase()).filter((t) => t.length >= 4))].slice(0, 12);\nif (args.tema_proyecto && !args.tema_proyecto.length) delete args.tema_proyecto;\nif (lugarParam) args.lugar = lugarParam;");
+cambia('Verificar', "	// Orden: dentro de cada grupo, primero lo que coincide", "	if (c.args.tema_proyecto && rows.some((x) => x.mismo_proyecto === true)) rows = rows.filter((x) => x.mismo_proyecto !== false || (viol.push({ id: x.id, v: 'proyecto_distinto' }), false));\n	else if (c.args.tema_proyecto && rows.some((x) => x.mismo_proyecto === false)) avisosExtra.push('No encontré una obra que reúna a la vez el tema, el lugar y la fecha; estas empresas los cumplen por separado.');\n	// Orden: dentro de cada grupo, primero lo que coincide");
 cambia('Compilar', "if (it.tipo === 'institucional' || it.tipo === 'saludo') {", `if (it.tipo === 'institucional' && !est.atajo) {
 	const panel = (Array.isArray(it.puntos) ? it.puntos : []).map(String).filter((p) => PUNTOS.has(p));
 	// Preguntas sobre la propia asistente («¿qué puedes hacer?») no necesitan documento; cualquier dato de la Cámara, sí.
