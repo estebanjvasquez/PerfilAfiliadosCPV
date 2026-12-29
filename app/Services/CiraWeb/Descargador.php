@@ -113,11 +113,12 @@ class Descargador
                     CURLOPT_NOPROGRESS => false, CURLOPT_PROGRESSFUNCTION => fn ($c, $total, $bajado) => max($total, $bajado) > self::MAX_BYTES ? 1 : 0,
                 ],
             ])->get($url);
-        } catch (ConnectionException $e) {
-            throw new FalloDeRed('sin respuesta del sitio', 0, $e);
         } catch (\Throwable $e) {
-            // El límite de tamaño corta la descarga con un error de cURL: no es un fallo pasajero.
-            throw str_contains($e->getMessage(), 'cURL error 42') ? new ContenidoNoAdmitido('pesa demasiado') : new FalloDeRed('no se pudo leer la respuesta', 0, $e);
+            // El límite de tamaño corta la descarga con el error 42 de cURL, que llega como fallo de conexión. No es pasajero.
+            if (str_contains($e->getMessage(), 'cURL error 42')) {
+                throw new ContenidoNoAdmitido('pesa demasiado');
+            }
+            throw new FalloDeRed($e instanceof ConnectionException ? 'sin respuesta del sitio' : 'no se pudo leer la respuesta', 0, $e);
         }
         if (strlen($r->body()) > self::MAX_BYTES) {
             throw new ContenidoNoAdmitido('pesa demasiado');

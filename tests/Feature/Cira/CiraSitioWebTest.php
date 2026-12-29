@@ -464,7 +464,9 @@ class CiraSitioWebTest extends TestCase
     #[Test]
     public function empty_oversized_attached_and_no_index_pages_are_listed_with_their_reason(): void
     {
-        $this->web['/sitemap.xml'] = $this->mapa(['/cursos/', '/vacia/', '/grande/', '/estatuto.pdf', '/privado/x/', '/oculta/', '/json/', '/calendario/?mes=1']);
+        $this->web['/sitemap.xml'] = $this->mapa(['/cursos/', '/vacia/', '/grande/', '/estatuto.pdf', '/privado/x/', '/oculta/', '/json/', '/calendario/?mes=1', '/cortada/']);
+        // Así llega de cURL la descarga cortada por tamaño (comprobado contra un archivo real de 10 MB).
+        $this->web['/cortada/'] = fn () => throw new ConnectionException('cURL error 42: Callback aborted');
         $this->web['/vacia/'] = $this->pagina('Vacía', '');
         $this->web['/grande/'] = str_repeat('a', 2_000_001);
         $this->web['/oculta/'] = $this->pagina('Oculta', '<p>Esta página ficticia pide a los buscadores que no la incluyan en sus resultados.</p>', '<meta name="robots" content="noindex">');
@@ -473,9 +475,10 @@ class CiraSitioWebTest extends TestCase
         $this->recorrer($s);
         $motivos = $s->documentos()->where('estado', 'omitido')->pluck('motivo', 'url_canonica')->mapWithKeys(fn ($m, $u) => [substr($u, strlen(self::B)) => $m])->all();
         $this->assertEquals([
-            '/vacia/' => 'sin texto que se pueda leer', '/grande/' => 'pesa demasiado', '/estatuto.pdf' => 'archivo adjunto: no se lee, conviene cargarlo como fuente',
+            '/vacia/' => 'sin texto que se pueda leer', '/grande/' => 'pesa demasiado', '/cortada/' => 'pesa demasiado', '/estatuto.pdf' => 'archivo adjunto: no se lee, conviene cargarlo como fuente',
             '/privado/x/' => 'el sitio pide no visitarla (robots.txt)', '/oculta/' => 'el sitio pide no indexarla', '/json/' => 'no es una página web (application/json)',
         ], $motivos);
+        $this->assertCount(1, array_filter($this->pedidos, fn ($p) => $p[0] === '/cortada/'), 'no se vuelve a descargar');
         foreach (['/privado/x/', '/estatuto.pdf', '/calendario/?mes=1'] as $r) {
             $this->assertNotContains($r, array_column($this->pedidos, 0));
         }
