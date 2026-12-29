@@ -317,6 +317,20 @@ class CiraSitioWebTest extends TestCase
     }
 
     #[Test]
+    public function several_broken_pages_do_not_block_a_site_that_still_answers(): void
+    {
+        $this->web['/sitemap.xml'] = $this->mapa(['/rota-1/', '/rota-2/', '/rota-3/', '/rota-4/', '/cursos/']);
+        foreach (range(1, 4) as $i) {
+            $this->web["/rota-{$i}/"] = [500, '', []];
+        }
+        $s = $this->sitio();
+        $c = $this->recorrer($s);
+        $this->assertSame(['completa', 4], [$c->estado, $c->conteo['fallos']]);
+        $this->assertCount(1, $this->citables($s, 'curso'));
+        $this->assertSame(['descubierto', 1], [$this->doc($s, '/rota-1/')->estado, $this->doc($s, '/rota-1/')->fallos_seguidos]);
+    }
+
+    #[Test]
     public function rate_limits_are_obeyed(): void
     {
         $s = $this->sitio();
@@ -515,12 +529,12 @@ class CiraSitioWebTest extends TestCase
         $this->web['/afiliacion/'] = str_replace('cambia el impuesto', 'baja el impuesto', $this->web['/afiliacion/']);
         $this->recorrer($s);
         Livewire::test(DocumentosRelationManager::class, ['ownerRecord' => $s, 'pageClass' => EditCiraSitio::class])->loadTable()
-            ->mountTableAction('ver', $d)->assertSee('Texto que espera revisión')->assertSee('baja el impuesto')
-            ->callTableAction('aprobar', $d);
+            ->mountTableAction('ver', $d)->assertSee('Texto que espera revisión')->assertSee('baja el impuesto');
+        Livewire::test(DocumentosRelationManager::class, ['ownerRecord' => $s, 'pageClass' => EditCiraSitio::class])->loadTable()->callTableAction('aprobar', $d);
         $this->assertCount(1, $this->citables($s, 'gaceta'));
         $this->assertSame($this->admin->id, (int) $this->doc($s, '/afiliacion/')->vigente->aprobada_por);
-        $this->recorrer($s);
-        $this->assertSame(1, $s->sincronizaciones()->first()->conteo['visitadas'] - $s->sincronizaciones()->first()->conteo['sin_cambios'] + 1, 'aprobado: el próximo recorrido no lo toca');
+        $c = $this->recorrer($s);
+        $this->assertSame($c->conteo['visitadas'], $c->conteo['sin_cambios'], 'aprobado: el próximo recorrido no lo toca');
     }
 
     #[Test]

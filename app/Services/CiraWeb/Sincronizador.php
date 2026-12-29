@@ -104,6 +104,9 @@ class Sincronizador
         if ($sitio->ciclo_desde === null) {
             $sitio->update(['ciclo_desde' => now()]);
             $conteo['descubiertas'] += $this->descubrir($sitio, [$sitio->url_base, ...$this->mapas($sitio, $robots, $conteo, $limite)]);
+        } else {
+            // Se retoma un ciclo: lo que falló en el turno anterior merece otra oportunidad antes de publicar.
+            $sitio->documentos()->whereRaw("resultado->>'estado' = 'fallo'")->update(['visitado_at' => null]);
         }
         $seguidos = 0;
         while (($d = $this->siguiente($sitio)) !== null) {
@@ -117,7 +120,10 @@ class Sincronizador
             $conteo['visitadas']++;
             $corrida->update(['conteo' => $conteo, 'latido_at' => now()]);
             $seguidos = $r['estado'] === 'fallo' ? $seguidos + 1 : 0;
-            if ($seguidos >= self::FALLOS_SEGUIDOS) {
+            // Varias páginas rotas no son un sitio caído: lo decide la dirección de inicio.
+            if ($seguidos >= self::FALLOS_SEGUIDOS && $this->examinar($sitio, (string) Direccion::canonica($sitio->url_base), $robots)['estado'] !== 'fallo') {
+                $seguidos = 0;
+            } elseif ($seguidos >= self::FALLOS_SEGUIDOS) {
                 throw new FalloDeRed('varias páginas seguidas no respondieron: '.$r['motivo']);
             }
         }
