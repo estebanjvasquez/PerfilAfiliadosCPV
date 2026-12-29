@@ -1,7 +1,7 @@
 // TASK-0048 · comparación de tarjetas ya mostradas. Un dato por empresa y condición; lo que la ficha no dice se escribe así, no se deduce.
 if (c.accion === 'comparar') {
-	const B = est0.busqueda || {}, probar = probador(B.actividad, fragmentosDelTurno()), previas = new Map((est0.tarjetas || []).map((t) => [Number(t.id), t.ev || []]));
-	const reqs = B.requisitos || [], raices = Q(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, ''));
+	const B = est0.busqueda || {}, probar = probador(B.actividad, fragmentosDelTurno(), B.relacion), previas = new Map((est0.tarjetas || []).map((t) => [Number(t.id), t.ev || []]));
+	const reqs = (B.requisitos || []).filter((r) => !['accion_ajena', 'valoracion'].includes(r.campo) && !(r.campo === 'otro' && r.modo === 'exclusion')), raices = Q(B.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, ''));
 	const empresas = $input.all().map((item, i) => {
 		const t = c.comparadas[i];
 		try {

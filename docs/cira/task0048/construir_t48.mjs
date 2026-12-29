@@ -1,10 +1,13 @@
 // TASK-0048 · arma el candidato a partir de la exportación VIGENTE de CIRA Test. Solo escribe un archivo local: no publica ni llama a n8n.
-// Uso: node construir_t48.mjs <referencia.json> <salida.json> [--variante=A|B] [--destinos=destinos.json]
+// Uso: node construir_t48.mjs <referencia.json> <salida.json> [--variante=A|B|C|D|E] [--destinos=destinos.json]
 // La referencia, la salida y los destinos (rutas, tablas, direcciones, credenciales) viven fuera del repositorio.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const aqui = path.dirname(fileURLToPath(import.meta.url)), k = (f) => fs.readFileSync(path.join(aqui, 'k', f), 'utf8').replace(/\r\n/g, '\n');
 const opc = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))), [entrada, salida] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const VARIANTE = opc.variante || 'A'; if (!['A', 'B'].includes(VARIANTE)) throw new Error('variante A o B');
+// A: una lectura. B: segunda lectura si falta algo. Las demás parten del recorrido corto de K2: leen documentos solo si el mensaje da pie, responden antes de
+// guardar y juntan en un nodo lo que iba en serie. C: una lectura en modo rápido. D: dos lecturas a la vez (intención y documentos). E: D sin razonamiento.
+const RAPIDAS = { C: { lecturas: 1, tier: 'priority', esfuerzo: 'low', doc: 'low' }, D: { lecturas: 2, tier: 'priority', esfuerzo: 'low', doc: 'none' }, E: { lecturas: 2, tier: 'priority', esfuerzo: 'none', doc: 'none' } };
+const VARIANTE = opc.variante || 'A', R = RAPIDAS[VARIANTE] || null; if (!R && !['A', 'B'].includes(VARIANTE)) throw new Error('variante A, B, C, D o E');
 const D = { nombre: `CIRA T48 ${VARIANTE} (aislado)`, ruta: 't48-local', rutaViva: 't48-local-vivo', tabla: 't48-estado-local', buscador: 'https://buscador.invalid', modelo: 'https://modelo.invalid/v1/chat/completions', origenes: 'https://pagina.invalid', credencialBuscador: null, credencialModelo: null, ...(opc.destinos ? JSON.parse(fs.readFileSync(opc.destinos, 'utf8')) : {}) };
 const ref = JSON.parse(fs.readFileSync(entrada, 'utf8')), h = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 16);
 const N = (n) => ref.nodes.find((x) => x.name === n) || (() => { throw new Error('la referencia no tiene el nodo ' + n); })();
@@ -15,24 +18,28 @@ const js = Object.fromEntries(ref.nodes.filter((n) => n.parameters.jsCode).map((
 const cambia = (n, de, a) => { const t = js[n].split(de).length - 1; if (t !== 1) throw new Error(`${n}: el texto aparece ${t} veces: ${de.slice(0, 70)}`); js[n] = js[n].split(de).join(a); };
 
 // ── Pre ──
-cambia('Pre', 'return { json: { reglas,', 'return { json: { vivo: $input.item.json.vivo === true, reglas,');
+cambia('Pre', 'return { json: { reglas,', R ? "let vivo = false; try { vivo = !!$('Webhook vivo').first(); } catch (e) {}\nreturn { json: { vivo, turno: Number.isSafeInteger(meta.turno) && meta.turno > 0 && meta.turno < 1000 ? meta.turno : 0, reglas," : 'return { json: { vivo: $input.item.json.vivo === true, reglas,');
 // ── Estado ──
 cambia('Estado', 'delete b.terminos; delete b.cercanos; delete b.exactos;', "delete b.terminos; delete b.cercanos; delete b.exactos;\n\t\tif (b.requisitos) { b.condiciones = b.requisitos.map((r) => (r.modo === 'exclusion' ? 'no ' : '') + r.dicho); delete b.requisitos; delete b.otros; }");
-cambia('Estado', "const textoFuentes = '\\n\\nFUENTES", `const textoFuentes = ${JSON.stringify(k('prompt.txt').trimEnd())} + '\\n\\nFUENTES`);
+cambia('Estado', "const textoFuentes = '\\n\\nFUENTES", `const textoFuentes = ${JSON.stringify(R && R.lecturas === 2 ? k('prompt_c.txt').trimEnd() : k('prompt.txt').trimEnd() + (R ? '\n- No escribas intro.' : ''))} + '\\n\\nFUENTES`);
 cambia('Estado', "!usadas.some((f) => f.ambito === 'afiliacion') &&", "!usadas.some((f) => f.ambito === 'afiliacion') && !(conocimientoAdmin && conocimientoAdmin.web) &&");
+if (R) cambia('Estado', 'return [{ json: { systemPrompt: prompt,', k('compuerta.js') + 'return [{ json: { doc: NECESITA_DOC, systemPrompt: prompt,');
 // ── Compilar ──
 cambia('Compilar', "'puntos', 'abierta', 'paso'];\n\tconst lista", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'consultar', 'comparar'];\n\tconst lista");
-cambia('Compilar', '\t\tpuntos: lista(o.puntos),', "\t\tpuntos: lista(o.puntos),\n\t\tafirmaciones: lista(o.afirmaciones), falta: textos(o.falta), comparar: o.comparar === true || Array.isArray(o.comparar) && o.comparar.length ? o.comparar : null,\n\t\t_otrosIlegible: o.otros != null && !Array.isArray(o.otros) && typeof o.otros !== 'string',");
+cambia('Compilar', '\t\tpuntos: lista(o.puntos),', "\t\tpuntos: lista(o.puntos),\n\t\tafirmaciones: lista(o.afirmaciones), falta: textos(o.falta), consultar: textos(o.consultar), comparar: o.comparar === true || Array.isArray(o.comparar) && o.comparar.length ? o.comparar : null,\n\t\t_otrosIlegible: o.otros != null && !Array.isArray(o.otros) && typeof o.otros !== 'string',");
 cambia('Compilar', "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k))", "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k) && k !== '_otrosIlegible')");
-cambia('Compilar', "'puntos', 'abierta', 'paso'];\nfor (const k of Object.keys(it))", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'comparar', '_otrosIlegible'];\nfor (const k of Object.keys(it))");
+cambia('Compilar', "'puntos', 'abierta', 'paso'];\nfor (const k of Object.keys(it))", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'consultar', 'comparar', '_otrosIlegible'];\nfor (const k of Object.keys(it))");
 cambia('Compilar', 'const _in = $input.first().json;', "const _in = (() => { if (!est.atajo) try { return $('Intérprete').first().json; } catch (e) {} return $input.first().json; })();");
 cambia('Compilar', 'const _parche = {};', k('documental.js') + 'let DOC = null;\nconst _parche = {};');
 cambia('Compilar', 'json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), ...o, _parche }', "json: { matriz: MATRIZ.version, validacion, t_compilar: Date.now(), documental: DOC, ...o, _parche }");
 cambia('Compilar', "// TASK-0047 · K2. Dos lecturas que no pueden depender", `// TASK-0048 · lo documental se valida antes de decidir la acción. La segunda lectura (variante B) solo aporta afirmaciones y faltantes.
 try {
-	const s2 = $('Intérprete 2').first().json, t2 = String(s2.output ?? s2.choices[0].message.content), o2 = JSON.parse(t2.slice(t2.indexOf('{'), t2.lastIndexOf('}') + 1));
+	let s2; try { s2 = $('Intérprete 2').first().json; } catch (e) { s2 = $('Intérprete').all()[1].json; }
+	const t2 = String(s2.output ?? s2.choices[0].message.content), o2 = JSON.parse(t2.slice(t2.indexOf('{'), t2.lastIndexOf('}') + 1));
 	if (Array.isArray(o2.afirmaciones) && o2.afirmaciones.length || textos(o2.falta).length) { it.afirmaciones = o2.afirmaciones; it.falta = textos(o2.falta); }
 } catch (e) {}
+// Nadie leyó documentos (no había, o falló) y el intérprete dijo qué se pregunta: ese es el dato que falta.
+if (!(it.afirmaciones || []).length && !textos(it.falta).length && textos(it.consultar).length && it.tipo !== 'fuera_de_alcance') it.falta = textos(it.consultar);
 DOC = documental(it);
 if (DOC.afirmaciones.length && (it.tipo === 'fuera_de_alcance' || it.tipo === 'ambigua' || it.tipo === 'orientacion' && !(it.aliados || []).length && !(it.puntos || []).length)) { validacion.corregidos.push(it.tipo + ' → institucional: hay respuesta documental'); it.tipo = 'institucional'; }
 // TASK-0047 · K2. Dos lecturas que no pueden depender`);
@@ -47,7 +54,7 @@ cambia('Compilar', "	if (!texto) { validacion.corregidos.push('orientación sin 
 cambia('Compilar', "mensaje: str(it.respuesta) || 'Eso queda fuera de lo que puedo ayudarte. Puedo buscar empresas afiliadas a la Cámara Petrolera por servicio, producto, sector o lugar.'", "mensaje: ingles ? 'I don\\'t have that information in the member profiles or in the Chamber sources I can check. I can look for member companies by service, product, sector or place.' : 'No tengo ese dato en los perfiles ni en las fuentes de la Cámara que puedo consultar. Puedo buscar empresas afiliadas por servicio, producto, sector o lugar.'");
 cambia('Compilar', "if (it.tipo === 'fuera_de_alcance') {", "if (it.tipo === 'fuera_de_alcance') {\n	const ingles = EN_INGLES;\n	DOC = { ...DOC, pidio: false };");
 // «Que repare, no que venda»: es la relación pedida, no una actividad ajena. Se ordena por ella y se avisa de lo que no se puede descartar.
-cambia('Compilar', "for (const x of S.excluir) {\n	if (x.campo === 'sector') {", "const raicesO = (s) => plano(s).split(/[^A-Z0-9]+/).filter((w) => w.length > 4).map((w) => w.slice(0, 6));\nS.excluir = S.excluir.filter((x) => { if (x.campo !== 'actividad' || !(raicesO(x.valor).some((w) => raicesO(S.actividad || '').includes(w)) || /^(LOS |LAS )?(DISTRIBU|VENDED|VENTA|COMERCIALIZ|FABRICA|REPARA|MANTENIM|ALQUIL|REPRESENTANT|INTERMEDIARI|REVEND)[A-Z]*$/.test(plano(x.valor)))) return true; avisos.push('Primero las que declaran lo que pides; no puedo descartar a las que además hacen lo otro.'); return false; });\nfor (const x of S.excluir) {\n	if (x.campo === 'sector') {");
+cambia('Compilar', "for (const x of S.excluir) {\n	if (x.campo === 'sector') {", "const raicesO = (s) => plano(s).split(/[^A-Z0-9]+/).filter((w) => w.length > 4).map((w) => w.slice(0, 6));\nS.excluir = S.excluir.filter((x) => { if (x.campo !== 'actividad' || !(raicesO(x.valor).some((w) => raicesO(S.actividad || '').includes(w)) || /^(LOS |LAS )?(DISTRIBU|VENDED|VENTA|COMERCIALIZ|FABRICA|REPARA|MANTENIM|ALQUIL|REPRESENTANT|INTERMEDIARI|REVEND)[A-Z]*$/.test(plano(x.valor)))) return true; return false; });\nfor (const x of S.excluir) {\n	if (x.campo === 'sector') {");
 // Tema, lugar y fecha tienen que estar en la MISMA obra: el buscador lo comprueba y «Verificar» aparta las que solo lo cumplen por separado.
 cambia('Compilar', "if (lugarParam) args.lugar = lugarParam;", "if (filtros.experiencia && !filtros.experiencia.textos && S.actividad && (filtros.experiencia.estados || filtros.experiencia.desde > 1900 || filtros.experiencia.hasta)) args.tema_proyecto = [...new Set([...(S.exactos || []), ...(S.terminos || [])].map((t) => plano(t).toLowerCase()).filter((t) => t.length >= 4))].slice(0, 12);\nif (args.tema_proyecto && !args.tema_proyecto.length) delete args.tema_proyecto;\nif (lugarParam) args.lugar = lugarParam;");
 cambia('Verificar', "	// Orden: dentro de cada grupo, primero lo que coincide", "	if (c.args.tema_proyecto && rows.some((x) => x.mismo_proyecto === true)) rows = rows.filter((x) => x.mismo_proyecto !== false || (viol.push({ id: x.id, v: 'proyecto_distinto' }), false));\n	else if (c.args.tema_proyecto && rows.some((x) => x.mismo_proyecto === false)) avisosExtra.push('No encontré una obra que reúna a la vez el tema, el lugar y la fecha; estas empresas los cumplen por separado.');\n	// Orden: dentro de cada grupo, primero lo que coincide");
@@ -106,6 +113,10 @@ cambia('Final', "} else if (v && v.mensajeDirecto) {", "} else if (v && v.compar
 cambia('Final', 'const ahora = Date.now();', "const doc = bloqueDocumental(c.documental);\noutput = doc + output;\nconst ahora = Date.now();");
 cambia('Final', "traza.atajo =", "if (c.documental && c.documental.pidio) nuevo.documental = { pregunta: String(pre.chatInput).slice(0, 300) }; else if (c.accion === 'buscar') delete nuevo.documental;\ntraza.documental = c.documental ? { pidio: c.documental.pidio, afirmaciones: c.documental.afirmaciones.length, falta: c.documental.falta, descartadas: c.documental.descartadas, fallo: c.documental.fallo } : null;\ntraza.dictamen = (v && v.dictamen) || null;\ntraza.atajo =");
 cambia('Final', "return [{ json: { respuesta: { output, type }, traza,", "return [{ json: { respuesta: { output, type }, evento: { evento: 'final', output, type }, traza,");
+// Un aviso no repite lo que la frase principal ya dijo, y el texto fijo sigue el idioma de la pregunta.
+cambia('Final', "const av = (c.avisos || []).concat((v && v.avisosExtra) || []).length ? '<p style=\"margin:0 0 8px 0;font-size:12px;color:var(--color-text-secondary)\">' + c.avisos.concat((v && v.avisosExtra) || []).map(esc).join(' ') + '</p>' : '';", "const dichoYa = (a) => /^Solo del sector OPERADORES/.test(a) && /sector de operadoras/.test(j.output) || /^Solo empresas con sede o trabajos documentados en /.test(a) && /(su sede en|trabajos en) [^<.]*[.]/.test(j.output), avs = (c.avisos || []).concat((v && v.avisosExtra) || []).filter((a) => !dichoYa(a));\n\tconst av = avs.length ? '<p style=\"margin:0 0 8px 0;font-size:12px;color:var(--color-text-secondary)\">' + avs.map(esc).join(' ') + '</p>' : '';");
+cambia('Format Cards', "? '<div style=\"' + SMALL + ';margin:0 0 6px\">' + (MATIZ && MATIZ.relacion ? '' : ROL_NOTE) + '</div>'\n        + '<div", "? '<div");
+cambia('Format Cards', "' <span style=\"' + SMALL + '\">Toca una empresa para ver su perfil.</span>');\n  var bCap", "' <span style=\"' + SMALL + '\">' + (EN ? 'Tap a company to see its profile.' : 'Toca una empresa para ver su perfil.') + '</span>');\n  var bCap");
 // ── Registro ──
 cambia('Build Search Log', "'T47-K2'", `'T48-${VARIANTE}'`);
 cambia('Build Search Log', 'if (!u || !u.t_mcp) return [];', "if (!u || !u.t_mcp || $('Compilar').first().json.accion === 'comparar') return [];");
@@ -147,6 +158,46 @@ if (VARIANTE === 'B') {
 	nodos.push(nodo('Revisar', 'code', 2, [860, 300], { jsCode: k('revisar.js') }), nodo('¿Segunda lectura?', 'if', 2.2, [900, 300], cond('={{ $json._segunda }}')),
 		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', "={{ JSON.stringify({ consulta: $json._consultar.join(' · '), previa: null, limite: 8 }) }}", 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: k('componer2.js') }), dos);
 	Object.assign(C, { Intérprete: { main: [a('Revisar')] }, Revisar: { main: [a('¿Segunda lectura?')] }, '¿Segunda lectura?': { main: [a('Buscar conocimiento 2'), a('Compilar')] }, 'Buscar conocimiento 2': { main: [a('Componer 2')] }, 'Componer 2': { main: [a('Intérprete 2')] }, 'Intérprete 2': { main: [a('Compilar')] } });
+}
+if (R) {
+	// Un nodo de código junta los que iban en serie: cada salto de n8n cuesta entre 40 y 90 ms. Los textos son los mismos; solo cambia quién resuelve `$`.
+	const fusiona = (partes, externos, cuerpo) => `const _ex = { ${externos.map((n) => `${JSON.stringify(n)}: () => $(${JSON.stringify(n)})`).join(', ')} }, _n = {};
+const _de = (n) => { if (_n[n]) return { first: () => _n[n][0], all: () => _n[n], item: _n[n][0] }; if (!_ex[n]) throw new Error('sin ejecutar: ' + n); return _ex[n](); };
+const _corre = async (n, items, f) => { const r = await f(_de, { first: () => items[0], all: () => items, item: items[0] }, items[0] && items[0].json); return (_n[n] = JSON.parse(JSON.stringify(Array.isArray(r) ? r : r ? [r] : []))); };
+${partes.map(([n, c], i) => `const _p${i} = async ($, $input, $json) => { ${c}\n};`).join('\n')}
+${cuerpo}`;
+	const cod = (n) => g(n).parameters.jsCode, quita = (...ns) => { for (const n of ns) { nodos.splice(nodos.findIndex((x) => x.name === n), 1); delete C[n]; } };
+	g('Compilar').parameters.jsCode = fusiona([['Compilar', cod('Compilar')], ['Avance', cod('Avance')]], ['Pre', 'Estado', 'Intérprete', 'Intérprete 2', 'Componer', 'Componer 2'],
+		"const _s = await _corre('Compilar', $input.all(), _p0), _a = _s[0].json.accion === 'conversar' || _s[0].json.accion === 'orientacion' && !_s[0].json.tool ? [] : await _corre('Avance', _s, _p1);\nif (_a.length) _s[0].json.avance = _a[0].json.evento;\nreturn _s;");
+	const buscaExpr = si.leftValue.replace(/^=\{\{|\}\}$/g, ''), ceroExpr = '$json.rows.length === 0';
+	g('Final').parameters.jsCode = fusiona([['Verificar', cod('Verificar')], ['Sin resultados', cod('Sin resultados')], ['Format Cards', cod('Format Cards')], ['Final', cod('Final')], ['Build Search Log', cod('Build Search Log')], ['Consulta documental', cod('Consulta documental')]], ['Pre', 'Estado', 'Compilar', 'Intérprete'],
+		`let _i = $input.all(); const _hubo = (($json) => (${buscaExpr}))($('Compilar').first().json);
+if (_hubo) { _i = await _corre('Verificar', _i, _p0); const $json = _i[0].json; if (!$json.mensajeDirecto) _i = ${ceroExpr} ? await _corre('Sin resultados', _i, _p1) : await _corre('Format Cards', _i, _p2); }
+const _f = (await _corre('Final', _i, _p3))[0].json, _r = await _corre('Build Search Log', [{ json: {} }], _p4), _q = await _corre('Consulta documental', [{ json: {} }], _p5);
+return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.length ? _q[0].json : null, ids: (_n['Verificar'] ? _n['Verificar'][0].json.rows || [] : []).map((x) => Number(x.id)) } }];`);
+	quita('Avance', 'Marca viva', 'Verificar', '¿Directo?', '¿Cero?', 'Sin resultados', 'Format Cards', 'Build Search Log', 'Consulta documental');
+	const cambiaFinal = (de, a) => { const j = g('Final').parameters; if (j.jsCode.split(de).length !== 2) throw new Error('Final: ' + de); j.jsCode = j.jsCode.replace(de, () => a); };
+	// Se responde antes de guardar, como K2. El estado lleva la cuenta de turnos y el cliente dice cuántos recibió: si falta el último, se espera un instante y se relee.
+	cambiaFinal('estado: JSON.stringify(nuevo),', "estado: JSON.stringify({ ...nuevo, turnos: Math.max(pre.turno || 0, (previo.turnos || 0)) + 1 }),");
+	const leer = g('Leer estado'); leer.executeOnce = true; leer.parameters.filters.conditions[0].keyValue = "={{ $('Pre').first().json.sessionId }}";
+	g('Log Search').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.registro) }}"; g('Registrar consulta').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.consulta) }}";
+	g('Enviar avance').parameters.responseBody = '={{ $json.avance }}';
+	nodos.push(nodo('¿Al día?', 'if', 2.2, [340, 60], cond("={{ $runIndex >= 6 || Math.max(0, ...$('Leer estado').all().map((x) => Number((String(x.json.estado || '').match(/\"turnos\":(\\d+)/) || [])[1] || 0))) >= $('Pre').first().json.turno }}")), nodo('Esperar', 'wait', 1.1, [360, 0], { amount: 0.25, unit: 'seconds' }, { webhookId: crypto.randomUUID() }),
+		nodo('¿Documentos?', 'if', 2.2, [720, 200], cond('={{ $json.doc }}')), nodo('¿Avance?', 'if', 2.2, [1100, 60], cond('={{ !!$json.avance }}')), nodo('¿Registrar?', 'if', 2.2, [2700, 520], cond("={{ !!$('Final').first().json.registro }}")), nodo('¿Anotar?', 'if', 2.2, [2700, 640], cond("={{ !!$('Final').first().json.consulta }}")));
+	const doc = (solo) => `const ESFUERZO_DOC = ${JSON.stringify(R.doc)}, SOLO_LECTOR = ${solo}, LECTOR = ${JSON.stringify(k('lector.txt').trimEnd())};\n` + k('componer_dos.js');
+	if (R.lecturas === 2) g('Componer').parameters.jsCode = doc(false);
+	const I = g('Intérprete'); I.parameters.jsonBody = I.parameters.jsonBody.replace('"reasoning_effort":"low"}', `"reasoning_effort":${JSON.stringify(R.esfuerzo)}${R.tier ? ',"service_tier":' + JSON.stringify(R.tier) : ''}}, $json.esfuerzo ? { reasoning_effort: $json.esfuerzo } : {}`); if (!I.parameters.jsonBody.includes('$json.esfuerzo')) throw new Error('el cuerpo del intérprete cambió');
+	const dos = clona(I); Object.assign(dos, { id: crypto.randomUUID(), name: 'Intérprete 2', position: [960, 480] }); dos.parameters.options.timeout = 12000;
+	// Se saltó la lectura de documentos y hacía falta: se leen ahora y solo se llama al lector.
+	nodos.push(nodo('¿Faltan documentos?', 'if', 2.2, [880, 300], cond("={{ !$('Estado').first().json.doc && /\"tipo\"\\s*:\\s*\"(institucional|fuera_de_alcance)\"|\"(consultar|afirmaciones|falta)\"\\s*:\\s*\\[\\s*[^\\]\\s]/.test(String((($json.choices || [])[0] || { message: {} }).message.content || '')) }}")),
+		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', PREGUNTA, 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: doc(true) }), nodo('¿Leer?', 'if', 2.2, [945, 480], cond('={{ !$json.saltar }}')), dos);
+	const FIN = a('Limpiar estados', '¿Refrescar?', '¿Registrar?', '¿Anotar?');
+	Object.assign(C, { 'Webhook vivo': { main: [a('Pre')] }, 'Leer estado': { main: [a('¿Al día?')] }, '¿Al día?': { main: [a('¿Reglas en memoria?'), a('Esperar')] }, Esperar: { main: [a('Leer estado')] },
+		'¿Inmediata?': { main: [a('Compilar'), a('¿Documentos?')] }, '¿Documentos?': { main: [a('Buscar conocimiento'), a('Intérprete')] }, Intérprete: { main: [a('¿Faltan documentos?')] }, '¿Faltan documentos?': { main: [a('Buscar conocimiento 2'), a('Compilar')] },
+		'Buscar conocimiento 2': { main: [a('Componer 2')] }, 'Componer 2': { main: [a('¿Leer?')] }, '¿Leer?': { main: [a('Intérprete 2'), a('Compilar')] }, 'Intérprete 2': { main: [a('Compilar')] },
+		Compilar: { main: [a('¿Avance?', '¿Buscar?')] }, '¿Avance?': { main: [a('Enviar avance')] }, 'Call MCP': { main: [a('Final')] }, Final: { main: [a('¿Vivo?')] }, Respond: { main: [a('Guardar estado')] }, 'Responder en vivo': { main: [a('Guardar estado')] }, 'Guardar estado': { main: [FIN] },
+		'¿Registrar?': { main: [a('Log Search')] }, '¿Anotar?': { main: [a('Registrar consulta')] } });
+	Object.assign(g('¿Faltan documentos?'), { executeOnce: true });
 }
 const wf = { name: D.nombre, nodes: nodos, connections: C, settings: { executionOrder: 'v1' } }, texto = JSON.stringify(wf);
 // Comprobaciones de armado: nada compartido, nada de pruebas y todo conectado.

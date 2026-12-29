@@ -3,7 +3,7 @@
 const Q = (s) => plano(s).replace(/\s+/g, ' ');
 const entradasDe = (x) => [...String(x.servicios || '').split(/,\s+/).filter(Boolean).map((v) => ['servicio', v]), ...String(x.sectores || '').split(/,\s+/).filter(Boolean).map((v) => ['sector', v]), ...(x.capacidades || (x.capacidad ? [x.capacidad] : [])).filter((k) => !['nombre', 'texto_perfil'].includes(k.tipo)).map((k) => [k.tipo, String(k.nombre)])].filter((e, i, xs) => xs.findIndex((y) => Q(y[1]) === Q(e[1])) === i);
 // `comprobado` son los textos que el Worker halló para cada condición en experiencias y certificaciones; se juzgan igual que lo demás.
-function probador(actividad, docs) {
+function probador(actividad, docs, relacion) {
 	const entradas = entradasDe;
 	const trabajos = (x) => { const v = new Map(); for (const e of [...(x.experiencias_relacionadas || []), ...(Array.isArray(x.filtro_evidencia) ? x.filtro_evidencia : x.filtro_evidencia ? [x.filtro_evidencia] : [])]) { const t = typeof e === 'string' ? e : e.fragmento || e.texto || e.descripcion; if (t) v.set(Q(t), { texto: String(t), fecha: String((e && (e.fecha || e.anio)) || '') }); } return [...v.values()]; };
 	const raiz = (w) => w.replace(/(ES|S)$/, '').replace(/[AEO]$/, '');
@@ -34,20 +34,42 @@ function probador(actividad, docs) {
 		},
 		cobertura: (x) => { for (const [f, t] of entradas(x)) if (/\b(TODO EL PAIS|COBERTURA NACIONAL|NIVEL NACIONAL)\b/.test(Q(t))) return si(f, t); return enDocumento(x, /\b(TODO EL PAIS|COBERTURA NACIONAL)\b/) || nada; },
 		norma: (x, r) => {
-			const j = (s) => Q(s).replace(/[^A-Z0-9]/g, ''), n = j(r.valores[0]), gestion = /^(ISO|OHSAS)/.test(n);
-			for (const [f, t] of entradas(x)) if (new RegExp(n + '(?!\\d)').test(j(t)) && (gestion || nombraObjeto(t))) return si(f, t);
-			for (const t of trabajos(x)) if (!gestion && j(t.texto).includes(n) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null });
-			return enDocumento(x, new RegExp(Q(r.valores[0]).replace(/\s+/g, '[\\s-]*'))) || nada;
+			const j = (s) => Q(s).replace(/[^A-Z0-9]/g, '');
+			for (const v of r.valores) {
+				const n = j(v), gestion = /^(ISO|OHSAS)/.test(n), re = new RegExp(n + '(?!\\d)');
+				for (const [f, t] of entradas(x)) if (re.test(j(t)) && (gestion || nombraObjeto(t))) return si(f, t);
+				for (const t of trabajos(x)) if (!gestion && re.test(j(t.texto)) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null });
+				const d = enDocumento(x, new RegExp(Q(v).replace(/\s+/g, '[\\s-]*') + '(?!\\d)')); if (d) return d;
+			}
+			return nada;
 		},
 		// El material tiene que constar junto al objeto: «tubería» en una línea y «láminas de PVC» en otra no hacen tubería de PVC.
-		material: (x, r) => { const re = new RegExp(`\\b${Q(r.valores[0])}\\b`); for (const [f, t] of entradas(x)) if (re.test(Q(t)) && nombraObjeto(t)) return si(f, t); for (const t of trabajos(x)) if (re.test(Q(t.texto)) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null }); return nada; },
+		material: (x, r) => { const re = new RegExp(`\\b(${r.valores.map(Q).join('|')})\\b`); for (const [f, t] of entradas(x)) if (re.test(Q(t)) && nombraObjeto(t)) return si(f, t); for (const t of trabajos(x)) if (re.test(Q(t.texto)) && nombraObjeto(t.texto)) return si('experiencia', t.texto, { fecha: t.fecha || null }); return nada; },
 		capacidad: (x, r) => {
-			const [, n, u] = Q(r.valores[0]).match(/^([\d.,]+)\s*([A-Z0-9]+)/) || []; if (!u) return nada;
-			const num = (s) => Number(String(s).replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.')), re = new RegExp(`([\\d.,]+)\\s*(?:DE\\s+)?${u.replace(/(ES|S)$/, '')}`);
-			let menor = null;
-			for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) { const m = Q(t).match(re); if (m && nombraObjeto(t)) { if (num(m[1]) >= num(n)) return si(f, t); menor = no(f, t); } }
-			return menor || nada;
+			const [, n, mil, u] = Q(r.valores[0]).match(/^([\d.,]+)\s*(?:(MIL(?:LONES)?)\s+(?:DE\s+)?)?([A-Z0-9]+)/) || []; if (!u) return nada;
+			const num = (s, m) => Number(String(s).replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.')) * (m === 'MIL' ? 1e3 : m ? 1e6 : 1), re = new RegExp(`(\\d[\\d.,]*)\\s*(?:(MIL(?:LONES)?)\\s+)?(?:DE\\s+)?${u.replace(/(ES|S)$/, '')}`, 'g'), pide = num(n, mil);
+			// Un diámetro o un largo no es una capacidad: tener otro mayor no lo cumple, ni uno distinto lo contradice.
+			const medida = /^(PULGADA|PIE)/.test(u), sirve = (v) => (medida ? v === pide : r.tope ? v <= pide : v >= pide);
+			let otra = null;
+			for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (nombraObjeto(t)) for (const m of Q(t).matchAll(re)) { if (sirve(num(m[1], m[2]))) return si(f, t); if (!medida && f !== 'experiencia') otra = no(f, t); }
+			return otra || nada;
 		},
+		// Para quién trabaja: lo dicen sus servicios o sus obras, nunca que ella misma sea operadora.
+		clientela: (x, r) => {
+			const re = r.valores[0] === 'PDVSA' ? /\bPDVSA\b/ : r.valores[0] === 'empresas mixtas' ? /\bEMPRESAS? MIXTAS?\b/ : /\bOPERADORAS?\b(?! DE )|\bPDVSA\b|\bEMPRESAS? MIXTAS?\b/;
+			for (const [f, t] of entradas(x)) if (f !== 'sector' && !/^OPERADOR/.test(Q(t)) && re.test(Q(t))) return si(f, t);
+			for (const t of trabajos(x)) if (re.test(Q(t.texto))) return si('experiencia', t.texto, { fecha: t.fecha || null });
+			return nada;
+		},
+		// Acción rechazada («que no la venda»). «confirmado» = con ese objeto solo consta lo rechazado. Si también consta lo pedido, no estorba.
+		accion_ajena: (x, r) => {
+			const A = { vende: /VENTA|VENDE|SUMINIST|DISTRIB|COMERCIALI|SUPLID|PROCURA/, repara: /REPAR|MANTEN|REHABIL/, alquila: /ALQUIL|ARREND|RENTAL/, fabrica: /FABRIC|MANUFACT/, instala: /INSTAL|MONTAJE/, transporta: /TRANSP|TRASLAD/ };
+			const suyas = [...entradas(x).filter((e) => e[0] !== 'sector'), ...trabajos(x).map((e) => ['experiencia', e.texto])].filter(([, t]) => nombraObjeto(t)), hace = (k) => suyas.find(([, t]) => A[k].test(Q(t)));
+			const pedida = relacion && A[relacion] && (hace(relacion) || relacion === 'fabrica' && /FABRICANTES/.test(Q(x.sectores)) || relacion === 'vende' && /SUPLIDORES|FABRICANTES/.test(Q(x.sectores)));
+			const mala = hace(r.valores[0]); if (!mala || pedida || Object.keys(A).some((k) => k !== r.valores[0] && hace(k))) return nada;
+			return si(...mala);
+		},
+		valoracion: () => nada,
 		otro: (x, r) => { const ws = Q(r.valores[0]).split(/[^A-Z0-9]+/).filter((w) => w.length > 2 && !/^(CON|QUE|PARA|LAS|LOS|DEL|TENGAN?|SEAN?|CUENTEN?|UNA?)$/.test(w)).map((w) => (/\d/.test(w) ? w : raiz(w))); if (!ws.length) return nada; for (const [f, t] of [...entradas(x), ...trabajos(x).map((e) => ['experiencia', e.texto])]) if (ws.every((w) => Q(t).includes(w))) return si(f, t); return nada; },
 	};
 	return (x0, r) => {

@@ -8,7 +8,7 @@ const s = servicios({ empresas: [...OPERADORAS_12, ...EXTRA_OPERADORAS, ...GENER
 // fragmentos por documento y, si cubren menos de la mitad, los títulos. El índice de texto de PostgreSQL se imita por principio de palabra.
 const conocimiento = ({ consulta, previa, limite = 8 }) => { let gs = gruposDe(consulta); if (gs.length < 3 && previa) gs = [...gs, ...gruposDe(previa)].slice(0, 16);
 	const casa = (t, w) => t.some((x) => x === w || (w.length >= 5 && x.startsWith(w.slice(0, Math.max(5, w.length - 3))))), n = {};
-	const filas = hoy().flatMap((d) => d.secciones.map(([seccion, texto], i) => { const t = limpio([d.titulo, seccion, texto].join(' ')).split(/[^a-z0-9]+/); return { d, seccion, texto, i, cubre: gs.filter((g) => g.some((w) => casa(t, w))).length }; })).filter((f) => f.cubre).sort((a, b) => b.cubre - a.cubre).filter((f) => (n[f.d.id] = (n[f.d.id] || 0) + 1) <= 3).slice(0, limite);
+	const filas = hoy().flatMap((d) => d.secciones.map(([seccion, texto], i) => { const t = limpio([d.titulo, seccion, texto].join(' ')).split(/[^a-z0-9]+/); return { d, seccion, texto, i, cubre: gs.filter((g) => g.principios.some((p) => t.some((x) => x.startsWith(p)))).length }; })).filter((f) => f.cubre).sort((a, b) => b.cubre - a.cubre).filter((f) => (n[f.d.id] = (n[f.d.id] || 0) + 1) <= 3).slice(0, limite);
 	const ids = new Map(base.buscar({ consulta: filas.map((f) => f.d.titulo + ' ' + f.texto).join(' '), limite: 99 }).map((f) => [f.titulo + f.texto, f]));
 	return { estado: 'ok', fragmentos: filas.map((f) => ids.get(f.d.titulo + f.texto)).filter(Boolean), indice: !filas.length || filas[0].cubre < Math.ceil(gs.length / 2) ? hoy().map((d) => d.titulo).sort() : [] }; };
 const ESPERA = { '/mcp': 1100, '/cira-conocimiento/buscar': 100, '/search-log': 300 };

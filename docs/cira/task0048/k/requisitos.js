@@ -1,55 +1,177 @@
 // TASK-0048 · requisitos (cira-intencion-2). Se inserta en «Compilar» antes de validar la intención. Reconoce cada condición esté donde
 // esté (mensaje, actividad, exacto u otros), la separa del objeto buscado y la conserva entre turnos. No depende de que el modelo la
 // ponga en la clave prevista: lo que el usuario escribió manda.
-const AGENTE = '(?:OPERADOR(?:A|ES|AS)?|EMPRESAS?|COMPANIAS?|CONTRATISTAS?|PROVEEDOR(?:ES|AS?)?|FABRICANTES?|SUPLIDOR(?:ES|AS)?|FIRMAS?|SOCIOS?|AFILIAD[AO]S?|CONSTRUCTORAS?|CONSULTORAS?|OPERATORS?|COMPANIES|COMPANY)';
-const SUELTO = '(?:SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|TAMBIEN|SEAN|SON|ONLY|MENOS|EXCEPTO|NO)';
+const AGENTE = '(?:OPERADOR(?:A|ES|AS)?|EMPRESAS?|TALLER(?:ES)?|COMPANIAS?|CONTRATISTAS?|PROVEEDOR(?:ES|AS?)?|FABRICANTES?|SUPLIDOR(?:ES|AS)?|FIRMAS?|SOCIOS?|AFILIAD[AO]S?|CONSTRUCTORAS?|CONSULTORAS?|OPERATORS?|COMPANIES|COMPANY)';
+const SUELTO = '(?:SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|TAMBIEN|SEAN?|SON|ES|ONLY|MENOS|EXCEPTO|SINO|NO)';
 const quitaTildes = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-const enAgente = (raices) => new RegExp(`\\b${AGENTE}(?:\\s+(?:PETROLERAS?|PETROLEROS?|QUE|SEAN|SON|DE|CAPITAL|OIL))*\\s+(${raices})\\b|\\b${SUELTO}\\s+(?:SEAN\\s+)?(?:LAS\\s+|LOS\\s+)?(${raices})\\b(?!\\s+(?:PARA|DE)\\s)|^\\s*(?:Y\\s+)?(?:LAS|LOS)\\s+(${raices})\\s*$`, 'g');
+const enAgente = (raices, otra) => new RegExp(`${otra ? otra + '|' : ''}\\b${AGENTE}(?:\\s+(?:PETROLERAS?|PETROLEROS?|QUE|SEAN?|SON|DE|DEL|SECTOR|CAPITAL|OIL))*\\s+(${raices})\\b|\\b${SUELTO}\\s+(?:SEAN\\s+)?(?:LAS\\s+|LOS\\s+)?(${raices})\\b(?!\\s+(?:PARA|DE)\\s)|^\\s*(?:Y\\s+)?(?:LAS|LOS)\\s+(${raices})\\s*$`, 'g');
+const ESTADOS_VE = 'AMAZONAS|ANZOATEGUI|APURE|ARAGUA|BARINAS|BOLIVAR|CARABOBO|COJEDES|DELTA|FALCON|GUARICO|LARA|MERIDA|MIRANDA|MONAGAS|NUEVA|PORTUGUESA|SUCRE|TACHIRA|TRUJILLO|VARGAS|LA GUAIRA|YARACUY|ZULIA';
 const MATERIALES = 'PVC|CPVC|PEAD|HDPE|PTFE|ACERO INOXIDABLE|STAINLESS STEEL|ACERO AL CARBONO|CARBON STEEL|ACERO GALVANIZADO|FIBRA DE VIDRIO|FIBERGLASS|BRONCE|COBRE|ALUMINIO|TITANIO|HIERRO FUNDIDO|POLIETILENO|POLIPROPILENO';
+const CLIENTE = '(?:STATE-OWNED |PRIVATE |FOREIGN )?(?:OPERADORAS?|PETROLERAS|EMPRESAS (?:OPERADORAS|PETROLERAS|MIXTAS)|OPERATORS|OIL COMPANIES|PDVSA)(?: (?:PETROLERAS|PRIVADAS|PUBLICAS|EXTRANJERAS|INTERNACIONALES))?';
 const FAMILIAS = [
-	{ campo: 'titularidad', re: enAgente('PUBLIC[AO]S?|ESTATAL(?:ES)?|DEL ESTADO|STATE-OWNED|PRIVAD[AO]S?|PRIVATE|MIXT[AO]S?'), valor: (d) => (/PRIVA/.test(d) ? 'privada' : /MIXT/.test(d) ? 'mixta' : 'publica'), suelta: /^(LAS |LOS |QUE SEAN |SEAN )?(PUBLIC[AO]S?|ESTATAL(ES)?|PRIVAD[AO]S?|MIXT[AO]S?)$/, limpia: /^(PUBLIC|PRIVAD|MIXT|ESTATAL)/ },
+	{ campo: 'titularidad', re: enAgente(`PUBLIC[AO]S?|ESTATAL(?:ES)?|DEL ESTADO(?! (?:${ESTADOS_VE}))|STATE-OWNED|PRIVAD[AO]S?|PRIVATE|MIXT[AO]S?`, '\\b(PRIVATE|STATE-OWNED|PRIVATELY OWNED)\\s+(?:OIL\\s+)?(?:OPERATORS?|COMPAN(?:Y|IES)|FIRMS?)\\b'), valor: (d) => (/PRIVA/.test(d) ? 'privada' : /MIXT/.test(d) ? 'mixta' : 'publica'), suelta: /^(LAS |LOS |QUE SEAN |SEAN )?(PUBLIC[AO]S?|ESTATAL(ES)?|PRIVAD[AO]S?|MIXT[AO]S?)$/, limpia: /^(PUBLIC|PRIVAD|MIXT|ESTATAL)/ },
 	{ campo: 'alcance_internacional', re: new RegExp(`${enAgente('INTERNACIONAL(?:ES)?|EXTRANJER[AO]S?|MULTINACIONAL(?:ES)?|TRANSNACIONAL(?:ES)?|INTERNATIONAL|FOREIGN|MULTINATIONAL').source}|\\bCAPITAL (EXTRANJERO|FORANEO)\\b|\\bOPERACIONES EN (VARIOS|OTROS) PAISES\\b`, 'g'), valor: (d) => (/EXTRANJ|FORANE|FOREIGN/.test(d) ? 'capital_extranjero' : /PAISES/.test(d) ? 'varios_paises' : 'sin_precisar'), suelta: /^(QUE SEAN |SEAN )?(INTERNACIONAL(ES)?|EXTRANJER[AO]S?|MULTINACIONAL(ES)?|(DE )?CAPITAL EXTRANJERO)\b/, limpia: /^(INTERNACIONAL|EXTRANJER|MULTINACIONAL|TRANSNACIONAL|INTERNATIONAL|FOREIGN|MULTINATIONAL)/ },
-	{ campo: 'operacion_actual', re: /\b(?:ESTEN?|ESTAN?|SIGUEN?|SIGAN|SEAN|CONTINUAN|ARE)\s+(?:AUN\s+|TODAVIA\s+|ACTUALMENTE\s+|HOY\s+|CURRENTLY\s+)*(?:OPERANDO|OPERATING|ACTIV[AOE]S?|EN OPERACION|VIGENTES?)\b|\bACTIV[AO]S? (?:HOY|ACTUALMENTE|AHORA)\b|\bOPERANDO (?:HOY|ACTUALMENTE|AHORA|ACTUAL)\b|\b(?:HOY|ACTUALMENTE) (?:OPERAN|ACTIV[AO]S?)\b|\bOPERACION(?:ES)? (?:VIGENTES?|ACTUAL(?:ES)?|ACTIVAS?)\b/g, valor: () => 'hoy', suelta: /^(QUE )?(ESTEN? |ESTAN |SIGAN |SIGUEN )?(OPERANDO|ACTIV[AO]S?|VIGENTES?|CON OPERACION(ES)? (ACTUAL|ACTIVA|VIGENTE)(ES|S)?)\b/, limpia: /^(OPERANDO|ACTUALMENTE|ACTIV[AO]S?|VIGENTES?)$/ },
-	{ campo: 'cobertura', re: /\b(?:EN |A |DE |POR )?TODO EL (?:PAIS|TERRITORIO(?: NACIONAL)?)\b|\b(?:COBERTURA|ALCANCE|PRESENCIA|NIVEL) NACIONAL\b|\bNATIONWIDE\b/g, valor: () => 'nacional', suelta: null, limpia: /^$/ },
+	{ campo: 'operacion_actual', re: /\b(?:ESTEN?|ESTAN?|SIGUEN?|SIGAN|SEAN|CONTINUAN|ARE)\s+(?:AUN\s+|TODAVIA\s+|ACTUALMENTE\s+|HOY\s+|CURRENTLY\s+)*(?:OPERANDO|OPERATING|ACTIV[AOE]S?|EN OPERACION|VIGENTES?)\b|\bACTIV[AO]S? (?:HOY|ACTUALMENTE|AHORA)\b|\bOPERANDO (?:HOY|ACTUALMENTE|AHORA|ACTUAL)\b|\b(?:HOY|ACTUALMENTE) (?:OPERAN|ACTIV[AO]S?)\b|\bOPER(?:EN|AN|A|E) (?:HOY|ACTUALMENTE|AHORA|TODAVIA)\b|\b(?:PRODUC|PERFOR|TRABAJ|OPER)(?:IENDO|ANDO) (?:HOY|ACTUALMENTE|AHORA|TODAVIA)\b|\bOPERACION(?:ES)? (?:VIGENTES?|ACTUAL(?:ES)?|ACTIVAS?)\b/g, valor: () => 'hoy', suelta: /^(QUE )?(ESTEN? |ESTAN |SIGAN |SIGUEN )?(OPERANDO|ACTIV[AO]S?|VIGENTES?|CON OPERACION(ES)? (ACTUAL|ACTIVA|VIGENTE)(ES|S)?)\b/, limpia: /^(OPERANDO|ACTUALMENTE|ACTIV[AO]S?|VIGENTES?)$/ },
+	{ campo: 'cobertura', re: /\b(?:EN |A |DE |POR )?TOD[OA] (?:EL )?(?:PAIS|TERRITORIO(?: NACIONAL| VENEZOLANO)?|VENEZUELA)\b|\bCUALQUIER (?:PARTE|LUGAR|ESTADO) DEL PAIS\b|\bEN TODOS LOS ESTADOS\b|\b(?:COBERTURA|ALCANCE|PRESENCIA|NIVEL) NACIONAL\b|\bNATIONWIDE\b/g, valor: () => 'nacional', suelta: null, limpia: /^$/ },
 	{ campo: 'norma', re: /\b(?:ISO|API|ASME|ASTM|OHSAS|COVENIN|NACE|DNV)[\s-]*\d+[A-Z]?\b/g, valor: (d) => d.replace(/[\s-]+/g, ' ').replace(/([A-Z])(\d)/, '$1 $2'), suelta: null, limpia: null, varias: true },
 	{ campo: 'material', re: new RegExp(`\\b(?:${MATERIALES})\\b`, 'g'), valor: (d) => ({ 'STAINLESS STEEL': 'ACERO INOXIDABLE', 'CARBON STEEL': 'ACERO AL CARBONO', FIBERGLASS: 'FIBRA DE VIDRIO' }[d] || d), suelta: null, limpia: null, varias: true },
-	{ campo: 'capacidad', re: /\b\d[\d.,]*\s*(?:PERSONAS|TRABAJADORES|HP|TONELADAS|TON|TONS|PIES|BARRILES|BPD|PSI|KVA|KW|M3|LITROS|PULGADAS)\b/g, valor: (d) => d, suelta: null, limpia: null, varias: true },
+	{ campo: 'capacidad', re: /\b\d[\d.,]*\s*(?:MIL(?:LONES)?\s+(?:DE\s+)?)?(?:PERSONAS|TRABAJADORES|HP|TONELADAS|TON|TONS|PIES|BARRILES|BPD|PSI|KVA|KW|M3|LITROS|PULGADAS)\b/g, valor: (d) => d, suelta: null, limpia: null, varias: true },
+	// A quién le trabajan. «Contratistas para las operadoras» pide contratistas; las operadoras son su cliente, no lo buscado.
+	{ campo: 'clientela', re: new RegExp(`\\b(?:(?:TRABAJ|SIRV|SERV|PREST|ATIEND|ATEND|SUMINISTR|PROVE|VEND|WORK|SUPPL)[A-Z]*(?:\\s+(?:SERVICIOS?|OBRAS?|TRABAJOS?))?|CONTRATISTAS?|PROVEEDOR(?:ES|AS?)?|SUPLIDOR(?:ES|AS)?|CONTRACTORS?)\\s+(?:PARA|A|CON|DE|FOR|WITH)\\s+(?:LAS?\\s+|LOS\\s+|THE\\s+|OTRAS\\s+)?(${CLIENTE})\\b|\\bLES?\\s+(?:(?:ESTEN?|HAYAN?|HAN?)\\s+)?(?:TRABAJ|SIRV|PREST|SUMINISTR|PROVE|VEND|HAC|HAG|DA|OFREC)[A-Z]*\\s+(?:[A-Z]+\\s+){1,4}?(?:A|PARA)\\s+(?:LAS?\\s+|LOS\\s+)?(${CLIENTE})\\b`, 'g'), valor: (d) => (/PDVSA/.test(d) ? 'PDVSA' : /MIXTA/.test(d) ? 'empresas mixtas' : 'operadoras'), suelta: null, limpia: /^$/ },
 ];
+/** Palabras que dicen qué se hizo, no sobre qué. */
+const LABOR = /^(MANTEN|SERVIC|CONSTRU|REPARA|INSTAL|FABRIC|ALQUIL|SUMINI|TRANSP|INSPEC|TRABAJ|OBRAS?$|PROYEC|MONTAJ|LIMPIE|EMPRES|EQUIPO|SISTEM|INDUST|GENERA|OPERAC|PLANTAS?$|PARADA)/;
+/** Lo que ninguna ficha del directorio trae. */
+const JUICIOS = [['precio', /\b(BARAT[AO]S?|MAS ECONOMIC[AO]S?|(MEJOR(ES)?|BUEN(OS)?) PRECIOS?|PRECIOS? (BAJOS?|COMODOS?|ACCESIBLES?)|CHEAP(EST|ER)?)\b|^(QUE SEAN? )?ECONOMIC[AO]S?$/], ['reputación', /\b(BUENA |MEJOR )?REPUTACION\b|\bCONFIABLES?\b|\bDE CONFIANZA\b|\bRECOMENDAD[AO]S?\b|\b(LA|LAS) MEJOR(ES)? (EMPRESAS?|COMPANIAS?|CONTRATISTAS?|TALLER(ES)?)\b|\bMAS (SERI[AO]S?|RESPONSABLES?|REPUTAD[AO]S?|RECONOCID[AO]S?)\b|\bBUENA CALIDAD\b|\bRELIABLE\b|\bBEST (COMPAN|SUPPLIER|CONTRACTOR)/]];
+/** Lo que hace la empresa con el objeto. Sirve para «que lo repare, no que lo venda». */
+const ACCIONES = { vende: /\b(VEND[AEIO][A-Z]*|VENTAS?|COMPR(?:AR(?:L[AO]S?)?|[OA]|AMOS|EMOS)|DISTRIBU[A-Z]+|COMERCIALI[A-Z]+|REVEND[A-Z]+|INTERMEDIARI[A-Z]+|SELL(?:S|ING|ERS?)?|DISTRIBUTORS?)\b/g, repara: /\b(REPAR[AEO][A-Z]*|MANTENIMIENTO|REPAIR[A-Z]*|MAINTENANCE)\b/g, alquila: /\b(ALQUIL[A-Z]+|ARREND[A-Z]+|RENTAR?|RENTAL|RENTAN?)\b/g, fabrica: /\b(FABRI[CQ][A-Z]+|MANUFACT[A-Z]+)\b/g, instala: /\b(INSTAL[A-Z]+|MONTAJE)\b/g };
+const NOMBRE_ACCION = { vende: 'venta', repara: 'reparación o mantenimiento', alquila: 'alquiler', fabrica: 'fabricación', instala: 'instalación' };
+/** «No que lo venda», «sin repararlos», «no distribuidores». «No solo vendan» no excluye nada. */
+const NEGADA = /\b(?:NO|NI|SIN|EXCEPTO|MENOS|SALVO|NOT)(?:\s+(?:QUE|QUIERO|NECESITO|BUSCO|BUSCAMOS|QUEREMOS|SEAN?|PARA|ME|SE|LOS?|LAS?|LES?|UNA?|HAGAN?|DE|A|EMPRESAS|COMPANIAS|TO|THE|ONES))*\s*$/;
+const accionesDe = (t) => { const si = new Set(), no = new Set(); for (const [k, re] of Object.entries(ACCIONES)) for (const m of t.matchAll(re)) (NEGADA.test(t.slice(Math.max(0, m.index - 60), m.index)) || /^ NO( ?$| (ME|NOS|QUIERO|QUEREMOS|HACE FALTA|INTERESA|SIRVE)\b)/.test(t.slice(m.index + m[0].length)) ? no : si).add(k); return { si, no }; };
+const llanoReq = (s) => quitaTildes(s).replace(/[«»"'¿?¡!;:()]|[.,](?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+/** Variaciones con las que el modelo entrega la MISMA petición. Se llevan a una sola forma con lo que el usuario escribió. */
+function normalizarPedido(it, dicho) {
+	const nota = (s) => validacion.corregidos.push(s);
+	// Se pregunta qué contratistas trabajan para un cliente: ya hay qué buscar, no hace falta aclarar el oficio.
+	const CLI = FAMILIAS.find((F) => F.campo === 'clientela'), cliente = [...dicho.matchAll(CLI.re)][0];
+	if (cliente && it.tipo === 'ambigua' && !st.busqueda && /\b(CONTRATISTAS?|CONTRACTORS?)\b/.test(dicho)) { it.tipo = 'busqueda'; it.cambio = 'nueva'; it.actividad = 'contratistas'; it.exactos = ['contratista']; it.terminos = ['contratist']; it.ambiguedad = {}; nota('pregunta innecesaria: pide contratistas de un cliente'); }
+	if (it.tipo !== 'busqueda') return;
+	if (cliente && it.relacion === 'ha_ejecutado' && !hablaDeObras(dicho)) it.relacion = null; // «les trabajan» no exige obras
+	if (cliente && typeof it.actividad === 'string') { const m = quitaTildes(it.actividad).match(new RegExp(`\\s+(?:QUE\\s+)?(?:(?:LES?\\s+)?(?:HAYAN?\\s+|HAN\\s+)?(?:TRABAJ|SIRV|PREST|ATIEND|SUMINISTR|PROVE)[A-Z]*\\s+)?(?:SERVICIOS\\s+)?(?:PARA|A|CON|DE)\\s+(?:LAS?\\s+|LOS\\s+)?${CLIENTE}\\s*$`)); if (m && m.index > 3) it.actividad = it.actividad.slice(0, m.index).trim(); }
+	// «contrat» también está en «contrato vigente»; «contratist», no.
+	if (Array.isArray(it.terminos)) it.terminos = [...new Set(it.terminos.map((t) => (typeof t === 'string' && /^contrat(a|is)?$/i.test(t.trim()) && /CONTRATIST/.test(dicho) ? 'contratist' : t)))];
+	const ls = Array.isArray(it.lugares) ? it.lugares.filter(Boolean) : [], conFecha = !!(it.periodo && (it.periodo.desde || it.periodo.hasta));
+	const atiende = /\b(ATIEND|ATEND|ATENC|CUBR|CUBIERT|COBERTURA|ZONA|DESPACH|ENTREG|LLEG|SIRVAN?|PRESTEN?|SERVICIO EN|SERVE|COVER|DELIVER)/.test(dicho);
+	for (const l of ls) {
+		const donde = quitaTildes(l.texto).replace(/^(EL )?ESTADO /, '');
+		// «¿Quién puede repararlos allí?» no pregunta por la zona que atiende; ese dato no existe y obligaba a aclarar.
+		if (l.relacion === 'zona_atendida' && !/\b(PAIS|NACIONAL|VENEZUELA)\b/.test(donde)) { if (atiende && !it.actividad && !(st.busqueda && st.busqueda.actividad)) continue; if (atiende) it._zona = l.texto; l.relacion = 'sin_precisar'; nota('zona atendida → sede o trabajos en el lugar'); }
+		// «Allí» no dice si es la sede: unas veces el modelo filtraba por sede y otras no, con la misma pregunta.
+		else if (l.relacion === 'sede' && /\b(ALLI|ALLA|AHI|THERE)\b/.test(dicho) && !dicho.includes(donde) && !/\b(SEDE|UBICAD|BASE|DOMICILI|OFICINA|QUEDEN?|BASED|LOCATED)/.test(dicho)) { l.relacion = 'sin_precisar'; nota('«allí» no precisa sede'); }
+		// Actividad, lugar y fecha en la misma frase hablan de la obra, salvo que el lugar vaya pegado a la empresa.
+		else if (l.relacion === 'sin_precisar' && conFecha && !new RegExp(`\\b(${AGENTE}|UBICAD[AO]S?|SEDE|BASE)(?: QUE ESTEN)? (?:EN|DE|DEL ESTADO)(?: EL ESTADO)? ${donde.replace(/[^A-Z ]/g, '.')}\\b`).test(dicho)) { l.relacion = 'trabajos'; nota('lugar con fecha → lugar de la obra'); }
+	}
+	// En una búsqueda de obras, un término que solo nombra la labor («mantenimient») trae cualquier obra de mantenimiento. Manda el objeto («tanque»).
+	if ((conFecha || it.requiere_trabajos_documentados === true) && Array.isArray(it.terminos)) {
+		const propias = (t) => quitaTildes(t).split(/[^A-Z0-9]+/).filter((w) => w.length > 3 && !LABOR.test(w)), cosa = propias([it.actividad, ...(it.exactos || [])].filter((x) => typeof x === 'string').join(' '));
+		if (cosa.length) { const ts = it.terminos.filter((t) => typeof t !== 'string' || propias(t).length); if (ts.length < it.terminos.length) { it.terminos = ts.length ? ts : [cosa[0].toLowerCase().replace(/(es|s)$/, '')]; nota('término de labor sin objeto: no prueba la obra'); } }
+	}
+	// «Ahora en todo el país»: ampliar el lugar, no exigir cobertura nacional.
+	const nac = [...dicho.matchAll(FAMILIAS.find((F) => F.campo === 'cobertura').re)][0];
+	if (nac && !atiende && !/(COBERTURA|ALCANCE|PRESENCIA|NATIONWIDE|SUCURSAL|OPERE|OPERAN)|^(?!(AHORA|MEJOR|BUSCA|AMPLIA)).*NIVEL NACIONAL/.test(dicho)) {
+		it._sinCobertura = true; it.lugares = ls.filter((l) => !/\b(PAIS|NACIONAL|VENEZUELA|TERRITORIO)\b/.test(quitaTildes(l.texto)));
+		if (st.busqueda && (st.busqueda.lugares || []).length && it.cambio !== 'nueva' && !it.lugares.length) { it.quitar = [...new Set([...(Array.isArray(it.quitar) ? it.quitar : []), 'lugares'])]; if (['ninguno', 'sustituir', 'corregir', undefined].includes(it.cambio)) it.cambio = 'quitar'; nota('todo el país: se retira el lugar anterior'); }
+	}
+	// La acción que se rechaza se comprueba empresa por empresa en el dictamen; antes o se preguntaba o se avisaba que no se podía.
+	const { si, no } = accionesDe(dicho), objeto = quitaTildes(it.actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.slice(0, 6).replace(/(ES|S)$/, ''));
+	const quedan = (Array.isArray(it.excluir) ? it.excluir : []).filter((x) => {
+		if (!x || x.campo !== 'actividad') return true;
+		const v = quitaTildes(x.valor), a = Object.keys(ACCIONES).filter((k) => [...v.matchAll(ACCIONES[k])].length), otras = v.split(/[^A-Z0-9]+/).filter((w) => w.length > 4 && !Object.values(ACCIONES).some((re) => [...w.matchAll(re)].length));
+		if (a.length !== 1 || otras.some((w) => !objeto.includes(w.slice(0, 6).replace(/(ES|S)$/, '')) && !/^(EMPRES|SERVIC|EQUIPO|PRODUC)/.test(w))) return true;
+		no.add(a[0]); return false;
+	});
+	if (no.size) {
+		if (no.has(it.relacion)) it.relacion = null;
+		const quiere = [...si].filter((k) => !no.has(k)); if (!it.relacion && quiere.length === 1) it.relacion = quiere[0];
+		no.delete(it.relacion); it.excluir = quedan;
+	}
+	it._rechaza = [...no];
+}
+/** «¿Cuál cobra menos?» sobre tarjetas: lo contesta la comparación. Repetirlo como dato que falta en los documentos lo decía dos veces. */
+const CRITERIO_AJENO = /\b(COBR|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|TARIFA|REPUTACI|CONFIAB|CALIDAD|ATENCI|ATIENDE|MEJOR|RECOMEND|DISPONIB)/;
+/** De lo que «falta en las fuentes», lo que sí corresponde a las fuentes. Lo que contestan las tarjetas o la comparación no falta. */
+function faltaPropia(it, mensaje, dicho, falta) {
+	if (it.comparar) return falta.filter((x) => !CRITERIO_AJENO.test(quitaTildes(x)));
+	if (it.tipo !== 'busqueda') return falta;
+	const raices = (s) => quitaTildes(s).split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.slice(0, 5)), objeto = raices([it.actividad, ...(it.exactos || [])].filter((x) => typeof x === 'string').join(' ')), lugares = raices((it.lugares || []).map((l) => (l && l.texto) || '').join(' ')), suyas = raices(dicho);
+	// «Bueno, ¿quién hace soldadura?»: una sola petición. Un faltante sin una palabra suya viene del turno anterior.
+	const una = (String(mensaje ?? '').match(/\?/g) || []).length < 2 && !/\b(Y|ADEMAS|TAMBIEN|AND|ALSO)\b/.test(dicho);
+	return falta.flatMap((x) => (typeof x === 'string' ? x.split(/;\s+/) : [])).filter((x) => {
+		const X = quitaTildes(x), rs = raices(x);
+		if (/\b(QUIEN(ES)?|EMPRESAS?|COMPANIAS?|PROVEEDOR(ES)?|TALLER(ES)?|AFILIAD[AO]S?|CONTRATISTAS?|COMPAN(Y|IES)|WHO)\b/.test(X) && rs.some((w) => objeto.includes(w))) return false;
+		if (lugares.length && rs.some((w) => lugares.includes(w)) && rs.every((w) => lugares.includes(w) || /^(INFOR|DATOS|SOBRE|ESTAD|DETAL)/.test(w))) return false;
+		return !una || rs.some((w) => suyas.includes(w));
+	});
+}
 function leerRequisitos(it, mensaje) {
-	const dicho = quitaTildes(mensaje).replace(/[«»"'¿?¡!.,;:()]/g, ' ').replace(/\s+/g, ' ').trim();
-	const hallados = [];
-	// «Somos una empresa internacional»: habla de sí mismo, no de lo que busca.
-	const propio = dicho.match(/\b(SOMOS|SOY|REPRESENTAMOS|REPRESENTO|NUESTRA|WE ARE)\b(?:\s+\S+){0,8}/);
-	const esPropio = (i) => !!propio && i >= propio.index && i < propio.index + propio[0].length;
-	const estricto = /\b(SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|ONLY|OBLIGATORI[AO]|INDISPENSABLE)\b/.test(dicho);
-	// «Solo» afecta a lo que se dice en ESTE mensaje, no a las condiciones anteriores que el modelo repite.
-	const enMensaje = (P) => P.split(/[^A-Z0-9]+/).filter((w) => w.length > 3).every((w) => dicho.includes(w.slice(0, 6)));
-	const poner = (F, crudo, origen, i) => {
-		const valor = F.valor(crudo);
-		const niega = i != null && /\b(NO|NI|MENOS|EXCEPTO|SALVO)\s+(?:QUE\s+)?(?:SEAN\s+|ESTEN\s+|SEA\s+)?(?:LAS\s+|LOS\s+)?$/.test(dicho.slice(Math.max(0, i - 24), i)) || i != null && /^(NO|MENOS|EXCEPTO)\b/.test(crudo);
-		const previo = hallados.find((r) => r.campo === F.campo);
-		if (previo && !F.varias) { if (F.campo === 'titularidad' && !previo.valores.includes(valor)) previo.valores.push(valor); if (F.campo === 'alcance_internacional' && previo.valores[0] === 'sin_precisar') previo.valores = [valor]; return; }
-		if (previo && hallados.some((r) => r.campo === F.campo && r.valores[0] === valor)) return;
-		hallados.push({ campo: F.campo, valores: [valor], dicho: crudo.replace(new RegExp(`^(?:${AGENTE}|${SUELTO})\\s+`), '').toLowerCase(), origen, modo: niega ? 'exclusion' : F.campo === 'alcance_internacional' && valor === 'sin_precisar' ? 'aclarable' : 'obligatorio', estricto: estricto && origen === 'explicito' || niega || F.campo === 'titularidad' });
-	};
+	const dicho = llanoReq(mensaje);
+	if (DOC && Array.isArray(DOC.falta) && DOC.falta.length) { const f = faltaPropia(it, mensaje, dicho, DOC.falta); if (f.join() !== DOC.falta.join()) DOC = { ...DOC, falta: f, contacto: f.length > 0 && DOC.contacto, pidio: DOC.pidio && (f.length > 0 || (DOC.afirmaciones || []).length > 0) }; }
+	normalizarPedido(it, dicho);
 	if (it.tipo !== 'busqueda' && it.tipo !== 'ambigua') return { lista: [], dicho, ilegibles: [] };
-	for (const F of FAMILIAS) for (const m of dicho.matchAll(F.re)) if (!esPropio(m.index)) { const g = m.slice(1).find(Boolean); poner(F, g || m[0].trim(), 'explicito', g ? m.index + m[0].lastIndexOf(g) : m.index); }
+	const hallados = [];
+	// Frases del mensaje, con su sitio en `dicho`: «solo», «no» y «somos» valen dentro de su frase.
+	const frases = []; let cur = 0;
+	for (const p of String(mensaje ?? '').split(/[;:¿?¡!()\n]|[.,](?!\d)/)) { const t = llanoReq(p); if (!t) continue; const a = dicho.indexOf(t, cur); if (a < 0) continue; frases.push([a, a + t.length]); cur = a + t.length; }
+	const antes = (i) => { const f = frases.find(([a, b]) => i >= a && i < b); return dicho.slice(f ? f[0] : 0, i); };
+	// «Trabajamos con operadoras privadas y necesitamos uniformes»: habla de sí mismo hasta que dice lo que busca.
+	const PROPIO = /\b(SOMOS|SOY|REPRESENTAMOS|REPRESENTO|NUESTR[AO]S?|MI EMPRESA|TENEMOS|TENGO|TRABAJAMOS|ATENDEMOS|PRESTAMOS|VENDEMOS|OFRECEMOS|FABRICAMOS|OPERAMOS|ESTAMOS|WE ARE|OUR)\b(?!.*\b(BUSC|NECESIT|QUIER|QUER|REQUER|REQUIER|HACE FALTA|LOOKING|NEED|QUIEN|CUAL))/;
+	const esPropio = (i) => PROPIO.test(antes(i));
+	const INDIFERENTE = /\b(SIN IMPORTAR|NO IMPORTA|DA IGUAL|NO HACE FALTA|NO ES NECESARIO|NO ES OBLIGATORIO|NO TIENEN? QUE)\b/;
+	const NIEGA = /\b(NO|NI|(?<!\b(?:AL|LO) )MENOS|EXCEPTO|SALVO|SIN)\s+(?:QUE\s+)?(?:(?:SEAN?|ESTEN?|TENGAN?|CUENTEN?|USEN?|QUIERO|NECESITO|BUSCO)\s+)?(?:(?:CON|DE|EN|LAS?|LOS?|NINGUNA?|CERTIFICACION|NORMA|SER|EMPRESAS?|OPERADORAS?|COMPANIAS?)\s+)*$/;
+	// «Solo» obliga a la condición que acompaña, no a todo el mensaje: «solo en Zulia, con ISO 9001» no esconde a quien no declara la norma.
+	const SOLO = /\b(?:SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|ONLY)\b(?!\s+(?:QUIERO|NECESITO|BUSCO|QUERIA|QUISIERA)\s+(?:SABER|VER|CONSULTAR|PREGUNTAR|UNA?)\b|\s+UNA\s)((?:(?!\bEN\b).)*)$/;
+	const estricto = (i, largo = 0) => i != null && (SOLO.test(antes(i)) || /^(SOLO|SOLAMENTE|UNICAMENTE|EXCLUSIVAMENTE|ONLY)\b/.test(dicho.slice(i)) || /^[^.]{0,30}\b(OBLIGATORI[AO]S?|INDISPENSABLES?|IMPRESCINDIBLES?|EXCLUYENTES?)\b/.test(dicho.slice(i + largo)));
+	// Dónde dice el usuario lo que el modelo separó; null si no lo dice en ESTE mensaje.
+	const enMensaje = (P) => { const ws = P.split(/[^A-Z0-9]+/).filter((w) => w.length > 3); return ws.length && ws.every((w) => dicho.includes(w.slice(0, 6))) ? dicho.indexOf(ws[0].slice(0, 6)) : null; };
+	const fin = (i) => { const f = frases.find(([a, b]) => i > a && i <= b); return /^ NO$/.test(dicho.slice(i, f ? f[1] : undefined)); };
+	const poner = (F, crudo, origen, i) => {
+		const valor = F.valor(crudo), niega = i != null && NIEGA.test(antes(i)) || i != null && (/^(NO|MENOS|EXCEPTO)\b/.test(crudo) || !['titularidad', 'alcance_internacional'].includes(F.campo) && fin(i + crudo.length)); // «de PEAD no»
+		const previo = hallados.find((r) => r.campo === F.campo);
+		if (previo && !F.varias) { const era = previo.modo === 'exclusion'; if (F.campo === 'titularidad' && era !== niega) { if (era && i != null) Object.assign(previo, { valores: [valor], dicho: valor.replace('publica', 'pública') + 's', modo: 'obligatorio' }); return; } // «no públicas sino privadas»: manda la que pide
+			if (F.campo === 'titularidad' && !previo.valores.includes(valor)) previo.valores.push(valor); if (F.campo === 'alcance_internacional' && previo.valores[0] === 'sin_precisar') previo.valores = [valor]; return; }
+		if (previo && hallados.some((r) => r.campo === F.campo && r.valores.includes(valor))) return;
+		// «PVC o PEAD», «ISO 9001 o 14001»: basta una.
+		if (previo && F.varias && F.campo !== 'capacidad' && i != null && /\b(O|U|OR|Y O)\s+(?:DE\s+|EN\s+)?$/.test(dicho.slice(Math.max(0, i - 8), i))) { const u = hallados.filter((r) => r.campo === F.campo).at(-1); u.valores.push(valor); u.dicho += ' o ' + crudo.toLowerCase(); return; }
+		const tope = F.campo === 'capacidad' && i != null && /\b(MENOS DE|HASTA|MAXIMO(?: DE)?|NO MAS DE)\s*$/.test(antes(i));
+		hallados.push({ campo: F.campo, valores: [valor], dicho: crudo.replace(new RegExp(`^(?:${AGENTE}|${SUELTO})\\s+`), '').toLowerCase(), origen, modo: niega && !tope ? 'exclusion' : F.campo === 'alcance_internacional' && valor === 'sin_precisar' ? 'aclarable' : 'obligatorio', estricto: F.campo !== 'clientela' && (estricto(i, crudo.length) || niega && !tope || F.campo === 'titularidad'), ...(tope ? { tope: true } : {}), ...(i != null && (INDIFERENTE.test(antes(i)) || /^\s*(?:(?:IS|ARE) (?:ALSO )?(?:FINE|OK|OKAY|OPTIONAL)|(?:IS|ARE) NOT (?:REQUIRED|NEEDED)|NO (?:HACE FALTA|IMPORTA|ES (?:NECESARI|INDISPENSABLE|OBLIGATORI))|ES OPCIONAL)/.test(dicho.slice(i + crudo.length))) ? { indiferente: true } : {}) });
+	};
+	const cliente = [...dicho.matchAll(FAMILIAS.find((F) => F.campo === 'clientela').re)].map((m) => [m.index, m.index + m[0].length]);
+	// «ISO 9001 y 14001»: la segunda norma también cuenta.
+	const conNormas = dicho.replace(/\b(ISO|OHSAS)([\s-]*\d{4,5})((?:\s+(?:Y|O|E)\s+\d{4,5}\b)+)/g, (_, n, a, r) => n + a + r.replace(/(\s+(?:Y|O|E)\s+)(\d+)/g, `$1${n} $2`));
+	for (const F of FAMILIAS) {
+		if (F.campo === 'cobertura' && it._sinCobertura) continue;
+		const texto = F.campo === 'norma' ? conNormas : dicho;
+		for (const m of texto.matchAll(F.re)) { const g = m.slice(1).find(Boolean), en = g ? m.index + m[0].lastIndexOf(g) : m.index; if (esPropio(en) || F.campo !== 'clientela' && cliente.some(([a, b]) => en >= a && en < b)) continue; poner(F, g || m[0].trim(), 'explicito', texto === dicho ? en : Math.min(en, dicho.length)); }
+	}
+	// «Públicas o privadas» sin más: las dos valen. Quien no lo declara tampoco sobra.
+	const tit = hallados.find((r) => r.campo === 'titularidad');
+	if (tit) { for (const m of dicho.matchAll(/\b(PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]* (?:Y|O|E|U|NI) (?:LAS |LOS |DE )?(PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]*/g)) for (const x of [m[1], m[2]]) { const v = x === 'PRIVAD' ? 'privada' : x === 'MIXT' ? 'mixta' : 'publica'; if (!tit.valores.includes(v)) { tit.valores.push(v); tit.dicho += ' o ' + v.replace('publica', 'pública') + 's'; } } if (tit.modo !== 'exclusion' && tit.valores.includes('publica') && tit.valores.includes('privada')) tit.estricto = false; }
+	for (const k of it._rechaza || []) hallados.push({ campo: 'accion_ajena', valores: [k], dicho: NOMBRE_ACCION[k], origen: 'explicito', modo: 'exclusion', estricto: true });
+	delete it._rechaza;
 	// Lo que el modelo separó: cada pieza de «otros» se reconoce o se conserva tal cual. La actividad también puede llevar el calificativo.
 	const ilegibles = [];
+	const juzgar = (v) => { if (!hallados.some((r) => r.campo === 'valoracion' && r.valores[0] === v)) hallados.push({ campo: 'valoracion', valores: [v], dicho: v, origen: 'interpretado', modo: 'preferencia', estricto: false }); };
+	for (const [v, re] of JUICIOS) if (re.test(dicho)) juzgar(v);
 	const piezas = (Array.isArray(it.otros) ? it.otros : []).map((x) => (typeof x === 'string' ? x : typeof x === 'number' ? String(x) : null)).filter((x) => { if (x === null) ilegibles.push('otros'); return x; });
+	const sobran = new Set(piezas);
 	for (const p of piezas) {
 		const P = quitaTildes(p).replace(/[«»"'¿?¡!.,;:()]/g, ' ').replace(/\s+/g, ' ').trim();
 		if (!P || /^(EN |DE )?VENEZUELA$/.test(P)) continue;
+		const sitio = enMensaje(P); if (sitio != null && esPropio(sitio)) continue; // lo dice de su propia empresa
+		// Ni el tipo de proveedor («taller») ni un lugar que ya filtra son una condición por comprobar.
+		if (/^(QUE SEA )?(UN |UNA |ALGUN |ALGUNA )?(TALLER(ES)?|EMPRESAS?|COMPANIAS?|PROVEEDOR(ES)?|FIRMAS?|SERVICIOS?|CONTRATISTAS?|SUPLIDOR(ES)?|AFILIAD[AO]S?|ALIAD[AO]S?|SOCI[AO]S?|PERSONAS?)$/.test(P)) continue;
+		if ((it.lugares || []).some((l) => l && P.replace(/^(SOLO |UNICAMENTE )?(EN |DE |CON SEDE EN |CON TRABAJOS EN )?(EL ESTADO )?/, '') === quitaTildes(l.texto).replace(/^ESTADO /, ''))) continue;
+		// Precio, calidad o fama: el directorio no los tiene de ninguna empresa. Se dice una vez, no «no lo declaran».
+		const juicio = JUICIOS.find(([, re]) => re.test(P)); if (juicio) { juzgar(juicio[0]); continue; }
+		// «Que no los venda» ya quedó como acción rechazada; «no metálica» es algo que no debe declarar.
+		const nega = P.match(/^(?:QUE )?(?:NO|SIN)\s+(?:QUE )?(?:SEAN? |ESTEN? |TENGAN? |DE |LAS? |LOS? )*(.+)$/);
+		if (nega && hallados.some((r) => r.campo === 'accion_ajena') && Object.values(ACCIONES).some((re) => [...P.matchAll(re)].length)) continue;
+		if (nega && !FAMILIAS.some((F) => [...P.matchAll(F.re)].length || F.suelta && F.suelta.test(nega[1]))) { if (!hallados.some((r) => r.campo === 'material')) hallados.push({ campo: 'otro', valores: [nega[1].toLowerCase()], dicho: nega[1].toLowerCase(), origen: 'interpretado', modo: 'exclusion', estricto: true }); continue; }
+		if (/^(QUE )?(SEAN? |ESTEN? )?((PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]*|Y|O|E|U|LAS|LOS|EMPRESAS?|OPERADORAS?)( ((PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]*|Y|O|E|U|LAS|LOS))+$/.test(P)) { for (const m of P.matchAll(/\b(PUBLIC|PRIVAD|MIXT|ESTATAL)[A-Z]*/g)) poner(FAMILIAS[0], m[0], 'interpretado', null); continue; }
 		let resto = P;
 		for (const F of FAMILIAS) {
+			if (F.campo === 'cobertura' && it._sinCobertura) { if (P.replace(F.re, '').trim()) continue; resto = ''; break; }
 			const hs = [...P.matchAll(F.re)].map((m) => [m.slice(1).find(Boolean) || m[0].trim(), m[0]]);
 			if (!hs.length && F.suelta) { const m = P.match(F.suelta); if (m) hs.push([m[0], m[0]]); }
 			for (const [v, todo] of hs) { poner(F, v, 'interpretado', null); resto = resto.replace(todo, ' '); }
 			if (hs.length && F.limpia) resto = resto.split(' ').filter((w) => !F.limpia.test(w)).join(' ');
 		}
-		const util = resto.split(/[^A-Z0-9]+/).filter((w) => w.length > 3 && !/^(ESTEN?|ESTAN|SEAN|TENGAN?|TENER|CUENTEN?|PARA|CAPACIDAD|CERTIFICAD[AO]S?|CERTIFICACION(ES)?|NORMAS?|CADA|MINIM[AO]|HASTA|PAIS|VENEZUELA|ACTUALMENTE|OPERANDO|SOLO|EMPRESAS?|OPERADOR(ES|AS?)?)$/.test(w));
-		if ((resto === P || util.length) && !hallados.some((r) => r.campo === 'otro' && quitaTildes(r.dicho) === P)) hallados.push({ campo: 'otro', valores: [p.trim()], dicho: p.trim(), origen: 'interpretado', modo: 'obligatorio', estricto: estricto && enMensaje(P) });
+		const util = resto.split(/[^A-Z0-9]+/).filter((w) => w.length > 3 && !/^(ESTEN?|ESTAN|SEAN|TENGAN?|TENER|CUENTEN?|PARA|CAPACIDAD|CERTIFICAD[AO]S?|CERTIFICACION(ES)?|NORMAS?|CADA|MINIM[AO]|HASTA|PAIS|VENEZUELA|ACTUALMENTE|OPERANDO|SOLO|CUADRILLAS?|GRUPOS?|UN[AO]S|CERCA|APROXIMADAMENTE|ESPACIO|EQUIPOS?|PERSONAL|ALOJAR|EMPRESAS?|OPERADOR(ES|AS?)?)$/.test(w));
+		sobran.delete(p);
+		if ((resto === P || util.length) && !hallados.some((r) => r.campo === 'otro' && quitaTildes(r.dicho) === P)) hallados.push({ campo: 'otro', valores: [p.trim()], dicho: p.trim().replace(/^(que (tengan?|cuenten?|declaren?|ofrezcan?|den|dé) |con )(una? |el |la |los |las )?/i, ''), origen: 'interpretado', modo: 'obligatorio', estricto: estricto(enMensaje(P)) });
 	}
+	delete it._sinCobertura;
 	if (it._otrosIlegible) ilegibles.push('otros');
 	// Condiciones que el usuario enumera y el modelo no devolvió no se pueden adivinar, pero sí un cupo rebasado: se avisa.
 	if (hallados.length > 12) { validacion.corregidos.push(`más de 12 condiciones: ${hallados.length}`); hallados.length = 12; }
@@ -66,7 +188,7 @@ function leerRequisitos(it, mensaje) {
 	// La cobertura se registra como requisito; «todo el país» no es un lugar que filtrar.
 	if (hallados.some((r) => r.campo === 'cobertura') && Array.isArray(it.lugares)) it.lugares = it.lugares.filter((l) => !(l && /\b(PAIS|NACIONAL|VENEZUELA)\b/.test(quitaTildes(l.texto))));
 	// «otros» conserva solo lo que el dictamen no reconoce por familia o comprueba con las palabras exactas (normas, materiales).
-	it.otros = piezas.filter((p) => !FAMILIAS.some((F) => F.limpia && hallados.some((r) => r.campo === F.campo) && (quitaTildes(p).match(F.re) || F.suelta && F.suelta.test(quitaTildes(p)))));
+	it.otros = piezas.filter((p) => !sobran.has(p) && !FAMILIAS.some((F) => F.limpia && hallados.some((r) => r.campo === F.campo) && (quitaTildes(p).match(F.re) || F.suelta && F.suelta.test(quitaTildes(p)))));
 	return { lista: hallados, dicho, ilegibles };
 }
 /** Requisitos vigentes tras el turno: lo que no se menciona se conserva; retirar exige pedirlo. */
@@ -75,8 +197,11 @@ function combinarRequisitos(cambio, previos, leidos, quitar) {
 	const suma = /\b(TAMBIEN|ADEMAS|O TAMBIEN|ALSO)\b/.test(leidos.dicho);
 	const quita = /\b(YA NO IMPORTA|NO IMPORTA|SIN IMPORTAR|DA IGUAL|QUITA|ELIMINA|OLVIDA)\b/.test(leidos.dicho);
 	for (const n of leidos.lista) {
+		// «Sin importar si son públicas»: ni se exige ni se conserva.
+		if (n.indiferente) { r = r.filter((x) => x.campo !== n.campo); continue; }
 		const F = FAMILIAS.find((x) => x.campo === n.campo), mismo = r.find((x) => x.campo === n.campo && (!F || !F.varias) && n.campo !== 'otro');
-		if (quita && r.some((x) => x.campo === n.campo)) { r = r.filter((x) => x.campo !== n.campo); continue; }
+		if (n.campo === 'otro' ? quita && quitaTildes(n.dicho).split(/[^A-Z0-9]+/).filter((w) => w.length > 3).every((w) => leidos.dicho.includes(w.slice(0, 6))) && r.some((x) => x.campo === 'otro' && quitaTildes(x.dicho) === quitaTildes(n.dicho)) : false) { r = r.filter((x) => !(x.campo === 'otro' && quitaTildes(x.dicho) === quitaTildes(n.dicho))); continue; }
+		if (quita && n.campo !== 'otro' && r.some((x) => x.campo === n.campo)) { r = r.filter((x) => x.campo !== n.campo); continue; }
 		// Repetido por el modelo, no por el usuario: se queda como estaba.
 		if (mismo && n.origen === 'interpretado' && n.modo === mismo.modo && n.valores.every((v) => mismo.valores.includes(v))) continue;
 		if (mismo) {
@@ -108,7 +233,7 @@ function normalizarOperadoras(S) {
 /** Qué texto buscar en experiencias y certificaciones de las empresas halladas para poder dictaminar cada condición. */
 function comprobaciones(requisitos) {
 	const anio = new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 4);
-	const T = { titularidad: () => ['empresa publica', 'empresa privada', 'empresa mixta', 'estatal', 'del estado'], alcance_internacional: () => ['capital ', 'otros paises', 'varios paises', 'paises'], operacion_actual: () => ['vigente', 'en curso', 'actualmente', 'en ejecucion', 'hasta ' + anio], cobertura: () => ['todo el pais', 'nivel nacional', 'cobertura nacional'],
-		norma: (r) => [r.valores[0], r.valores[0].replace(' ', ''), r.valores[0].replace(' ', '-')], material: (r) => [r.valores[0]], capacidad: (r) => [quitaTildes(r.valores[0]).replace(/^[\d.,]+\s*/, '').replace(/(ES|S)$/, '')] };
-	return requisitos.map((r) => ({ id: r.id, textos: (T[r.campo] ? T[r.campo](r) : [quitaTildes(r.valores[0]).split(/[^A-Z0-9]+/).filter((w) => w.length > 3).sort((a, b) => b.length - a.length)[0] || r.valores[0]]).map((t) => quitaTildes(t).toLowerCase()) })).filter((c) => c.textos.every((t) => t.trim().length >= 2));
+	const T = { clientela: (r) => (r.valores[0] === 'PDVSA' ? ['pdvsa'] : r.valores[0] === 'empresas mixtas' ? ['empresa mixta', 'empresas mixtas'] : ['operadora', 'pdvsa', 'empresa mixta', 'petrolera']), titularidad: () => ['empresa publica', 'empresa privada', 'empresa mixta', 'estatal', 'del estado'], alcance_internacional: () => ['capital ', 'otros paises', 'varios paises', 'paises'], operacion_actual: () => ['vigente', 'en curso', 'actualmente', 'en ejecucion', 'hasta ' + anio], cobertura: () => ['todo el pais', 'nivel nacional', 'cobertura nacional'],
+		norma: (r) => r.valores.flatMap((v) => [v, v.replace(' ', ''), v.replace(' ', '-')]), material: (r) => r.valores, capacidad: (r) => [quitaTildes(r.valores[0]).replace(/^[\d.,]+\s*(MIL(LONES)?\s+(DE\s+)?)?/, '').replace(/(ES|S)$/, '')] };
+	return requisitos.filter((r) => !['accion_ajena', 'valoracion'].includes(r.campo)).map((r) => ({ id: r.id, textos: (T[r.campo] ? T[r.campo](r) : [quitaTildes(r.valores[0]).split(/[^A-Z0-9]+/).filter((w) => w.length > 3).sort((a, b) => b.length - a.length)[0] || r.valores[0]]).map((t) => quitaTildes(t).toLowerCase()) })).filter((c) => c.textos.every((t) => t.trim().length >= 2));
 }

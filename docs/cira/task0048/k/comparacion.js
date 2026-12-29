@@ -1,14 +1,32 @@
+// TASK-0048 · respuesta de la comparación. Primero lo que se preguntó: si es un dato que ninguna ficha trae (precio, reputación…) se dice, y
+// se sigue con lo que sí consta. La tabla solo sale si se pide comparar; una pregunta corta sobre lo ya comparado no la repite.
+const CRITERIOS = [
+	[/\b(COBR|PRECIO|BARAT|CAR[AO]S?\b|ECONOMIC|CUEST|COSTO|COSTE|TARIFA|CHEAP|PRICE)/, 'No tengo los precios de estas empresas', 'Pídeles cotización con el mismo alcance y así podrás compararlas.'],
+	[/\b(REPUTACI|CONFIAB|RECOMEND|FAMA|OPINION|VALORACI|SERIAS?\b|RELIAB)/, 'No tengo datos de la reputación de estas empresas', 'Para decidir, pídeles referencias de trabajos parecidos al tuyo.'],
+	[/\b(ATIEND|ATENCI|CALIDAD|QUALITY)/, 'No tengo información sobre la calidad del servicio o la atención de estas empresas', 'Para decidir, pídeles referencias de clientes.'],
+	[/\b(DISPONIB|RAPID|PLAZO|ENTREGA)/, 'No tengo datos de disponibilidad ni de plazos de estas empresas', 'Pregúntales por la fecha en que podrían atenderte.'],
+	[/\b(MEJOR|BEST|CONVIENE)/, 'No tengo valoraciones para decirte cuál es mejor', 'Para decidir, pídeles cotización y referencias.'],
+];
 function compararHtml(cmp, est) {
 	const e = esc, td = (s, cab) => `<t${cab ? 'h' : 'd'} style="text-align:left;vertical-align:top;padding:6px 8px;border-bottom:0.5px solid #ddd;font-size:13px">${s}</t${cab ? 'h' : 'd'}>`;
-	const REQ = (r) => ({ titularidad: 'Titularidad', alcance_internacional: 'Alcance internacional', operacion_actual: 'Operación actual', cobertura: 'Cobertura nacional', capacidad: 'Capacidad' }[r.campo] || r.dicho || r.valores[0]);
+	const dicho = String(pre.chatInput || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), criterio = CRITERIOS.find(([re]) => re.test(dicho));
+	const leve = (s) => (String(s) === String(s).toUpperCase() ? String(s)[0] + String(s).slice(1).toLowerCase().replace(/\b(iso|api|asme|astm|pvc|pead|nace) ?(?=\d|\b)/g, (x) => x.toUpperCase()) : String(s));
+	const REQ = (r) => ({ titularidad: 'Titularidad', alcance_internacional: 'Alcance internacional', operacion_actual: 'Operación actual', cobertura: 'Cobertura nacional', capacidad: 'Capacidad', clientela: 'Trabajos para ' + r.valores[0] }[r.campo] || (r.campo === 'norma' || r.campo === 'material' ? r.valores.join(' o ') : r.dicho || r.valores[0]));
 	const celda = (x) => (!x ? '—' : x.estado === 'confirmado' ? '✓ ' + e(x.valor) + (x.fecha ? ' (' + e(x.fecha) + ')' : '') : x.estado === 'contradicho' ? '✗ ' + e(x.valor) : x.estado === 'pendiente_aclaracion' ? 'Falta precisar qué significa' : 'No lo encontré en su perfil');
-	const xs = cmp.empresas, fila = (t, f) => '<tr>' + td(e(t), 1) + xs.map((x) => td(x.fallo ? 'No pude leer su ficha' : f(x))).join('') + '</tr>';
-	let h = parrafo('Comparo solo lo que declaran sus perfiles' + (cmp.actividad ? ' sobre <strong>' + e(cmp.actividad) + '</strong>' : '') + ':') + '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr>' + td('', 1) + xs.map((x) => td(e(x.nombre), 1)).join('') + '</tr>';
-	h += fila('Sede', (x) => e(x.sede || 'No la indica')) + fila('Sector', (x) => e(x.sectores || 'No lo indica'));
-	if (cmp.actividad) h += fila('Lo que declara', (x) => (x.declara.length ? x.declara.map(e).join('<br>') : 'Nada específico en su catálogo'));
-	cmp.requisitos.forEach((r, i) => { h += fila(REQ(r), (x) => celda(x.evidencias[i])); });
-	h += '</table></div>';
-	const ok = xs.filter((x) => !x.fallo), n = cmp.requisitos.length;
-	if (n && ok.length) { const p = ok.map((x) => [x, x.evidencias.filter((v) => v.estado === 'confirmado').length]), max = Math.max(...p.map((y) => y[1])), top = p.filter((y) => y[1] === max); h += parrafo(max === 0 ? 'Ninguna confirma en su perfil las condiciones que pediste.' : top.length === ok.length ? `Todas confirman ${max} de ${n} ${n === 1 ? 'condición' : 'condiciones'}.` : `${top.map((y) => '<strong>' + e(y[0].nombre) + '</strong>').join(' y ')} ${top.length === 1 ? 'confirma' : 'confirman'} más condiciones: ${max} de ${n}.`); }
-	return h + parrafo('El directorio no registra precios ni disponibilidad: consúltalos con cada empresa.');
+	const xs = cmp.empresas, ok = xs.filter((x) => !x.fallo), n = cmp.requisitos.length, fila = (t, f) => '<tr>' + td(e(t), 1) + xs.map((x) => td(x.fallo ? 'No pude leer su ficha' : f(x))).join('') + '</tr>';
+	const tabla = !criterio || /\b(COMPAR|DIFERENC|VERSUS|VS)/.test(dicho);
+	// Lo que las distingue, dicho en una línea: qué declara cada una sobre lo buscado.
+	const linea = ok.length > 1 && ok.length === xs.length && cmp.actividad && ok.every((x) => x.declara.length) && new Set(ok.map((x) => x.declara[0])).size > 1 ? ok.map((x) => '<strong>' + e(x.nombre) + '</strong> declara «' + e(leve(x.declara[0])) + '»').join('; ') + '.' : '';
+	let h = criterio ? parrafo(criterio[1] + ': sus perfiles no traen ese dato.' + (linea ? ' Lo que sí consta: ' + linea : tabla ? ' Esto es lo que sí consta:' : '')) : parrafo(linea || 'Esto es lo que declaran sus perfiles' + (cmp.actividad ? ' sobre <strong>' + e(cmp.actividad) + '</strong>' : '') + ':');
+	if (tabla) {
+		h += '<div style="overflow-x:auto;margin:0 0 8px 0"><table style="border-collapse:collapse;width:100%"><tr>' + td('', 1) + xs.map((x) => td(e(x.nombre), 1)).join('') + '</tr>';
+		h += fila('Sede', (x) => e(x.sede || 'No la indica')) + fila('Sector', (x) => e(x.sectores || 'No lo indica'));
+		if (cmp.actividad) h += fila('Lo que declara', (x) => (x.declara.length ? x.declara.map(e).join('<br>') : 'Nada específico en su catálogo'));
+		cmp.requisitos.forEach((r, i) => { h += fila(REQ(r), (x) => celda(x.evidencias[i])); });
+		h += '</table></div>';
+	}
+	if (tabla && n && ok.length) { const p = ok.map((x) => [x, x.evidencias.filter((v) => v.estado === 'confirmado').length]), max = Math.max(...p.map((y) => y[1])), top = p.filter((y) => y[1] === max); h += parrafo(max === 0 ? 'Ninguna confirma en su perfil las condiciones que pediste.' : top.length === ok.length ? `Todas confirman ${max} de ${n} ${n === 1 ? 'condición' : 'condiciones'}.` : `${top.map((y) => '<strong>' + e(y[0].nombre) + '</strong>').join(' y ')} ${top.length === 1 ? 'confirma' : 'confirman'} más condiciones: ${max} de ${n}.`); }
+	// Siguiente paso: abrir la ficha, donde está el contacto. Es el mismo mensaje que envía la tarjeta.
+	h += parrafo(criterio ? criterio[2] : 'El directorio no registra precios ni disponibilidad; pregúntaselo a cada una.');
+	return h + '<div>' + ok.map((x) => pildora('Contacto de ' + String(x.nombre).trim(), 'dame información sobre la empresa ' + String(x.nombre).replace(/\s+/g, ' ').trim() + ' [ID ' + x.id + ']')).join('') + '</div>';
 }

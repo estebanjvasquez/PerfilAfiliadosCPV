@@ -1,14 +1,17 @@
 // TASK-0048 · los 149 casos de control con el modelo REAL y el buscador simulado: comprueba lo que depende del modelo y del compilador (acción,
 // tema, relación y restricciones enviadas al buscador). Las empresas correctas y prohibidas necesitan el directorio real y no se miden aquí.
-// Uso: node intencion.mjs <corrida.json> <casos149.json>
+// Un turno sin traza interna queda «sin medir»: ni bien ni mal. Con la referencia en la misma corrida compara turno a turno; sin ella, no compara.
+// Uso: node intencion.mjs <corrida.json> <casos149.json> [referencia, REF por defecto]
 import fs from 'node:fs';
-const [fr, fc] = process.argv.slice(2), R = JSON.parse(fs.readFileSync(fr)), C = new Map(JSON.parse(fs.readFileSync(fc)).casos.map((c) => [c.id, c])), Q = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const [fr, fc, ref = 'REF'] = process.argv.slice(2), R = JSON.parse(fs.readFileSync(fr)).filter((x) => !x.previo), C = new Map(JSON.parse(fs.readFileSync(fc)).casos.map((c) => [c.id, c])), Q = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const esta = (l, v) => (Array.isArray(l) ? l : l == null ? [] : [l]).some((x) => Q(x) === Q(v) || Q(x).includes(Q(v)) || Q(v).includes(Q(x)));
 const M = { sede_estado: (f, v) => esta(f.sede_estados, v), sede_ciudad: (f, v) => esta(f.sede_ciudades, v), no_sede_estado: (f, v) => esta(f.excluir_sede_estados, v), no_sede_ciudad: (f, v) => esta(f.excluir_sede_ciudades, v), exp_estado: (f, v) => esta(f.experiencia?.estados, v) || esta(f.lugar_cualquiera, v), lugar_cualquiera: (f, v) => esta(f.lugar_cualquiera, v) || esta(f.sede_estados, v) || esta(f.sede_ciudades, v) || esta(f.experiencia?.estados, v), exp_desde: (f, v) => f.experiencia?.desde === v, exp_hasta: (f, v) => f.experiencia?.hasta === v, sector: (f, v) => esta(f.sectores, v), no_sector: (f, v) => esta(f.excluir_sectores, v), exp_texto: (f, v) => v.some((x) => esta(f.experiencia?.textos, x)) };
-const T = {}, malos = {}; let sin = 0;
-for (const x of R) { const t = C.get(x.caso).turnos[x.turno], e = t.espera, m = []; if (t.fallo) continue; if (!x.dentro) { sin++; continue; } const { accion, args = {} } = x.dentro, f = args?.filtros || {};
+const T = {}, malos = {}, sin = {}, fallos = {}, notas = {}, porEmpresas = new Set();
+for (const x of R) { const t = C.get(x.caso).turnos[x.turno], e = t.espera, m = []; if (t.fallo) { fallos[x.v] = (fallos[x.v] || 0) + 1; continue; } if (e.validas || e.prohibidas) porEmpresas.add(x.caso + '#' + x.turno); if (!x.dentro) { (sin[x.v] ??= []).push(`${x.caso}#${x.turno}`); continue; } const { accion, args = {} } = x.dentro, f = args?.filtros || {};
 	if (!x.final) m.push('sin respuesta'); if (e.accion && !e.accion.includes(accion)) m.push(`acción ${accion}, esperada ${e.accion}`);
 	if (accion === 'buscar') { const s = Q(JSON.stringify(args)); if (e.tema && !e.tema.some((w) => s.includes(Q(w)))) m.push('tema ' + e.tema); for (const [k, v] of Object.entries(e.restr || {})) if (M[k] && !M[k](f, v)) m.push(`${k}=${v} · filtros ${JSON.stringify(f).slice(0, 160)}`); }
-	const b = (T[x.v] ??= [0, 0]); b[1]++; b[0] += !m.length; if (m.length) (malos[`${x.caso}#${x.turno}`] ??= { m: x.m })[x.v] = m.join(' | '); }
-for (const v in T) console.log(v, T[v].join('/')); if (sin) console.log('sin detalle interno:', sin);
+	const b = (T[x.v] ??= [0, 0]); b[1]++; b[0] += !m.length; (notas[x.v] ??= new Map()).set([x.caso, x.turno, x.rep, x.corrida || String(x.sid).split('-')[1]].join('|'), !m.length); if (m.length) (malos[`${x.caso}#${x.turno}`] ??= { m: x.m })[x.v] = m.join(' | '); }
+for (const v in T) console.log(v, T[v].join('/'), '· sin medir por falta de traza:', (sin[v] || []).join(' ') || 0, '· con fallo provocado, aparte:', fallos[v] || 0);
+for (const v in T) if (v !== ref) { if (!notas[ref]) { console.log(`${v}: ${ref} no corrió aquí; no hay comparación emparejada`); continue; } const ps = [...notas[v]].filter(([k]) => notas[ref].has(k)), q = (a, b) => ps.filter(([k, n]) => notas[ref].get(k) === a && n === b).map(([k]) => k.split('|').slice(0, 2).join('#')); console.log(`${v} frente a ${ref}, ${ps.length} parejas: ambas bien ${q(true, true).length} · ambas mal ${q(false, false).length} · gana ${q(false, true).join(' ') || 0} · pierde ${q(true, false).join(' ') || 0}`); }
+console.log(`Empresas correctas y prohibidas: sin medir en ${porEmpresas.size} turnos que las fijan; hace falta el directorio real.`);
 for (const [k, x] of Object.entries(malos)) { const { m, ...r } = x; console.log(`\n${k} «${m}»` + Object.entries(r).map(([v, y]) => `\n   ${v}: ${y}`).join('')); }

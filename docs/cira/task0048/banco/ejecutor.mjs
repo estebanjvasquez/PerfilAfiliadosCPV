@@ -12,7 +12,7 @@ const compila = (args, cuerpo, asincrona) => {
 	if (!compiladas.has(k)) compiladas.set(k, new (asincrona ? AsyncFunction : Function)(...args, cuerpo));
 	return compiladas.get(k);
 };
-const ARGS = ['$', '$input', '$json', '$getWorkflowStaticData', '$workflow', '$execution'];
+const ARGS = ['$', '$input', '$json', '$getWorkflowStaticData', '$workflow', '$execution', '$runIndex'];
 
 export class Tabla {
 	constructor() { this.filas = []; }
@@ -37,7 +37,7 @@ export class Flujo {
 	ambito(items, ctx) {
 		const de = (nombre) => { const x = ctx.corridas[nombre]; if (!x) throw new Error(`Node '${nombre}' hasn't been executed`); return { first: () => x[0], all: () => x, item: x[0], last: () => x[x.length - 1] }; };
 		const input = { first: () => items[0], all: () => items, item: items[0], last: () => items[items.length - 1] };
-		return [de, input, items[0] && items[0].json, () => this.estatico, { id: this.wf.id || 'local' }, { id: ctx.id }];
+		return [de, input, items[0] && items[0].json, () => this.estatico, { id: this.wf.id || 'local' }, { id: ctx.id }, (ctx.vueltas?.[ctx.actual] || 1) - 1];
 	}
 	valor(v, items, ctx) {
 		if (typeof v === 'string' && v.startsWith('=')) {
@@ -51,7 +51,7 @@ export class Flujo {
 	}
 	async correr(nombre, items, ctx) {
 		const n = this.nodos.get(nombre), t = Date.now();
-		let salidas;
+		let salidas; (ctx.vueltas ||= {})[nombre] = (ctx.vueltas[nombre] || 0) + 1; ctx.actual = nombre; if (n.executeOnce) items = items.slice(0, 1);
 		try {
 			salidas = await this.nodo(n, items, ctx);
 		} catch (e) {
@@ -74,12 +74,15 @@ export class Flujo {
 		const p = n.parameters, tipo = n.type.replace(/^.*\./, '');
 		if (tipo === 'webhook') return [items];
 		if (tipo === 'code') {
-			const f = compila(ARGS, p.jsCode, true);
+			// Nodos que juntan varios pasos: el banco anota lo que devolvió cada paso, para poder comprobarlo.
+			const f = compila(ARGS, p.jsCode.replace('}, _n = {};', '}, _n = ($execution._pasos = {});'), true), amb = this.ambito(items, ctx);
 			let r;
-			if (p.mode === 'runOnceForEachItem') { r = []; for (const it of items) r.push(await f(...this.ambito([it], ctx))); } else r = await f(...this.ambito(items, ctx));
+			if (p.mode === 'runOnceForEachItem') { r = []; for (const it of items) r.push(await f(...this.ambito([it], ctx))); } else r = await f(...amb);
+			for (const [k, v] of Object.entries(amb[5]._pasos || {})) if (k !== n.name) ctx.corridas[k] = v;
 			r = Array.isArray(r) ? r : r ? [r] : [];
 			return [JSON.parse(JSON.stringify(r.map((x) => (x && x.json !== undefined ? { json: x.json } : { json: x }))))];
 		}
+		if (tipo === 'wait') { await new Promise((ok) => setTimeout(ok, this.s.sinPausas ? 0 : p.amount * 1000)); return [items]; }
 		if (tipo === 'if') {
 			const c = p.conditions.conditions[0], a = this.valor(c.leftValue, items, ctx), b = this.valor(c.rightValue, items, ctx);
 			const ok = c.operator.operation === 'true' ? !!a && a !== 'false' : c.operator.operation === 'equals' ? Number(a) === Number(b) : (() => { throw new Error('operador no simulado ' + c.operator.operation); })();

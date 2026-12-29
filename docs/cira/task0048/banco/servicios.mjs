@@ -2,6 +2,13 @@
 import { buscar, ficha } from './directorio.mjs';
 import { delModelo, delBuscador } from './ejecutor.mjs';
 
+/** Un guion describe la salida completa. Con dos lecturas a la vez, cada una devuelve solo su parte: el lector, lo documental; el intérprete, lo demás y qué dato se pregunta. */
+const porLectura = (c, r) => {
+	if (!r || typeof r !== 'object' || r.choices) return r;
+	const sis = String(c.messages[0].content), { afirmaciones, falta, consultar, ...resto } = r;
+	if (sis.startsWith('LECTOR DOCUMENTAL')) return { ...(afirmaciones ? { afirmaciones } : {}), ...(falta ? { falta } : {}) };
+	return !sis.startsWith('Eres el intérprete') || /- afirmaciones:/.test(sis) || !(afirmaciones || falta || consultar) ? r : { ...resto, consultar: consultar || falta || ['esa información'] };
+};
 /** Registro y votos con las mismas reglas que el Worker de referencia (86d8a46, src/search-feedback.ts). */
 export class Registro {
 	constructor() { this.filas = new Map(); this.votos = []; }
@@ -38,7 +45,7 @@ export function servicios({ modelo, empresas, fuentes = [], registro = new Regis
 	};
 	return {
 		llamadas, registro, tablas, consultas, idEjecucion: () => ++ejecucion,
-		'/v1/chat/completions': async (c) => { llamadas.push({ name: 'modelo', cuerpo: c }); await espera('modelo'); const r = modelo(c); return r && r.choices ? r : delModelo(r); },
+		'/v1/chat/completions': async (c) => { llamadas.push({ name: 'modelo', cuerpo: c }); await espera('modelo'); const r = porLectura(c, modelo(c)); return r && r.choices ? r : delModelo(r); },
 		'/mcp': mcp,
 		'/cira-config/reglas': async () => ({ texto: '', conocimiento: { version: 'sintetica', fuentes } }),
 		// Sin documentos por omisión: «vacío», que no es lo mismo que un fallo.

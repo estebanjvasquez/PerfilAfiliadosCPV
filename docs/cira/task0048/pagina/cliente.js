@@ -2,6 +2,8 @@
 // Funciona en el navegador (window.CiraCliente) y en Node, para probarlo sin navegador. No guarda nada ni conoce ninguna credencial.
 (function (raiz) {
 	"use strict";
+	// Respuestas recibidas por sesión. El servicio contesta antes de guardar: con este número sabe si ya tiene el turno anterior o debe esperar un instante.
+	var recibidas = {};
 	var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
 	/**
@@ -37,7 +39,7 @@
 	async function turno(o) {
 		var pedir = o.fetch || raiz.fetch.bind(raiz), t0 = Date.now(), control = new AbortController();
 		if (o.senal) o.senal.addEventListener("abort", function () { control.abort(); });
-		var enviar = function (url) { return pedir(url, { method: "POST", signal: control.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatInput: o.mensaje, sessionId: o.sesion }) }); };
+		var enviar = function (url) { return pedir(url, { method: "POST", signal: control.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatInput: o.mensaje, sessionId: o.sesion, meta: { turno: recibidas[o.sesion] || 0 } }) }); };
 		var tope = o.silencioMs || 45000, primero = null, ultimo = null;
 		if (o.urlViva && !o.sinPartes && typeof ReadableStream !== "undefined") {
 			var r = await enviar(o.urlViva);
@@ -48,6 +50,7 @@
 					if (e.evento === "final") { ultimo = e; return true; } if (o.alAvance) o.alAvance({ criterios: e.criterios || null, documental: e.documental || null });
 				}, tope, control);
 				if (!ultimo) throw new Error("la respuesta llegó incompleta");
+				recibidas[o.sesion] = (recibidas[o.sesion] || 0) + 1;
 				return { output: ultimo.output, type: ultimo.type, primeroMs: primero, totalMs: Date.now() - t0, modo: "partes" };
 			}
 			if (r.ok || [404, 405, 501].indexOf(r.status) < 0) throw new Error("HTTP " + r.status);
@@ -60,6 +63,7 @@
 			if (!t) throw new Error("la respuesta llegó vacía");
 			var d = JSON.parse(t); if (Array.isArray(d)) d = d[0];
 			if (!d || typeof d.output !== "string") throw new Error("la respuesta llegó incompleta");
+			recibidas[o.sesion] = (recibidas[o.sesion] || 0) + 1;
 			return { output: d.output, type: d.type, primeroMs: Date.now() - t0, totalMs: Date.now() - t0, modo: "completa" };
 		} finally { clearTimeout(reloj); }
 	}

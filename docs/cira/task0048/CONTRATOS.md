@@ -39,14 +39,26 @@ búsqueda, dictamen, texto y sesión.
 
 - El identificador lleva la huella del texto: si el texto cambia, cambia el identificador. Una cita vieja nunca apunta a un texto nuevo.
 - Solo llegan fragmentos de fuentes autorizadas para respuestas, activas, publicadas y vigentes. El filtro está en la consulta, no en el prompt.
+- El modelo no ve ese identificador: ve un índice corto y efímero, `D1`, `D2`…, que solo vale en ese turno (`ref`). «Componer» lo asigna y «Componer 2»
+  continúa la numeración sin reasignar ninguno. También vale el identificador completo y exacto. No hay búsqueda por prefijo ni por sección: un índice
+  desconocido, una versión retirada o un identificador repetido con otro texto se rechaza. Las fichas del panel conservan su identificador.
 - Las fichas manuales del panel llegan con la misma forma (`origen: "panel"`).
 - Si los fragmentos cubren poco la pregunta, llegan también los títulos disponibles (`indice`). Sirven para pedir una consulta; no prueban nada ni se citan.
 
 ## 4. Afirmaciones con respaldo
 
-El modelo entrega `afirmaciones: [["texto", ["id de fragmento"]]]`, `falta: ["qué dato no está"]` y, si lo recibido no basta, `consultar: ["…"]`.
-«Compilar» publica una afirmación solo si cada cita existe en lo entregado, sus cifras están en los fragmentos citados y sus palabras de contenido
-están respaldadas. Lo que no pasa se descarta y se dice que ese dato no está.
+El modelo entrega `afirmaciones: [["texto", ["D1"]]]`, `falta: ["qué dato no está"]` y, si lo recibido no basta, `consultar: ["…"]`.
+«Compilar» decide una sola vez, antes de emitir, y «Avance» y «Final» muestran esa misma decisión en los dos transportes, en los atajos y tras la segunda lectura.
+
+1. **Con sus palabras.** Cada cláusula se prueba con UNA proposición de lo citado (el sujeto omitido se hereda): mismo quién, relación, polaridad, alcance,
+   valor, unidad, fecha y tiempo verbal. Coincidir en palabras no basta. Una operación (suma, diferencia, porcentaje, edad) exige operandos de lo mismo y citados.
+2. **Pasaje literal.** Si no se puede comprobar, se publica entre comillas la oración pertinente de la fuente citada, con su contexto (`literal: true`).
+   En inglés se presenta en inglés y se cita el original en español.
+3. **Falta.** Si lo citado no trae nada pertinente, se descarta solo ese dato y se dice qué falta, sin ocultar lo comprobado.
+
+Si dos fuentes entregadas dan valores distintos de lo mismo, se dicen los dos con su fecha (`cambio: true`). En `falta`, una cantidad que puso el usuario
+se nombra como suya («que mencionas»), nunca como vigente. Resultado: `{afirmaciones: [{texto, refs, fuentes, literal?, cambio?}], falta, descartadas, literales, ingles, …}`;
+`refs` lleva el identificador completo. La comprobación usa reglas y léxico, no un modelo: ante una paráfrasis válida que no reconoce, cita el pasaje.
 
 ## 5. Entrega (`cira-entrega-1`)
 
