@@ -3,7 +3,8 @@
 (function (raiz) {
 	"use strict";
 	// Respuestas recibidas por sesión. El servicio contesta antes de guardar: con este número sabe si ya tiene el turno anterior o debe esperar un instante.
-	var recibidas = {};
+	// Y sesiones que ya preguntaron algo: la primera pregunta de una sesión recién creada no tiene nada guardado que leer.
+	var recibidas = {}, conocidas = {};
 	var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
 	/**
@@ -37,9 +38,10 @@
 	 * pregunta pudo haberse procesado, y repetirla sola haría dos búsquedas. Ahí se informa y la persona decide si reintenta.
 	 */
 	async function turno(o) {
-		var pedir = o.fetch || raiz.fetch.bind(raiz), t0 = Date.now(), control = new AbortController();
+		var pedir = o.fetch || raiz.fetch.bind(raiz), nueva = !conocidas[o.sesion], t0 = Date.now(), control = new AbortController();
 		if (o.senal) o.senal.addEventListener("abort", function () { control.abort(); });
-		var enviar = function (url) { return pedir(url, { method: "POST", signal: control.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatInput: o.mensaje, sessionId: o.sesion, meta: { turno: recibidas[o.sesion] || 0 } }) }); };
+		var enviar = function (url) { return pedir(url, { method: "POST", signal: control.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatInput: o.mensaje, sessionId: o.sesion, meta: { turno: recibidas[o.sesion] || 0, nueva: nueva } }) }); };
+		conocidas[o.sesion] = true;
 		var tope = o.silencioMs || 45000, primero = null, ultimo = null;
 		if (o.urlViva && !o.sinPartes && typeof ReadableStream !== "undefined") {
 			var r = await enviar(o.urlViva);

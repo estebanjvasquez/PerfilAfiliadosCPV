@@ -1,6 +1,6 @@
 // TASK-0048 · abre la página en un Edge/Chrome sin ventana y la usa como una persona: escribe, mira, vota. Y mide lo que esa persona espera:
 // envío → primer contenido útil VISIBLE, y envío → respuesta completa y utilizable (tarjetas, citas, botones y caja de texto libre).
-// Uso para medir: node navegador.mjs <paginas.json> <salida.json> --casos=<casos.json>[,…] [--rep=1] [--conc=1] [--semilla=48] [--solo=…]
+// Uso para medir: node navegador.mjs <paginas.json> <salida.json> --casos=<casos.json>[,…] [--rep=1] [--conc=1] [--semilla=48] [--puerto=5990] [--solo=…]
 //   paginas.json (fuera del repo): { "REF": { "index": "<index.html de CIRA Test>", "url": "<webhook de la copia>", "urlVotos": "…" }, "A": { "archivo": "<página candidata>" } }
 //   Los flujos de prueba tienen que admitir el origen http://127.0.0.1:<puerto>. La salida la leen `comparar.mjs` y `calificar.mjs`.
 //   Precisión comprobada contra un servidor de 700 ms: ~45 ms de más en el centro. La primera conversación de cada navegador puede sumar uno o dos
@@ -42,9 +42,9 @@ const SONDA = `(m, tope) => new Promise((listo) => {
 export const medir = (nav, mensaje, { tope = 60000 } = {}) => nav.js(`(${SONDA})(${JSON.stringify(mensaje)}, ${tope})`);
 /** La página de CIRA Test sin cambios, salvo a dónde pregunta y vota. Se niega a dejar un destino compartido. */
 export function paginaRef(html, { url, urlVotos }) { const antes = [...html.matchAll(/\/webhook\/([\w-]+)/g)].map((m) => m[1]); let h = html.replace(/var WEBHOOK_URL = "[^"]+";/, () => `var WEBHOOK_URL = ${JSON.stringify(url)};`).replace(/var VOTE_URL = [^\n]+/, () => `var VOTE_URL = ${JSON.stringify(urlVotos || url + '-sin-votos')};`).replace(/var DEBUG_URL = "[^"]+";/, 'var DEBUG_URL = "about:blank";'); if (!h.includes(JSON.stringify(url)) || antes.some((a) => h.includes('/webhook/' + a) && !url.includes(a))) throw new Error('la página de referencia conserva un destino compartido'); return h; }
-export async function medirPaginas(paginas, casos, { rep = 1, conc = 1, semilla = 48, aviso = () => {} } = {}) {
+export async function medirPaginas(paginas, casos, { rep = 1, conc = 1, semilla = 48, puerto = 0, aviso = () => {} } = {}) {
 	let s = semilla; const azar = () => { s = (s + 0x6d2b79f5) | 0; let z = Math.imul(s ^ (s >>> 15), 1 | s); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; }, baraja = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-	const htmls = Object.fromEntries(Object.entries(paginas).map(([v, p]) => [v, p.html || (p.archivo ? fs.readFileSync(p.archivo, 'utf8') : paginaRef(fs.readFileSync(p.index, 'utf8'), p))])), srv = http.createServer((q, r) => { const h = htmls[decodeURIComponent(q.url.slice(1))]; r.writeHead(h ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(h || ''); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+	const htmls = Object.fromEntries(Object.entries(paginas).map(([v, p]) => [v, p.html || (p.archivo ? fs.readFileSync(p.archivo, 'utf8') : paginaRef(fs.readFileSync(p.index, 'utf8'), p))])), srv = http.createServer((q, r) => { const h = htmls[decodeURIComponent(q.url.slice(1))]; r.writeHead(h ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(h || ''); }); await new Promise((r) => srv.listen(puerto, '127.0.0.1', r));
 	const marca = Date.now().toString(36), cola = [], res = []; for (let r = 0; r < rep; r++) for (const c of baraja(casos)) for (const v of baraja(Object.keys(paginas))) cola.push({ c, r, v });
 	// Un navegador por conversación simultánea, abiertos todos antes de empezar: arrancar uno mientras otro mide falsea el tiempo. Cada conversación
 	// carga la página de nuevo (otra sesión) y espera medio segundo a que se asiente.
@@ -55,5 +55,5 @@ export async function medirPaginas(paginas, casos, { rep = 1, conc = 1, semilla 
 }
 if (process.argv[1]?.endsWith('navegador.mjs')) {
 	const o = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.join('=')]; })), [fp, salida] = process.argv.slice(2).filter((a) => !a.startsWith('--')); let casos = o.casos.split(',').flatMap((f) => JSON.parse(fs.readFileSync(f)).casos); if (o.solo) casos = casos.filter((c) => o.solo.split(',').includes(c.id));
-	const R = await medirPaginas(JSON.parse(fs.readFileSync(fp)), casos, { rep: Number(o.rep) || 1, conc: Number(o.conc) || 1, semilla: Number(o.semilla ?? 48), aviso: (t) => console.log('sin medir:', t) }); fs.writeFileSync(salida, JSON.stringify(R)); console.log(R.length, 'turnos ·', R.filter((x) => x.error).length, 'con error');
+	const R = await medirPaginas(JSON.parse(fs.readFileSync(fp)), casos, { rep: Number(o.rep) || 1, conc: Number(o.conc) || 1, semilla: Number(o.semilla ?? 48), puerto: Number(o.puerto) || 0, aviso: (t) => console.log('sin medir:', t) }); fs.writeFileSync(salida, JSON.stringify(R)); console.log(R.length, 'turnos ·', R.filter((x) => x.error).length, 'con error');
 }

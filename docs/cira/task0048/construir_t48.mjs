@@ -18,7 +18,7 @@ const js = Object.fromEntries(ref.nodes.filter((n) => n.parameters.jsCode).map((
 const cambia = (n, de, a) => { const t = js[n].split(de).length - 1; if (t !== 1) throw new Error(`${n}: el texto aparece ${t} veces: ${de.slice(0, 70)}`); js[n] = js[n].split(de).join(a); };
 
 // ── Pre ──
-cambia('Pre', 'return { json: { reglas,', R ? "let vivo = false; try { vivo = !!$('Webhook vivo').first(); } catch (e) {}\nreturn { json: { vivo, turno: Number.isSafeInteger(meta.turno) && meta.turno > 0 && meta.turno < 1000 ? meta.turno : 0, reglas," : 'return { json: { vivo: $input.item.json.vivo === true, reglas,');
+cambia('Pre', 'return { json: { reglas,', R ? "let vivo = false; try { vivo = !!$('Webhook vivo').first(); } catch (e) {}\nreturn { json: { vivo, nueva: meta.nueva === true && !meta.turno, turno: Number.isSafeInteger(meta.turno) && meta.turno > 0 && meta.turno < 1000 ? meta.turno : 0, reglas," : 'return { json: { vivo: $input.item.json.vivo === true, reglas,');
 // ── Estado ──
 cambia('Estado', 'delete b.terminos; delete b.cercanos; delete b.exactos;', "delete b.terminos; delete b.cercanos; delete b.exactos;\n\t\tif (b.requisitos) { b.condiciones = b.requisitos.map((r) => (r.modo === 'exclusion' ? 'no ' : '') + r.dicho); delete b.requisitos; delete b.otros; }");
 cambia('Estado', "const textoFuentes = '\\n\\nFUENTES", `const textoFuentes = ${JSON.stringify(R && R.lecturas === 2 ? k('prompt_c.txt').trimEnd() : k('prompt.txt').trimEnd() + (R ? '\n- No escribas intro.' : ''))} + '\\n\\nFUENTES`);
@@ -185,7 +185,8 @@ return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.l
 	const leer = g('Leer estado'); leer.executeOnce = true; leer.parameters.filters.conditions[0].keyValue = "={{ $('Pre').first().json.sessionId }}";
 	g('Log Search').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.registro) }}"; g('Registrar consulta').parameters.jsonBody = "={{ JSON.stringify($('Final').first().json.consulta) }}";
 	g('Enviar avance').parameters.responseBody = '={{ $json.avance }}';
-	nodos.push(nodo('¿Al día?', 'if', 2.2, [340, 60], cond("={{ $runIndex >= 6 || Math.max(0, ...$('Leer estado').all().map((x) => Number((String(x.json.estado || '').match(/\"turnos\":(\\d+)/) || [])[1] || 0))) >= $('Pre').first().json.turno }}")), nodo('Esperar', 'wait', 1.1, [360, 0], { amount: 0.25, unit: 'seconds' }, { webhookId: crypto.randomUUID() }),
+	// La primera pregunta de una sesión recién creada no tiene estado: no se lee (mediana de 0,1 s y hasta 4 s cuando la tabla está ocupada).
+	nodos.push(nodo('¿Sesión nueva?', 'if', 2.2, [260, 60], cond('={{ $json.nueva }}')), nodo('¿Al día?', 'if', 2.2, [340, 60], cond("={{ $runIndex >= 6 || Math.max(0, ...$('Leer estado').all().map((x) => Number((String(x.json.estado || '').match(/\"turnos\":(\\d+)/) || [])[1] || 0))) >= $('Pre').first().json.turno }}")), nodo('Esperar', 'wait', 1.1, [360, 0], { amount: 0.25, unit: 'seconds' }, { webhookId: crypto.randomUUID() }),
 		nodo('¿Documentos?', 'if', 2.2, [720, 200], cond('={{ $json.doc }}')), nodo('¿Avance?', 'if', 2.2, [1100, 60], cond('={{ !!$json.avance }}')), nodo('¿Registrar?', 'if', 2.2, [2700, 520], cond("={{ !!$('Final').first().json.registro }}")), nodo('¿Anotar?', 'if', 2.2, [2700, 640], cond("={{ !!$('Final').first().json.consulta }}")));
 	const doc = (solo) => `const ESFUERZO_DOC = ${JSON.stringify(R.doc)}, SOLO_LECTOR = ${solo}, LECTOR = ${JSON.stringify(k('lector.txt').trimEnd())};\n` + k('componer_dos.js');
 	if (R.lecturas === 2) g('Componer').parameters.jsCode = doc(false);
@@ -197,7 +198,7 @@ return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.l
 	nodos.push(nodo('¿Faltan documentos?', 'if', 2.2, [880, 300], cond("={{ !$('Estado').first().json.doc && /\"tipo\"\\s*:\\s*\"institucional\"|\"(consultar|afirmaciones|falta)\"\\s*:\\s*\\[\\s*[^\\]\\s]/.test(String((($json.choices || [])[0] || { message: {} }).message.content || '')) }}")),
 		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', PREGUNTA, 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: doc(true) }), nodo('¿Leer?', 'if', 2.2, [945, 480], cond('={{ !$json.saltar }}')), dos);
 	const FIN = a('Limpiar estados', '¿Refrescar?', '¿Registrar?', '¿Anotar?');
-	Object.assign(C, { 'Webhook vivo': { main: [a('Pre')] }, 'Leer estado': { main: [a('¿Al día?')] }, '¿Al día?': { main: [a('¿Reglas en memoria?'), a('Esperar')] }, Esperar: { main: [a('Leer estado')] },
+	Object.assign(C, { 'Webhook vivo': { main: [a('Pre')] }, Pre: { main: [a('¿Sesión nueva?')] }, '¿Sesión nueva?': { main: [a('¿Reglas en memoria?'), a('Leer estado')] }, 'Leer estado': { main: [a('¿Al día?')] }, '¿Al día?': { main: [a('¿Reglas en memoria?'), a('Esperar')] }, Esperar: { main: [a('Leer estado')] },
 		'¿Inmediata?': { main: [a('Compilar'), a('¿Documentos?')] }, '¿Documentos?': { main: [a('Buscar conocimiento'), a('Intérprete')] }, Intérprete: { main: [a('¿Faltan documentos?')] }, '¿Faltan documentos?': { main: [a('Buscar conocimiento 2'), a('Compilar')] },
 		'Buscar conocimiento 2': { main: [a('Componer 2')] }, 'Componer 2': { main: [a('¿Leer?')] }, '¿Leer?': { main: [a('Intérprete 2'), a('Compilar')] }, 'Intérprete 2': { main: [a('Compilar')] },
 		Compilar: { main: [a('¿Avance?', '¿Buscar?')] }, '¿Avance?': { main: [a('Enviar avance')] }, 'Call MCP': { main: [a('Final')] }, Final: { main: [a('¿Vivo?')] }, Respond: { main: [a('Guardar estado')] }, 'Responder en vivo': { main: [a('Guardar estado')] }, 'Guardar estado': { main: [FIN] },

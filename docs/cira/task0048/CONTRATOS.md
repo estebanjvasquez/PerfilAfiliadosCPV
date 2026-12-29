@@ -15,6 +15,7 @@ búsqueda, dictamen, texto y sesión.
 - `modo`: `obligatorio`, `preferencia`, `exclusion`, `aclarable`. `origen`: `explicito`, `inferido`.
 - Un texto donde va una lista vale por una lista de uno. Un valor con forma inválida se registra en `validacion` y, si el mensaje del usuario contiene la condición, se recupera de ahí. Un requisito nunca desaparece sin aviso.
 - El calificativo cuenta esté donde esté: en `actividad`, `exacto`, `otros` o solo en el mensaje.
+- El último lugar del que se habló se guarda en la sesión (`lugar_tema`), venga de un documento o de una búsqueda. «Allí», «ahí» o «ese estado» se resuelven con él; si no hay ninguno, CIRA pregunta cuál.
 - Un turno que añade o corrige conserva los requisitos que no menciona. Retirarlos exige que el usuario lo pida.
 
 ## 2. Dictamen por empresa y requisito (`cira-dictamen-1`)
@@ -48,7 +49,8 @@ búsqueda, dictamen, texto y sesión.
 ## 4. Afirmaciones con respaldo
 
 El modelo entrega `afirmaciones: [["texto", ["D1"]]]`, `falta: ["qué dato no está"]` y, si lo recibido no basta, `consultar: ["…"]`.
-«Compilar» decide una sola vez, antes de emitir, y «Avance» y «Final» muestran esa misma decisión en los dos transportes, en los atajos y tras la segunda lectura.
+Con dos lecturas a la vez, el Intérprete entrega la intención y el Lector entrega `afirmaciones` y `falta`; si el Lector falla, la pregunta sobre documentos se contesta
+como «no lo pude comprobar» y la búsqueda de empresas sigue. «Compilar» decide una sola vez, antes de emitir, y «Avance» y «Final» muestran esa misma decisión en los dos transportes, en los atajos y tras la segunda lectura.
 
 1. **Con sus palabras.** Cada cláusula se prueba con UNA proposición de lo citado (el sujeto omitido se hereda): mismo quién, relación, polaridad, alcance,
    valor, unidad, fecha y tiempo verbal. Coincidir en palabras no basta. Una operación (suma, diferencia, porcentaje, edad) exige operandos de lo mismo y citados.
@@ -69,6 +71,8 @@ La entrada JSON no cambia: `{output, type}`. La entrada progresiva envía una l�
 | `avance` | Al compilar, antes del buscador | `criterios`: qué se va a consultar, sin cifras ni nombres de empresas. `documental`: respuesta ya validada con sus citas, si la hay |
 | `final` | Al terminar | El mismo objeto `{output, type}` que la entrada JSON |
 
+La página envía `meta: {turno: n}`, los turnos que ya terminó. Si el estado guardado va por detrás, el flujo espera a que esté escrito antes de interpretar.
+
 Un turno, una búsqueda lógica, un resultado. `final` reemplaza a lo anterior y lo contiene. Nunca se envía el plan del intérprete.
 El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON solo si la progresiva no existe (404, 405 o 501), para no repetir una búsqueda en curso.
 
@@ -78,4 +82,4 @@ El cliente da el turno por terminado al recibir `final`. Usa la entrada JSON sol
 - Un voto exige que la búsqueda exista y sea de la sesión que vota. Si aún no está registrada, la respuesta es «pendiente» y el cliente reintenta con límite; si no llega, muestra el error.
 - Las condiciones viajan con la búsqueda (`comprobar: [{id, textos}]`) y el buscador devuelve por empresa los textos que podrían probarlas (`comprobado`). Decide el dictamen, no el buscador.
 - Si se piden obras con lugar o fecha, la búsqueda lleva `tema_proyecto: [texto]` y el buscador devuelve `mismo_proyecto`: si una misma obra reúne tema, lugar y fecha. Sin ese parámetro el buscador responde como antes.
-- El estado se guarda antes de cerrar la respuesta: el turno siguiente siempre lo encuentra.
+- El estado se guarda justo después de responder y antes de cerrar la conexión. El turno siguiente lo encuentra, o lo espera, gracias a `meta.turno`.
