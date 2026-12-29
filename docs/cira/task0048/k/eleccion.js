@@ -24,7 +24,8 @@ function preguntaPrecio(it, mensaje, st) {
 /** Los identificadores siguen el contrato de «comprobar» del buscador (r1…r99) y no coinciden con los de la búsqueda (r1…r13). */
 function leerEleccion(it, mensaje, st) {
 	const ts = st.tarjetas || []; if (!ts.length || !['ficha', 'ambigua'].includes(it.tipo) || /\[ID \d+\]/.test(mensaje)) return null;
-	const e = it.empresa || {}, m = llanoReq(mensaje), varias = Array.isArray(e.posicion_tarjeta) ? e.posicion_tarjeta : null, familias = FAMILIAS.filter((F) => F.campo !== 'alcance_internacional' && [...m.matchAll(F.re)].length);
+	const e = it.empresa || {}, m = llanoReq(mensaje), porNombre = ts.map((t, i) => (e.nombre && quitaTildes(e.nombre).includes(quitaTildes(t.nombre || '\u0000')) ? i + 1 : 0)).filter(Boolean), varias = Array.isArray(e.posicion_tarjeta) ? e.posicion_tarjeta : porNombre.length > 1 ? porNombre : null, // «Uno y Dos» son dos tarjetas, no un nombre
+		 familias = FAMILIAS.filter((F) => F.campo !== 'alcance_internacional' && [...m.matchAll(F.re)].length);
 	const cual = /^((Y|NO|OK|VOLVI|BUENO|ENTONCES|AND|DE (ES[AO]S|EST[AO]S|ELL[AO]S|L[AO]S)( (DOS|TRES|CUATRO|CINCO))?( EMPRESAS)?) )*(CUAL(ES)?|QUIEN(ES)?|ALGUNA|WHICH)\b/.test(m), de = /^(Y )?(SOLO )?(LA|EL|LAS|LOS) (DE|DEL|QUE)\b/.test(m), esas = /\b(ES[AO]S|EST[AO]S|ELL[AO]S)\b/.test(m);
 	// «La de Cabimas, ¿qué otra cosa vende?»: escoge por la sede y pide el resto de su catálogo.
 	const nombrada = m.match(/^(?:Y |PERO |NO )*(?:LA|EL) (?:DE|QUE (?:ESTA|QUEDA) EN) (.+)$/), sede = nombrada && [...ESTADOS, ...CIUDADES].filter((l) => nombrada[1].startsWith(l)).sort((a, b) => b.length - a.length)[0], catalogo = /\bQUE (MAS|OTR[AO]S? (COSAS?|SERVICIOS?|PRODUCTOS?)|SERVICIOS|PRODUCTOS|OFRECE|VENDE|HACE)\b|\bA QUE SE DEDICA\b/.test(m);

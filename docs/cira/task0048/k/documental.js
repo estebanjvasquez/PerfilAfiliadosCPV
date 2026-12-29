@@ -387,7 +387,7 @@ const RESPALDO = (() => {
 		if (!todas.some((x) => x.vale)) for (let i = 1; i < todas.length; i++) { const [a, b] = [todas[i - 1], todas[i]]; if (a.F === b.F && a.n > 1 && b.n > 1 && C.filter((k) => a.propias.has(k) || b.propias.has(k)).length / C.length >= 0.6 && suj.every((k) => a.propias.has(k) || b.propias.has(k) || esDoc(k))) return [a, b]; }
 		const cand = todas.filter((x) => x.vale), max = Math.max(0, ...cand.map((x) => x.p)), sale = cand.filter((x) => x.p >= max - 0.001).slice(0, 2);
 		// Ninguna oración basta por sí sola: vale la única que más comparte con la frase, si comparte al menos tres palabras con contenido.
-		if (!sale.length) { const con = todas.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n); if (con.length && (con.length === 1 || con[0].n > con[1].n)) sale.push(con[0]); }
+		if (!sale.length) { const con = todas.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n); if (con.length && (con.length === 1 || con[0].n > con[1].n)) sale.push(con[0]); else if (con.length > 1 && con[0].F === con[1].F && Math.abs(con[0].o.i - con[1].o.i) === 1 && !(con[2] && con[2].n === con[0].n)) sale.push(...con.slice(0, 2).sort((x, y) => x.o.i - y.o.i)); } // dos seguidas que comparten lo mismo: las dos
 		// Una cifra de la frase que sí está en lo citado, y en una oración que habla de lo mismo: se muestra también esa oración, tal cual.
 		const valor = (ts) => ts.flatMap((t) => (t.k === 'n' && t.v != null && !t.ops ? [t.v] : t.k === 'd' ? [t.c] : [])), tiene = (x, v) => valor(x.o.ts).includes(v);
 		for (const v of new Set(valor(T))) if (!sale.some((x) => tiene(x, v))) { const con = todas.filter((x) => x.n >= 1 && tiene(x, v)).sort((a, b) => b.n - a.n); if (con.length && (con.length === 1 || con[0].n > con[1].n)) sale.push(con[0]); }
