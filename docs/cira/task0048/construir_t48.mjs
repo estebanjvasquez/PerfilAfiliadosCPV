@@ -1,13 +1,13 @@
 // TASK-0048 · arma el candidato a partir de la exportación VIGENTE de CIRA Test. Solo escribe un archivo local: no publica ni llama a n8n.
-// Uso: node construir_t48.mjs <referencia.json> <salida.json> [--variante=A|B|C|D|E|F|G] [--destinos=destinos.json]
+// Uso: node construir_t48.mjs <referencia.json> <salida.json> [--variante=A|B|C|D|E|F|G|H] [--destinos=destinos.json]
 // La referencia, la salida y los destinos (rutas, tablas, direcciones, credenciales) viven fuera del repositorio.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const aqui = path.dirname(fileURLToPath(import.meta.url)), k = (f) => fs.readFileSync(path.join(aqui, 'k', f), 'utf8').replace(/\r\n/g, '\n');
 const opc = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))), [entrada, salida] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 // A: una lectura. B: segunda lectura si falta algo. Las demás parten del recorrido corto de K2: leen documentos solo si el mensaje da pie, responden antes de
-// guardar y juntan en un nodo lo que iba en serie. C: una lectura en modo rápido. D: dos lecturas a la vez (intención y documentos). E: D sin razonamiento. G: E con razonamiento bajo solo en los mensajes difíciles. F: G con razonamiento bajo también en el lector.
-const RAPIDAS = { F: { lecturas: 2, tier: 'priority', esfuerzo: 'none', cuidado: 'low', doc: 'low' }, G: { lecturas: 2, tier: 'priority', esfuerzo: 'none', cuidado: 'low', doc: 'none' }, C: { lecturas: 1, tier: 'priority', esfuerzo: 'low', doc: 'low' }, D: { lecturas: 2, tier: 'priority', esfuerzo: 'low', doc: 'none' }, E: { lecturas: 2, tier: 'priority', esfuerzo: 'none', doc: 'none' } };
-const VARIANTE = opc.variante || 'A', R = RAPIDAS[VARIANTE] || null; if (!R && !['A', 'B'].includes(VARIANTE)) throw new Error('variante A, B, C, D, E, F o G');
+// guardar y juntan en un nodo lo que iba en serie. C: una lectura en modo rápido. D: dos lecturas a la vez (intención y documentos). E: D sin razonamiento. G: E con razonamiento bajo solo en los mensajes difíciles. F: G con razonamiento bajo también en el lector. H: F con razonamiento bajo en toda búsqueda de empresas; sin razonar solo queda decidir que una pregunta es documental.
+const RAPIDAS = { H: { lecturas: 2, tier: 'priority', esfuerzo: 'none', cuidado: 'low', busca: 'low', doc: 'low' }, F: { lecturas: 2, tier: 'priority', esfuerzo: 'none', cuidado: 'low', doc: 'low' }, G: { lecturas: 2, tier: 'priority', esfuerzo: 'none', cuidado: 'low', doc: 'none' }, C: { lecturas: 1, tier: 'priority', esfuerzo: 'low', doc: 'low' }, D: { lecturas: 2, tier: 'priority', esfuerzo: 'low', doc: 'none' }, E: { lecturas: 2, tier: 'priority', esfuerzo: 'none', doc: 'none' } };
+const VARIANTE = opc.variante || 'A', R = RAPIDAS[VARIANTE] || null; if (!R && !['A', 'B'].includes(VARIANTE)) throw new Error('variante A, B, C, D, E, F, G o H');
 const D = { nombre: `CIRA T48 ${VARIANTE} (aislado)`, ruta: 't48-local', rutaViva: 't48-local-vivo', tabla: 't48-estado-local', buscador: 'https://buscador.invalid', modelo: 'https://modelo.invalid/v1/chat/completions', origenes: 'https://pagina.invalid', credencialBuscador: null, credencialModelo: null, ...(opc.destinos ? JSON.parse(fs.readFileSync(opc.destinos, 'utf8')) : {}) };
 const ref = JSON.parse(fs.readFileSync(entrada, 'utf8')), h = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 16);
 const N = (n) => ref.nodes.find((x) => x.name === n) || (() => { throw new Error('la referencia no tiene el nodo ' + n); })();
@@ -23,7 +23,7 @@ cambia('Pre', 'return { json: { reglas,', R ? "let vivo = false; try { vivo = !!
 cambia('Estado', 'delete b.terminos; delete b.cercanos; delete b.exactos;', "delete b.terminos; delete b.cercanos; delete b.exactos;\n\t\tif (b.requisitos) { b.condiciones = b.requisitos.map((r) => (r.modo === 'exclusion' ? 'no ' : '') + r.dicho); delete b.requisitos; delete b.otros; }");
 cambia('Estado', "const textoFuentes = '\\n\\nFUENTES", `const textoFuentes = ${JSON.stringify(R && R.lecturas === 2 ? k('prompt_c.txt').trimEnd() : k('prompt.txt').trimEnd() + (R ? '\n- No escribas intro.' : ''))} + '\\n\\nFUENTES`);
 cambia('Estado', "!usadas.some((f) => f.ambito === 'afiliacion') &&", "!usadas.some((f) => f.ambito === 'afiliacion') && !(conocimientoAdmin && conocimientoAdmin.web) &&");
-if (R) cambia('Estado', 'return [{ json: { systemPrompt: prompt,', k('compuerta.js') + 'return [{ json: { doc: NECESITA_DOC, ' + (R.cuidado ? `...(CUIDADO ? { esfuerzo: ${JSON.stringify(R.cuidado)} } : {}), ` : '') + 'systemPrompt: prompt,');
+if (R) cambia('Estado', 'return [{ json: { systemPrompt: prompt,', k('compuerta.js') + 'return [{ json: { doc: NECESITA_DOC, ' + (R.cuidado ? `...(${R.busca ? '!NECESITA_DOC || ' : ''}CUIDADO ? { esfuerzo: ${JSON.stringify(R.cuidado)} } : {}), ` : '') + 'systemPrompt: prompt,');
 // La frase de contexto se descarta siempre (no tiene fuente): pedirla solo cuesta tiempo.
 if (R) for (const [de, a] of [[/, intro \(una frase de máximo 130 caracteres[^)]*\)/, ''], [/,\\"intro\\":\\"<frase>\\"/g, ''], [/ \(o intro en busqueda\)/, '']]) { if (!de.test(js.Estado)) throw new Error('Estado: cambió la petición de intro'); js.Estado = js.Estado.replace(de, a); }
 // ── Compilar ──
@@ -81,7 +81,7 @@ if (it.comparar) {
 	const ps = [...new Set(pos)].filter((p) => p >= 1 && p <= ts.length).slice(0, 4);
 	if (ps.length < 2) return pedir(ts.length > 1 ? \`Te mostré \${ts.length} empresas. ¿Cuáles quieres comparar?\` : '¿Qué empresas quieres comparar? Busca primero el servicio o producto y luego dime cuáles comparo.', ts.slice(0, 4).map((t) => t.nombre), S);
 	const comparadas = ps.map((p) => ({ id: ts[p - 1].id, nombre: ts[p - 1].nombre }));
-	const [una, ...resto] = comparadas.map((t) => ({ accion: 'comparar', tool: 'get_empresa', args: { id: t.id, ...((st.busqueda && st.busqueda.requisitos || []).length ? { comprobar: comprobaciones(st.busqueda.requisitos) } : {}) }, queryIntent: 'COMPANY', comparadas }));
+	const [una, ...resto] = comparadas.map((t) => ({ accion: 'comparar', tool: 'get_empresa', args: { id: t.id, ...(comprobaciones(st.busqueda && st.busqueda.requisitos || []).length ? { comprobar: comprobaciones(st.busqueda.requisitos) } : {}) }, queryIntent: 'COMPANY', comparadas }));
 	return [...salida({ ...una, humanSummary: 'comparación', params: {}, voz: vozDelAgente(null), busqueda: st.busqueda || null, intent: it }), ...resto.map((json) => ({ json }))];
 }
 // 3a. Ficha de una empresa.`);
@@ -89,7 +89,7 @@ cambia('Compilar', "(I.actividad || I.lugares.length || I.sector || I.excluir.le
 // Lo que antes se avisaba como «no lo puedo comprobar» ahora lo dictamina «Verificar» empresa por empresa.
 cambia('Compilar', "if (sinComprobar.length) avisos.push(", "if (sinComprobar.length && !(S.requisitos || []).length) avisos.push(");
 // Las condiciones viajan con la búsqueda: el Worker devuelve, por empresa, los textos que podrían probarlas.
-cambia('Compilar', "if (lugarParam) args.lugar = lugarParam;", "if (lugarParam) args.lugar = lugarParam;\nif ((S.requisitos || []).length) args.comprobar = comprobaciones(S.requisitos);");
+cambia('Compilar', "if (lugarParam) args.lugar = lugarParam;", "if (lugarParam) args.lugar = lugarParam;\nconst porComprobar = comprobaciones(S.requisitos || []);\n// Una lista vacía la rechaza el buscador entero.\nif (porComprobar.length) args.comprobar = porComprobar;");
 // ── Verificar ──
 cambia('Verificar', 'const fallar = (tipo, detalle)', "const fragmentosDelTurno = () => { for (const n of ['Componer 2', 'Componer']) try { return $(n).first().json.conocimiento.fragmentos || []; } catch (e) {} return []; };\n" + k('evidencias.js') + k('presentar.js') + '\nconst fallar = (tipo, detalle)');
 cambia('Verificar', 'let matiz = null;', 'let matiz = null;\nlet dictamen = null;');
@@ -190,7 +190,9 @@ return [{ json: { ..._f, registro: _r.length ? _r[0].json : null, consulta: _q.l
 	const doc = (solo) => `const ESFUERZO_DOC = ${JSON.stringify(R.doc)}, SOLO_LECTOR = ${solo}, LECTOR = ${JSON.stringify(k('lector.txt').trimEnd())};\n` + k('componer_dos.js');
 	if (R.lecturas === 2) g('Componer').parameters.jsCode = doc(false);
 	const I = g('Intérprete'); I.parameters.jsonBody = I.parameters.jsonBody.replace('"reasoning_effort":"low"}', `"reasoning_effort":${JSON.stringify(R.esfuerzo)}${R.tier ? ',"service_tier":' + JSON.stringify(R.tier) : ''}}, $json.esfuerzo ? { reasoning_effort: $json.esfuerzo } : {}`); if (!I.parameters.jsonBody.includes('$json.esfuerzo')) throw new Error('el cuerpo del intérprete cambió');
-	const dos = clona(I); Object.assign(dos, { id: crypto.randomUUID(), name: 'Intérprete 2', position: [960, 480] }); dos.parameters.options.timeout = 12000;
+	// Una llamada colgada del proveedor (17,6 s en 1 de unas 900) no deja a nadie esperando: se corta a los 7 s y se repite enseguida, hasta tres intentos.
+	I.parameters.options.timeout = 7000; Object.assign(I, { retryOnFail: true, maxTries: 3, waitBetweenTries: 1 });
+	const dos = clona(I); Object.assign(dos, { id: crypto.randomUUID(), name: 'Intérprete 2', position: [960, 480] });
 	// Se saltó la lectura de documentos y hacía falta: se leen ahora y solo se llama al lector.
 	nodos.push(nodo('¿Faltan documentos?', 'if', 2.2, [880, 300], cond("={{ !$('Estado').first().json.doc && /\"tipo\"\\s*:\\s*\"institucional\"|\"(consultar|afirmaciones|falta)\"\\s*:\\s*\\[\\s*[^\\]\\s]/.test(String((($json.choices || [])[0] || { message: {} }).message.content || '')) }}")),
 		http('Buscar conocimiento 2', [900, 480], '/cira-conocimiento/buscar', PREGUNTA, 2500), nodo('Componer 2', 'code', 2, [930, 480], { jsCode: doc(true) }), nodo('¿Leer?', 'if', 2.2, [945, 480], cond('={{ !$json.saltar }}')), dos);

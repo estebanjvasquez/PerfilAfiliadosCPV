@@ -41,13 +41,16 @@ function leadCorto() {
   return h;
 }
 // «En Zulia» sin precisar busca sede o trabajos: se dice cuántas de cada una en vez de preguntar antes.
-function repartoLugar() {
+function repartoLugar(h) {
   var B = parseNode.busqueda || {}, ls = (B.lugares || []).filter(function (l) { return l.relacion === 'sin_precisar'; }), n = rows.length;
   if (LUGAR || ls.length !== 1 || (B.lugares || []).length !== 1 || !n) return '';
   var P = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/^(EL )?ESTADO /, '').trim(); }, l = P(ls[0].texto);
   var sede = rows.filter(function (r) { return P(r.state_name) === l || P(r.city_name) === l; }).length, donde = txt(ls[0].texto);
   // Una errata o una abreviatura del lugar no permite saber quién tiene allí su sede.
   if (!sede && !rows.some(function (r) { return JSON.stringify(r.experiencias_relacionadas || []).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().indexOf(l) >= 0; })) return '';
+  // Si la frase principal contó menos empresas que la lista, el reparto dice de cuántas habla.
+  var dichas = Number((String(h || '').match(/<strong>(\d+)/) || [])[1] || 0);
+  if (!EN && sede && sede < n && dichas !== n) return ' De las ' + n + ' empresas de la lista, ' + sede + plural(sede, ' tiene', ' tienen') + ' su sede en ' + donde + ' y ' + (n - sede) + plural(n - sede, ' aparece', ' aparecen') + ' por trabajos all&iacute;.';
   if (EN) return sede === n ? '' : ' ' + (sede ? sede + plural(sede, ' is', ' are') + ' based in ' + donde + '; the rest have' : 'They have') + ' work recorded there.';
   return sede === n ? ' ' + plural(n, 'Tiene', 'Todas tienen') + ' su sede en ' + donde + '.' : sede ? ' ' + sede + plural(sede, ' tiene', ' tienen') + ' su sede en ' + donde + ' y ' + plural(n - sede, 'la otra aparece', 'las otras ' + (n - sede) + ' aparecen') + ' por trabajos all&iacute;.' : ' ' + plural(n, 'Tiene', 'Tienen') + ' trabajos en ' + donde + ', no su sede.';
 }
@@ -60,7 +63,7 @@ function leadDictamen(lead) {
     h = EN ? 'I found ' + fuerte(tope + n + plural(n, ' member company', ' member companies')) + ' in the operators sector.' : 'Encontr&eacute; <strong>' + tope + n + ' ' + plural(n, 'afiliada registrada', 'afiliadas registradas') + '</strong> en el sector de operadoras.';
     if (DICT.etiquetas.length && n > 1) h += (EN ? ' ' : n > 1 ? ' De ellas, ' : ' ') + DICT.etiquetas.map(function (e) { return e.n + ' ' + (EN ? plural(e.n, 'lists', 'list') : plural(e.n, 'declara', 'declaran')) + ' &laquo;' + txt(calm(e.nombre, 60)) + '&raquo;'; }).join(EN ? ' and ' : ' y ') + '.';
   } else if (h && parseNode.params && parseNode.params.query && !(LUGAR && LUGAR.rol)) h = leadCorto();
-  if (h) h += repartoLugar();
+  if (h) h += repartoLugar(h);
   // La zona que atiende no consta en ninguna ficha: se dice al mostrar lo más cercano, en vez de detenerse a preguntar.
   var zona = parseNode.intent && parseNode.intent._zona;
   if (zona) h += EN ? ' Profiles do not say which areas they serve, so ask about ' + txt(zona) + '.' : ' Las fichas no dicen qué zonas atiende cada una: confirma con ellas si llegan a ' + txt(zona) + '.';

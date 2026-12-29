@@ -6,7 +6,7 @@ import { servicios, texto, tarjetas, registroDe, Registro } from './servicios.mj
 const [N8N, referencia, carpeta, variante = 'A', pagina] = process.argv.slice(2); if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(N8N)) throw new Error('solo un n8n local');
 const aqui = path.dirname(fileURLToPath(import.meta.url)), tic = (ms) => new Promise((r) => setTimeout(r, ms)), PUERTO = 5998, res = [];
 // ── Modelo y buscador simulados ──
-const base = new Base(SINTETICOS), registro = new Registro(), demora = { modelo: 0, buscador: 0, registro: 0 }, visto = []; let pendientes = 0;
+const base = new Base(SINTETICOS), registro = new Registro(), demora = { modelo: 0, buscador: 0, registro: 0, colgar: 0 }, visto = []; let pendientes = 0;
 const refs = (e, k) => (e.split('\n').find((l) => l.startsWith('- D') && l.includes(SINTETICOS.find((d) => d.id === k).titulo) && /bolet[ií]n/i.test(l)) || '').match(/D\d+/)?.[0];
 const modelo = (c) => { const e = c.messages[1].content, m = (e.match(/MENSAJE: (.*)/) || [, ''])[1];
 	if (/malo/.test(m)) return { choices: [{ message: { content: '{"tipo": "busq' } }] };
@@ -23,7 +23,7 @@ const srv = http.createServer(async (q, r) => {
 	if (q.url === '/pagina') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(fs.readFileSync(path.join(carpeta, 'pagina.html'))); }
 	if (q.url.startsWith('/images/')) { r.statusCode = 404; return r.end(); }
 	let b = ''; for await (const x of q) b += x; const p = new URL(q.url, 'http://x').pathname, c = b ? JSON.parse(b) : null; visto.push({ p, t: Date.now(), auth: !!q.headers.authorization }); pendientes++;
-	try { await tic(p === '/mcp' ? demora.buscador : p === '/v1/chat/completions' ? demora.modelo : p === '/search-log' ? demora.registro : 0); if (p === '/voto') { const [e, o] = votar(c); r.writeHead(e, { 'content-type': 'application/json' }); return r.end(JSON.stringify(o)); } const o = await s[p](c, {}); r.setHeader('content-type', typeof o === 'string' ? 'text/event-stream' : 'application/json'); r.end(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { r.statusCode = e.status || 500; r.end(JSON.stringify({ error: e.message })); } finally { pendientes--; } });
+	try { await tic(p === '/mcp' ? demora.buscador : p === '/v1/chat/completions' ? (demora.colgar-- > 0 ? 9000 : demora.modelo) : p === '/search-log' ? demora.registro : 0); if (p === '/voto') { const [e, o] = votar(c); r.writeHead(e, { 'content-type': 'application/json' }); return r.end(JSON.stringify(o)); } const o = await s[p](c, {}); r.setHeader('content-type', typeof o === 'string' ? 'text/event-stream' : 'application/json'); r.end(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { r.statusCode = e.status || 500; r.end(JSON.stringify({ error: e.message })); } finally { pendientes--; } });
 await new Promise((r) => srv.listen(PUERTO, '127.0.0.1', r));
 // ── n8n: cuenta local, credenciales, tabla y flujo ──
 const f = path.join(carpeta, 'cuenta.json'); let cuenta = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null, galleta = '';
@@ -55,6 +55,7 @@ await caso('corte del cliente tras el avance y repetición', async () => { demor
 await caso('modelo con salida rota: error visible en ambas', async () => { const a = await json('malo', S('g')), b = await viva('malo', S('g')); assert.match(texto(a.r), /problema técnico/); assert.match(b.ev.at(-1).output, /problema técnico/); });
 await caso('documental y su registro aparte', async () => { const n = registro.filas.size; const x = await json('¿Qué beneficios hay?', S('h')); await tic(300); assert.match(x.r.output, /ejemplo\.test\/afiliacion/); assert.equal(registro.filas.size, n); assert.ok(s.consultas.length > 0); });
 await caso('ocho turnos a la vez, sin mezclar sesiones', async () => { const t = Date.now(), xs = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? json : async (...a) => { const v = await viva(...a); return { r: v.ev.at(-1) }; })(i % 3 ? 'válvulas' : 'compresores', S('z' + i)))); xs.forEach((x, i) => assert.match(texto(x.r), i % 3 ? /válvulas/i : /compresores/i)); assert.equal(new Set(xs.map((x) => registroDe(x.r))).size, 8); return { ms: Date.now() - t }; });
+if (!'AB'.includes(variante)) await caso('modelo colgado una vez: se corta y se repite', async () => { demora.colgar = 1; const x = await viva('válvulas', S('cuelga')); assert.ok(tarjetas(x.ev.at(-1)).length > 0); assert.ok(x.ms < 9000, x.ms + ' ms'); assert.equal(x.ev.filter((e) => e.evento === 'final').length, 1); return { ms: x.ms }; });
 if (pagina) {
 	fs.writeFileSync(path.join(carpeta, 'pagina_destinos.json'), JSON.stringify({ url: `${N8N}/webhook/${destinos.ruta}`, urlViva: `${N8N}/webhook/${destinos.rutaViva}`, urlVotos: `http://127.0.0.1:${PUERTO}/voto` }));
 	execFileSync(process.execPath, [path.join(aqui, '../pagina/construir_pagina.mjs'), pagina, path.join(carpeta, 'pagina.html'), path.join(carpeta, 'pagina_destinos.json')], { stdio: 'inherit' });
