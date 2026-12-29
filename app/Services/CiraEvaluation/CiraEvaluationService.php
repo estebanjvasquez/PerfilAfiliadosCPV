@@ -62,9 +62,60 @@ class CiraEvaluationService
             ->first();
     }
 
+    /**
+     * TASK-0047: a panel administrator evaluates without being invited first. Only when a campaign is open and that person
+     * has no invitation in it: a revoked or expired one is an explicit decision and is respected.
+     */
+    public function campaignToJoin(?User $user): ?CiraEvalCampaign
+    {
+        if (! $user instanceof User || ! self::isPanelUser($user)) {
+            return null;
+        }
+        $now = now();
+        $campaign = CiraEvalCampaign::query()->where('status', 'open')
+            ->where(fn ($q) => $q->whereNull('opens_at')->orWhere('opens_at', '<=', $now))
+            ->where(fn ($q) => $q->whereNull('closes_at')->orWhere('closes_at', '>', $now))
+            ->orderByDesc('id')->first();
+        if ($campaign === null || CiraEvalInvitation::query()->where('campaign_id', $campaign->getKey())->where('user_id', $user->getKey())->exists()) {
+            return null;
+        }
+
+        return $campaign;
+    }
+
+    public function canEvaluate(?User $user): bool
+    {
+        return $this->activeInvitation($user) !== null || $this->campaignToJoin($user) !== null;
+    }
+
+    /** Registers the administrator as one more evaluator (own pseudonym), locking the campaign so two tabs add one row. */
+    private function join(User $user): void
+    {
+        DB::connection('pgsql')->transaction(function () use ($user) {
+            $campaign = $this->campaignToJoin($user);
+            if ($campaign === null) {
+                return;
+            }
+            CiraEvalCampaign::query()->whereKey($campaign->getKey())->lockForUpdate()->first();
+            if (CiraEvalInvitation::query()->where('campaign_id', $campaign->getKey())->where('user_id', $user->getKey())->exists()) {
+                return;
+            }
+            (new CiraEvalInvitation())->forceFill([
+                'campaign_id' => $campaign->getKey(),
+                'user_id' => $user->getKey(),
+                'pseudonym' => self::nextPseudonym($campaign),
+                'invited_by' => $user->getKey(),
+            ])->save();
+        });
+    }
+
     public function requireInvitation(?User $user): CiraEvalInvitation
     {
         $invitation = $this->activeInvitation($user);
+        if ($invitation === null && $user instanceof User && $this->campaignToJoin($user) !== null) {
+            $this->join($user);
+            $invitation = $this->activeInvitation($user);
+        }
         if ($invitation === null) {
             throw new AuthorizationException('No tiene una invitación vigente a una campaña de evaluación de CIRA.');
         }

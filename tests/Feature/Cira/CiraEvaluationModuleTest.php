@@ -194,9 +194,45 @@ class CiraEvaluationModuleTest extends TestCase
             $this->actingAs($this->outsider)->get($u)->assertForbidden();
             $this->actingAs($this->admin)->get($u)->assertOk();
         }
-        // The panel role is not an evaluator unless invited; it may read the guide.
-        $this->actingAs($this->admin)->get(CiraEvaluationHomePage::getUrl())->assertForbidden();
+        // TASK-0047: the panel role evaluates without being invited; it may read the guide.
         $this->actingAs($this->admin)->get(CiraEvaluationGuidePage::getUrl())->assertOk();
+        $this->actingAs($this->admin)->get(CiraEvaluationHomePage::getUrl())->assertOk();
+    }
+
+    /** TASK-0047: the owner got a 403 from «Evaluar esta búsqueda» because no administrator was invited. */
+    #[Test]
+    public function an_administrator_evaluates_a_search_without_a_previous_invitation(): void
+    {
+        $id = 1_798_500_000_000_123; // CIRA Test gives long ids to its searches
+        $sid = 'test-'.Str::uuid();
+        $this->searchLog($sid, 'ZZZT47 operadoras internacionales', array_slice($this->companies, 0, 2), ['id' => $id]);
+        $query = ['log' => $id, 'sid' => $sid];
+
+        $this->actingAs($this->admin)->get(CiraEvaluationFormPage::getUrl($query))->assertOk()->assertSee('ZZZT47 operadoras internacionales');
+        $this->form($this->admin, $query)
+            ->set('data.test_code', 'CPV-02')->set('data.rating', 'parcial')->set('data.comment', 'ZZZT47 operador privado es una operadora')
+            ->call('submit')->assertHasNoErrors();
+
+        $mine = CiraEvalInvitation::query()->where('user_id', $this->admin->id)->get();
+        $this->assertCount(1, $mine, 'one invitation, however many times the page is opened');
+        $this->assertSame('E-03', $mine[0]->pseudonym);
+        $row = CiraEvaluation::query()->where('invitation_id', $mine[0]->id)->sole();
+        $this->assertSame([$id, 'enviada', 'ZZZT47 operador privado es una operadora'], [(int) $row->search_log_id, $row->status, $row->comment]);
+    }
+
+    #[Test]
+    public function an_administrator_is_refused_when_revoked_or_without_an_open_campaign_and_others_never_join(): void
+    {
+        $url = CiraEvaluationFormPage::getUrl();
+        $this->actingAs($this->outsider)->get($url)->assertForbidden();
+        $this->assertSame(2, CiraEvalInvitation::query()->where('campaign_id', $this->campaign->id)->count());
+
+        $own = $this->invite($this->campaign, $this->admin, 'E-09', ['revoked_at' => now()]);
+        $this->actingAs($this->admin)->get($url)->assertForbidden();
+        $own->delete();
+        $this->campaign->forceFill(['status' => 'closed'])->save();
+        $this->actingAs($this->admin)->get($url)->assertForbidden();
+        $this->assertSame(0, CiraEvalInvitation::query()->where('user_id', $this->admin->id)->count());
     }
 
     #[Test]
