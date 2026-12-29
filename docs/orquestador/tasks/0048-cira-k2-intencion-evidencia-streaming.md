@@ -2,14 +2,24 @@
 
 | Campo | Registro |
 |---|---|
-| Estado | **READY_FOR_REVIEW** · 2026-12-29 · SIN DESPLIEGUE. Candidato y conector probados en aislamiento, también con el modelo real en copias temporales autorizadas por el propietario y ya borradas. Quedan la comparación a ciegas, la regresión con el directorio real y el objetivo de tiempo, que no se cumple. Entrega en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
+| Estado | **CORRECTIONS_REQUIRED** · 2026-12-29 · R1 · Sin despliegue |
+| Entrega revisada | **READY_FOR_REVIEW** · 2026-12-29 · SIN DESPLIEGUE. Candidato y conector probados en aislamiento, también con el modelo real en copias temporales autorizadas por el propietario y ya borradas. Quedan la comparación a ciegas, la regresión con el directorio real y el objetivo de tiempo, que no se cumple. Entrega en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
 | Fuente | [Issue #2, comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Encargo de Esteban al orquestador en el chat del 29 de diciembre |
 | Ampliación obligatoria | [Adenda de Esteban del 29/12/2026 · Issue #2, comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Leer también los apartados A–E al final de este archivo. Aplican a toda consulta y a la incorporación automática de la web oficial |
 | Coordinación | El orquestador coordina desarrollo, evidencias y revisión en Issue #2. Referenciar TASK-0048 en cada hito. El propietario conserva las decisiones de autorización |
 | Relación | Continúa TASK-0047 tras la evaluación del propietario en CIRA Test. Conserva los objetivos y resultados previos de K y K2 |
 | Base de asignación | `fix/sec-01-r4-01-role-editor-preserve` en `a3bf7de`. Revisar el estado vigente al asumir la tarea |
 | Corrección obligatoria tras TASK-0047 | [Issue #2 · comentario 8181429392](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8181429392). Leer F–J antes de ejecutar. Sustituyen las referencias históricas de §2–3 y precisan los controles de integración y regresión |
-| Siguiente paso | Revisión del orquestador. Después, decisiones del propietario en [RESULTADOS](../../cira/task0048/RESULTADOS.md#autorizaciones-necesarias) |
+| Revisión del 29/12/2026 | [Informe de desarrollo](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8187656238) y [veredicto R1 en Issue #2](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8189108573). Correcciones obligatorias de respaldo documental, latencia y evaluación |
+| Siguiente paso | Desarrollo debe reproducir y corregir R1.1 en A y B antes de emitir contenido. Medir R1.2 y repetir R1.3 sobre las versiones finales en aislamiento. Sin despliegue ni permisos nuevos |
+
+### Revisión R1 del 29/12/2026
+
+Se revisó `f925315` con handoff `5e034db`, Laravel `a5bcc47` y Worker `05d299a`. Sigue vigente el alcance de los apartados 1–8 y A–J. Mantener A como candidata provisional. Aplicar las pruebas y condiciones completas del [veredicto R1](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8189108573).
+
+- **R1.1 bloqueante.** Las 101 pruebas del candidato y las 17 del cliente pasaron en la revisión. Cuatro nuevos casos sintéticos reprodujeron en ambas variantes y en JSON, avance y final una negación invertida, un importe atribuido a otro curso, una afirmación en inglés sin respaldo y la sustitución de un identificador de versión inexistente. Validar hechos e identificadores exactos antes del primer evento. Mantener controles positivos.
+- **R1.2.** En el lote final de A, la mediana de los 27 turnos de búsqueda fue de 4,90 s al avance o final y de 6,38 s al final. Medir por recorrido y distinguir el evento recibido del contenido útil visible. Conservar streaming y consistencia de estado y votos.
+- **R1.3.** Corregir los casos pendientes y el evaluador. Repetir la cadena completa de ingesta y las regresiones sobre la versión final. Mantener aparte lo pendiente de permisos, la evaluación humana ciega y la verificación con el directorio real.
 
 ## Especificación del encargo
 
