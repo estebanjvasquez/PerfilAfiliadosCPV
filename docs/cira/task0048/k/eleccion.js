@@ -11,11 +11,25 @@ function sobreLaElegida(it, mensaje, st) {
 	const m = llanoReq(mensaje); if (it.tipo !== 'ambigua' || !st.elegida || !(st.tarjetas || []).length || m.split(' ').length > 10 || /\b(CUAL(ES)? DE|ELL[AO]S|ES[AO]S|EST[AO]S|OTR[AO]S?|EMPRESAS|QUIEN(ES)?)\b/.test(m)) return false;
 	return /\b(DONDE|CIUDAD|ESTADO|SEDE|QUEDA|UBICAD[AO]|DIRECCION|TELEFONO|CORREO|CONTACT[A-Z]*|RIF|WHERE|PHONE|EMAIL|ADDRESS)\b/.test(m);
 }
+/** «¿Y la que las repara dónde queda?», con una sola tarjeta que no era esa: pide otra de las de antes. Se busca quién lo hace, sin el lugar. */
+function pideOtraQueHace(it, mensaje, st) {
+	const m = llanoReq(mensaje), B = st.busqueda; if (!B || !B.actividad || (st.tarjetas || []).length !== 1 || !((st.mostrados || []).length > 1 || (B.lugares || []).length) || !['ficha', 'ambigua'].includes(it.tipo) || m.split(' ').length > 10) return null;
+	const q = m.match(/\b(?:LA|EL|LAS|LOS|ALGUNA|ALGUNO) QUE (?:L[AEO]S? )?([A-Z]+)/); if (!q) return null;
+	const k = Object.keys(ACCIONES).find((a) => [...q[1].matchAll(ACCIONES[a])].length); return k && B.relacion !== k ? k : null;
+}
+/** Los identificadores siguen el contrato de «comprobar» del buscador (r1…r99) y no coinciden con los de la búsqueda (r1…r13). */
 function leerEleccion(it, mensaje, st) {
 	const ts = st.tarjetas || []; if (!ts.length || !['ficha', 'ambigua'].includes(it.tipo) || /\[ID \d+\]/.test(mensaje)) return null;
 	const e = it.empresa || {}, m = llanoReq(mensaje), varias = Array.isArray(e.posicion_tarjeta) ? e.posicion_tarjeta : null, familias = FAMILIAS.filter((F) => F.campo !== 'alcance_internacional' && [...m.matchAll(F.re)].length);
 	const cual = /^((Y|NO|OK|VOLVI|BUENO|ENTONCES|AND|DE (ES[AO]S|EST[AO]S|ELL[AO]S|L[AO]S)( (DOS|TRES|CUATRO|CINCO))?( EMPRESAS)?) )*(CUAL(ES)?|QUIEN(ES)?|ALGUNA|WHICH)\b/.test(m), de = /^(Y )?(SOLO )?(LA|EL|LAS|LOS) (DE|DEL|QUE)\b/.test(m), esas = /\b(ES[AO]S|EST[AO]S|ELL[AO]S)\b/.test(m);
-	if (NO_ELIGE.test(m) || !(it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || de && m.split(' ').length <= 6))) return null;
+	// «La de Cabimas, ¿qué otra cosa vende?»: escoge por la sede y pide el resto de su catálogo.
+	const nombrada = m.match(/^(?:Y |PERO |NO )*(?:LA|EL) (?:DE|QUE (?:ESTA|QUEDA) EN) (.+)$/), sede = nombrada && [...ESTADOS, ...CIUDADES].filter((l) => nombrada[1].startsWith(l)).sort((a, b) => b.length - a.length)[0], catalogo = /\bQUE (MAS|OTR[AO]S? (COSAS?|SERVICIOS?|PRODUCTOS?)|SERVICIOS|PRODUCTOS|OFRECE|VENDE|HACE)\b|\bA QUE SE DEDICA\b/.test(m);
+	if (sede && catalogo && ts.length > 1) return { partes: [{ id: 'r81', pruebas: [], lugar: sede, obra: false, conObjeto: false }], requisitos: [], catalogo: true, pos: ts.slice(0, 8).map((_, i) => i + 1) };
+	// «¿Cuál tiene el trabajo más reciente?»: lo dicen las fechas de sus trabajos.
+	if (ts.length > 1 && /\b(MAS (RECIENTES?|NUEV[AO]S?)|ULTIM[AO]S? (TRABAJOS?|PROYECTOS?|OBRAS?)|MOST RECENT|LATEST)\b/.test(m) && /\b(TRABAJ|PROYECT|OBRA|EXPERIENCI|CONTRAT|WORK|PROJECT|JOB)/.test(m)) return { partes: [], requisitos: [], reciente: true, pos: varias || (Array.isArray(it.comparar) ? it.comparar : ts.slice(0, 8).map((_, i) => i + 1)) };
+	// «¿Esa tiene contrato vigente?»: una condición sobre la empresa abierta; repetir la ficha no la contesta.
+	const sola = !cual && Number.isInteger(e.posicion_tarjeta) && familias.length && /[?¿]/.test(mensaje) && m.split(' ').length <= 12 ? [e.posicion_tarjeta] : null;
+	if (!sola && NO_ELIGE.test(m) || !(sola || it.comparar && (cual || de || familias.length) || varias && (cual || esas || familias.length) || it.tipo === 'ambigua' && ts.length > 1 && (cual && esas || de && m.split(' ').length <= 6))) return null;
 	const objeto = quitaTildes((st.busqueda || {}).actividad || '').split(/[^A-Z0-9]+/).filter((w) => w.length > 3).map((w) => w.replace(/(ES|S)$/, ''));
 	const partes = m.split(/ (?:Y|AND) (?=(?:CUAL|QUIEN|WHICH))/).map((p, i) => {
 		let resto = p.replace(/\b(HECHO|HECHAS?|OBRAS?|TRABAJ(OS?|AD[AO]S?)|PROYECTOS?|EJECUTAD[AO]S?|REALIZAD[AO]S?|EXPERIENCIAS?|HAN|HA)\b/g, ' '), accion = false; const pruebas = [], obra = resto !== p;
@@ -24,10 +38,10 @@ function leerEleccion(it, mensaje, st) {
 		const lugar = [...ESTADOS, ...CIUDADES].filter((l) => new RegExp(`\\b${l}\\b`).test(resto)).sort((a, b) => b.length - a.length)[0] || null; if (lugar) resto = resto.replace(lugar, ' ');
 		const propias = pruebas.length;
 		for (const w of resto.split(/[^A-Z0-9]+/)) if (w.length > 2 && !RELLENO.test(w) && !objeto.some((o) => w.startsWith(o))) pruebas.push(w.replace(/(ES|S)$/, '').slice(0, 7));
-		return { id: 'e' + (i + 1), pruebas, lugar, obra, conObjeto: accion && pruebas.length === propias };
+		return { id: 'r' + (81 + i), pruebas, lugar, obra, conObjeto: accion && pruebas.length === propias };
 	}).filter((p) => p.pruebas.length || p.lugar);
-	const requisitos = familias.map((F, i) => { const d = [...m.matchAll(F.re)][0], v = d.slice(1).find(Boolean) || d[0].trim(); return { id: 'q' + (i + 1), campo: F.campo, valores: [F.valor(v)], dicho: v.toLowerCase(), modo: 'obligatorio', estricto: false }; });
+	const requisitos = familias.map((F, i) => { const d = [...m.matchAll(F.re)][0], v = d.slice(1).find(Boolean) || d[0].trim(); return { id: 'r' + (61 + i), campo: F.campo, valores: [F.valor(v)], dicho: v.toLowerCase(), modo: 'obligatorio', estricto: false }; });
 	if (!partes.length && !requisitos.length) return null;
-	const pos = varias || (Array.isArray(it.comparar) ? it.comparar : ts.slice(0, 8).map((_, i) => i + 1));
+	const pos = sola || varias || (Array.isArray(it.comparar) ? it.comparar : ts.slice(0, 8).map((_, i) => i + 1));
 	return { partes, requisitos, pos };
 }

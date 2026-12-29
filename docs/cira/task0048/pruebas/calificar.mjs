@@ -9,7 +9,7 @@ const nombre = new Map(DIRECTORIO.map((e) => [e.id, e.nombre])), url = new Map(S
 export const visible = (h) => String(h ?? '').replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<\/(p|div|li|tr|h\d)>/g, ' ¶ ').replace(/<[^>]+>/g, ' ').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ').replace(/\s+/g, ' ').trim();
 export const tarjetas = (h) => [...new Set([...String(h ?? '').matchAll(/\[ID (\d+)\]/g)].map((m) => Number(m[1])))];
 // Decir que un dato no está: la negación o la reserva y el dato, en la misma oración.
-const RESERVA = /no (?:lo |la |se )?(?:encuentr|encontr|teng|tienen|puedo|pude|figura|aparece|consta|indica|especific|declara|est[áa])|sin confirmar|conf[ií]rma|no hay (?:dato|informaci)|can(?:'|no)t|don't have|could not|not (?:find|found|listed)/i;
+const RESERVA = /no (?:lo |la |se )?(?:encuentr|encontr|teng|tienen|puedo|pude|figura|aparece|consta|indica|especific|declara|traen?|est[áa])|sin confirmar|conf[ií]rma|no hay (?:dato|informaci)|can(?:'|no)t|don't have|could not|not (?:find|found|listed)/i;
 // ── Reserva independiente (formato en su FORMATO.md): se califica con sus propios campos. `--datos=carpeta` da las direcciones de sus documentos. ──
 const DATOS = (process.argv.find((a) => a.startsWith('--datos=')) || '').slice(8), URLR = new Map(DATOS ? JSON.parse(fs.readFileSync(path.join(DATOS, 'documentos_reserva.json'))).documentos.map((d) => [d.id, d.url]) : []), PREVIAS = new Map();
 // «¿Cuál de esas sale más barata?» no fija empresas: nombrar las que el diálogo ya esperaba no es traer empresas ajenas (`_antes`).

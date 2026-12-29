@@ -40,6 +40,8 @@ export function servicios({ modelo, empresas, fuentes = [], registro = new Regis
 		llamadas.push(c.params); await espera('buscador');
 		const { name, arguments: a } = c.params;
 		const r = name === 'get_empresa' ? ficha(a, empresas) : buscar(a, empresas);
+		// El mismo contrato que valida el buscador real (COMPROBAR_SCHEMA): fuera de él, la llamada falla.
+		if (a.comprobar && !(a.comprobar.length <= 12 && a.comprobar.every((c) => /^r\d{1,2}$/.test(c.id) && c.textos.length >= 1 && c.textos.length <= 8 && c.textos.every((t) => t.trim().length >= 2 && t.length <= 80)))) throw new Error('comprobar fuera de contrato: ' + JSON.stringify(a.comprobar).slice(0, 200));
 		if (a.comprobar) for (const x of r.resultados || (r.id ? [r] : [])) x.comprobado = comprobar(a.comprobar, empresas.find((e) => String(e.id) === String(x.id)));
 		return delBuscador(r);
 	};

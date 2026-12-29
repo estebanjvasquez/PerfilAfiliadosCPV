@@ -422,6 +422,21 @@ function decirFalta(xs) {
 		return x;
 	}).filter((x, i, l) => l.indexOf(x) === i).slice(0, 4);
 }
+/** «¿Cuántos visitantes más tuvo?», «¿cuánto sería el año?»: la frase no está escrita en ninguna parte, pero su cifra sale de las citadas. Se publica la
+ *  operación con sus números, no la frase. Solo si la pregunta pide esa operación y hay una única forma de llegar a la cifra. */
+function cuentaDe(cuerpo, ps) {
+	const R = RESPALDO, ns = (t) => R.leer(t).filter((x) => x.k === 'n'), P = R.llano(pre.chatInput), C = R.llano(cuerpo), fuente = ps.flatMap((x) => x.o.ks.filter((t) => t.k === 'n').map((t) => ({ t, x }))), hay = new Set(fuente.map((y) => y.t.v)), enP = new Set(ns(pre.chatInput).map((t) => t.v));
+	const nuevas = [...new Map(ns(cuerpo).filter((t) => !hay.has(t.v) && !enP.has(t.v)).map((t) => [t.v, t])).values()]; if (nuevas.length !== 1 || !(nuevas[0].v > 0)) return null;
+	const N = nuevas[0], pct = (y) => /^ ?(%|POR CIENTO|PERCENT)/.test(R.llano(y.x.o.o).slice(R.llano(y.x.o.o).indexOf(R.llano(y.t.raw)) + String(y.t.raw).length)) || /%/.test(y.t.raw) || y.t.u === '%', q = fuente.filter((y) => !pct(y)), p = fuente.filter(pct), u = (y) => y.t.u || '', salen = [], igual = (a, b) => Math.abs(a - b) < 0.005, cifra = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+	const pon = (op, de) => { if (!salen.some((s) => s.op === op)) salen.push({ op, de }); };
+	for (const a of q) for (const b of q) if (a !== b && u(a) === u(b)) {
+		if (a.t.v > b.t.v && igual(a.t.v - b.t.v, N.v) && /\b(MAS|MENOS|DIFERENCIA|CRECI|AUMENT|SUBI|BAJ|DISMINUY|MORE|FEWER|LESS|DIFFERENCE)/.test(P + ' ' + C)) pon(`${cifra(a.t.v)} − ${cifra(b.t.v)}`, [a, b]);
+		if (a.t.v >= b.t.v && igual(a.t.v + b.t.v, N.v) && /\b(TOTAL|CONTANDO|SUM|INCLUY|JUNT[AO]S|ADEMAS|MAS EL|MAS LA|ALTOGETHER|INCLUDING)/.test(P)) pon(`${cifra(a.t.v)} + ${cifra(b.t.v)}`, [a, b]);
+	}
+	for (const a of q) { if (igual(a.t.v * 12, N.v) && /\b(ANO|ANUAL|DOCE MESES|12 MESES|YEAR)/.test(P) && /\b(MENSUAL|MES|MONTHLY)/.test(R.llano(a.x.o.o))) pon(`${cifra(a.t.v)} × 12`, [a]); for (const b of p) if (b.t.v > 0 && b.t.v < 100 && igual(a.t.v * (1 - b.t.v / 100), N.v) && /\b(DESCUENTO|REBAJA|DISCOUNT)/.test(R.llano(b.x.o.o))) pon(`${cifra(a.t.v)} − ${cifra(b.t.v)} %`, [a, b]); }
+	if (salen.length !== 1) return null; const { op, de } = salen[0], a = de[0], frase = String(a.x.o.o), sitio = frase.toLowerCase().indexOf(String(a.t.raw).toLowerCase().trim()), tras = frase.slice(Math.max(0, sitio)).match(/^[\d.,]*\d\s+(\p{L}{4,})/u), unidad = tras && !/^(más|menos|para|como|cada|entre)$/i.test(tras[1]) ? tras[1] : '';
+	return { texto: (EN_INGLES ? 'With those figures: ' : 'Con esas cifras: ') + op + ' = ' + cifra(N.v) + (unidad ? ' ' + unidad : '') + '.', fs: [...new Set(de.map((y) => y.x.F.f))] };
+}
 function documental(it) {
 	const R = RESPALDO, dePanel = (p) => FRAG.get(String(p)) && FRAG.get(String(p)).panel, puntos = textos(it.puntos).map(String).filter((p) => FRAG.get(p)), web = puntos.filter((p) => !dePanel(p));
 	// En una pregunta mixta el intérprete puede contestar con respuesta + puntos en vez de afirmaciones: vale igual. Con puntos de la web o del
@@ -433,7 +448,7 @@ function documental(it) {
 	// Sin puntos, un texto de orientación solo conversa: lo que afirme de la Cámara o de sus documentos necesita cita.
 	if (libre && !puntos.length && it.tipo === 'orientacion') { const deja = String(it.respuesta).split(/(?<=[.!?])\s+/).filter((o) => propia(o) || /^¿/.test(o) || !/\b(c[áa]mara|gu[íi]a|afiliaci[óo]n|cuota|cursos?|foro|feria|cap[íi]tulos?|junta directiva|requisitos?|beneficios?)\b/i.test(o)); if (deja.length < String(it.respuesta).split(/(?<=[.!?])\s+/).length) { validacion.corregidos.push('orientación con datos sin cita'); it.respuesta = deja.join(' ') || null; } }
 	const pares = [...(Array.isArray(it.afirmaciones) ? it.afirmaciones : []), ...sueltas].map((x) => (Array.isArray(x) ? { texto: x[0], refs: x.length > 2 ? x.slice(1).flat() : x[1] } : x && typeof x === 'object' ? { texto: x.texto, refs: x.refs || x.fuentes } : null)).filter((x) => x && typeof x.texto === 'string');
-	const buenas = [], malas = [], citas = [], pon = (o) => { const fs = o.fs; delete o.fs; buenas.push({ ...o, refs: fs.map((f) => String(f.id)), fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) })) }); };
+	const cuentas = [], buenas = [], malas = [], citas = [], pon = (o) => { const fs = o.fs; delete o.fs; buenas.push({ ...o, refs: fs.map((f) => String(f.id)), fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) })) }); };
 	let previo = null;
 	for (const p of pares.slice(0, 12)) {
 		let texto = p.texto.replace(/https?:\/\/\S+/g, '').replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim();
@@ -452,6 +467,7 @@ function documental(it) {
 		if (pi) { previo = pi.suj || previo; pon({ texto: sinInciso, fs: [...pi] }); continue; }
 		const ps = R.pasajes(cuerpo, fs); if (!ps.length) { malas.push('sin respaldo en lo citado'); continue; }
 		validacion.corregidos.push('frase no comprobable: se cita la fuente'); for (const x of ps) if (!citas.some((c) => c.o === x.o)) { citas.push(x); buenas.push({ cita: x }); }
+		const cuenta = cuentaDe(cuerpo, ps); if (cuenta && !cuentas.some((c) => c.texto === cuenta.texto)) cuentas.push({ ...cuenta, literal: true });
 	}
 	// Pasajes literales: juntos si son de la misma fuente, en su orden, y sin repetir lo que ya se dijo con otras palabras de esa oración.
 	const hechas = new Set(), salida = [];
@@ -462,6 +478,7 @@ function documental(it) {
 		const vencida = os.some((o) => o.ts.some((t) => t.k === 'd' && /^[FR]\d/.test(t.c) && t.c.slice(1, 11) < HOY) && /\b(será|serán|abrirá|comenzará|iniciará|empezará|habrá)\b/i.test(o.o));
 		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) }], oraciones: os });
 	}
+	for (const c of cuentas) salida.push({ literal: true, cuenta: true, texto: c.texto, refs: c.fs.map((f) => String(f.id)), fuentes: c.fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null })), oraciones: [] });
 	// «También recomienda X», sin sujeto, junto a la oración completa que ya dice X.
 	const pal = (t) => (plano(t).match(/[A-Z0-9Ñ]{4,}/g) || []).filter((w) => !/^(TAMBIEN|ADEMAS|ASIMISMO|LUEGO|DESPUES)$/.test(w)), dicha = (t, o) => { const en = new Set(pal(o)), ws = pal(t); return ws.length > 1 && ws.every((w) => en.has(w)); };
 	const finales = salida.filter((b) => b.literal || !salida.some((c) => c.literal && b.refs.length === 1 && c.refs[0] === b.refs[0] && c.oraciones.some((o) => R.comprueba(b.texto, [{ ...FRAG.get(b.refs[0]), texto: o.o }], null) || dicha(b.texto, o.o)))).filter((b, i, l) => l.findIndex((c) => c.texto === b.texto) === i);
@@ -472,7 +489,9 @@ function documental(it) {
 		const a = x.G.f, b = y.G.f, cuando = (f) => (f.publicado ? (EN_INGLES ? ` (published ${f.publicado})` : ` (publicado el ${dia(f.publicado)})`) : ''), ref = (f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null }), va = n ? x.ns[0].raw : `«${x.o.o}»`, vb = n ? y.ns[0].raw : `«${y.o.o}»`;
 		finales.push({ literal: true, cambio: true, texto: EN_INGLES ? `The sources differ: “${a.titulo}”${cuando(a)} says ${va}; “${b.titulo}”${cuando(b)} says ${vb}.` : a.publicado && b.publicado && a.publicado !== b.publicado ? `El dato cambió: «${a.titulo}»${cuando(a)} indicaba ${va}; «${b.titulo}»${cuando(b)}, más reciente, indica ${vb}.` : `Las fuentes no coinciden: «${a.titulo}» indica ${va} y «${b.titulo}» indica ${vb}.`, refs: [String(a.id), String(b.id)], fuentes: [ref(a), ref(b)] });
 	}
-	const falta = decirFalta(it.falta), pidio = pares.length > 0 || falta.length > 0;
+	// Lo que solo sabe quien pregunta no falta en las fuentes.
+	const suyo = textos(it.falta).filter((x) => /\b(tu|tus|su|your) (empresa|compa[ñn][íi]a|negocio|company|business)\b|^si te (conviene|interesa)\b|^(whether|if) (it )?(suits|you)\b/i.test(x)), deFuentes = textos(it.falta).filter((x) => !suyo.includes(x));
+	const falta = decirFalta(deFuentes.length || finales.length ? deFuentes : it.falta), pidio = pares.length > 0 || falta.length > 0;
 	// Si se descartó todo o una parte, se dice: callarlo haría pasar por completa una respuesta incompleta.
 	if (malas.length && !falta.length) falta.push(EN_INGLES ? (finales.length ? 'the rest of what you asked' : 'that information') : finales.length ? 'el resto de lo que preguntaste' : 'esa información');
 	if (malas.length) validacion.corregidos.push(`afirmaciones descartadas: ${malas.join('; ')}`);

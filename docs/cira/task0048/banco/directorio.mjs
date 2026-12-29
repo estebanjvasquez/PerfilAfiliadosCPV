@@ -52,7 +52,10 @@ function hallazgos(e, frases) {
 	return { caps, fuentes, exps };
 }
 
+/** Regiones, por estados: el buscador real las resuelve con sus tablas de lugares. Sin esto el banco dejaba pasar todo el país. */
+const REGION = { ORIENTE: ['ANZOATEGUI', 'MONAGAS', 'SUCRE', 'DELTA AMACURO', 'NUEVA ESPARTA'], OCCIDENTE: ['ZULIA', 'FALCON', 'LARA', 'TRUJILLO', 'MERIDA', 'TACHIRA'], CENTRO: ['CARABOBO', 'ARAGUA', 'MIRANDA', 'DISTRITO CAPITAL', 'LA GUAIRA'], LAGO: ['ZULIA'], 'LAGO DE MARACAIBO': ['ZULIA'] };
 export function buscar(args, empresas) {
+	const region = args.lugar && REGION[plano(args.lugar).replace(/^(EL |LA )/, '')];
 	const f = args.filtros || {}, frases = [args.query, ...(args.resolvedPhrases || [])].filter(Boolean);
 	const lista = [];
 	const tema = args.tema_proyecto || null;
@@ -62,6 +65,7 @@ export function buscar(args, empresas) {
 		if (f.sede_estados && !f.sede_estados.map(plano).includes(e.estado) || f.sede_ciudades && !f.sede_ciudades.map(plano).includes(e.ciudad)) continue;
 		if (f.excluir_sede_estados && f.excluir_sede_estados.map(plano).includes(e.estado) || f.excluir_sede_ciudades && f.excluir_sede_ciudades.map(plano).includes(e.ciudad)) continue;
 		if (f.excluir_ids && f.excluir_ids.includes(e.id)) continue;
+		if (region && !region.some((l) => l === e.estado || e.exps.some(([d]) => enLugar(d, l)))) continue;
 		if (f.lugar_cualquiera && !f.lugar_cualquiera.some((l) => plano(l) === e.estado || plano(l) === e.ciudad || e.exps.some(([d]) => enLugar(d, l)))) continue;
 		let evidencia = null;
 		if (f.experiencia) {

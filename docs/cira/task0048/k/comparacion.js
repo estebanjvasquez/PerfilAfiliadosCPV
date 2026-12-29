@@ -20,12 +20,19 @@ function elegirHtml(cmp) {
 	const titulo = (s) => String(s).toLowerCase().replace(/(^|[\s(])([a-záéíóúñ])/g, (_, a, l) => a + l.toUpperCase()).replace(/ (De|Del|La|Los|Las|El) /g, (t) => t.toLowerCase());
 	const dato = (x, r) => (r.fuente === 'sede' ? T('tiene su sede en ', 'is based in ') + esc(titulo(r.valor)) : r.fuente === 'trabajo' ? T('lo menciona en un trabajo: ', 'mentions it in past work: ') + '«' + esc(leve(r.valor)) + '»' : T('declara ', 'lists ') + '«' + esc(leve(r.valor)) + '»');
 	const h = [], buenas = new Set();
+	if (cmp.eleccion.reciente) {
+		const con = xs.filter((x) => (x.fechas || []).length).map((x) => ({ x, f: x.fechas[0] })).sort((a, b) => b.f.fecha - a.f.fecha), sin = xs.filter((x) => !(x.fechas || []).length), de = (y) => negra(y.x) + T(', de ', ', from ') + esc(y.f.fecha) + ': «' + esc(leve(y.f.texto)) + '»';
+		if (con.length) { buenas.add(con[0].x); h.push(T('El trabajo más reciente que consta es el de ', 'The most recent work on record is by ') + de(con[0]) + '.' + (con.length > 1 ? T(' Después: ', ' Then: ') + con.slice(1, 4).map(de).join('; ') + '.' : '')); if (sin.length) h.push(T('En el perfil de ' + lista(sin) + ' no encontré trabajos con fecha.', 'I found no dated work in the profile of ' + lista(sin) + '.')); }
+		else h.push(T('Ninguno de sus perfiles trae trabajos con fecha.', 'None of their profiles lists dated work.'));
+	}
 	partes.forEach((p, i) => {
 		const si = xs.filter((x) => x.partes[i]), faltan = n - si.length; si.forEach((x) => buenas.add(x));
 		if (si.length) { h.push(si.map((x) => negra(x) + ' ' + dato(x, x.partes[i])).join('; ') + '.' + (partes.length === 1 && faltan && si[0].partes[i].fuente !== 'sede' ? T(faltan === 1 ? ' En el perfil de la otra no lo encontré.' : ' En los perfiles de las otras ' + faltan + ' no lo encontré.', ' I did not find it in the other ' + (faltan === 1 ? 'profile.' : faltan + ' profiles.')) : '')); return; }
 		if (p.lugar && !p.pruebas.length && !p.obra) h.push(T('Ninguna de las ' + n + ' tiene su sede ahí. Sus sedes: ', 'None of the ' + n + ' is based there. Their locations: ') + xs.map((x) => negra(x) + ', ' + esc(x.sede && titulo(x.sede) || T('no la indica', 'not listed'))).join('; ') + '.');
 		else h.push(T(n === 1 ? 'No lo encontré en su perfil.' : 'No lo encontré en ninguno de los ' + n + ' perfiles.', 'I did not find it in ' + (n === 1 ? 'its profile.' : 'any of the ' + n + ' profiles.')) + (cmp.actividad && xs.some((x) => x.declara.length) ? T(' Lo que declaran: ', ' What they list: ') + xs.filter((x) => x.declara.length).map((x) => negra(x) + ' «' + esc(leve(x.declara[0])) + '»').join('; ') + '.' : ''));
 	});
+	// «¿Qué otra cosa vende?»: su catálogo, aparte de lo que ya se buscaba.
+	if (cmp.eleccion.catalogo) for (const x of buenas) { const mas = (x.catalogo || []).filter((s) => !x.declara.includes(s)).slice(0, 8); h.push(mas.length ? T('Además de lo que buscabas, ' + negra(x) + ' declara: ', 'Besides what you asked for, ' + negra(x) + ' lists: ') + mas.map((s) => '«' + esc(leve(s)) + '»').join(', ') + '.' : T('En su perfil no declara nada más.', 'Its profile lists nothing else.')); }
 	requisitos.forEach((r, i) => {
 		const de = (e) => xs.filter((x) => x.preguntas[i].estado === e), si = de('confirmado'), no = de('contradicho'), callan = xs.filter((x) => !si.includes(x) && !no.includes(x)); si.forEach((x) => buenas.add(x));
 		const prueba = (x) => negra(x) + ': «' + esc(leve(x.preguntas[i].valor)) + '»' + (x.preguntas[i].fecha ? ' (' + esc(x.preguntas[i].fecha) + ')' : '');

@@ -67,6 +67,8 @@ function leadDictamen(lead) {
   // La zona que atiende no consta en ninguna ficha: se dice al mostrar lo más cercano, en vez de detenerse a preguntar.
   var zona = parseNode.intent && parseNode.intent._zona;
   if (zona) h += EN ? ' Profiles do not say which areas they serve, so ask about ' + txt(zona) + '.' : ' Las fichas no dicen qué zonas atiende cada una: confirma con ellas si llegan a ' + txt(zona) + '.';
+  // «¿Dónde queda la que las repara?»: la sede no sale en la tarjeta.
+  if (/\b(d[oó]nde|where)\b/i.test(String($('Pre').first().json.chatInput || ''))) { var hacen = rows.filter(function (r) { return r._c === 'r'; }), suyas = (hacen.length ? hacen : rows).filter(function (r) { return r.city_name || r.state_name; }).slice(0, 3); if (suyas.length) h += ' ' + suyas.map(function (r) { return '<strong>' + txt(r.name) + '</strong> ' + (EN ? 'is based in ' : 'tiene su sede en ') + txt([r.city_name, r.state_name].filter(Boolean).join(', ').toLowerCase().replace(/(^|\s)([a-záéíóúñ])/g, function (m, a, l) { return a + l.toUpperCase(); })); }).join('; ') + '.'; }
   // Lo que ya forma parte de lo buscado («tubería de PVC») lo dice la frase principal.
   var rs = DICT.requisitos.filter(function (r) { return !r.en_objeto && !r.callado; }), juicio = DICT.requisitos.filter(function (r) { return r.campo === 'valoracion'; });
   var completas = DICT.empresas.filter(function (x) { return x.coincidencia === 'completa'; }).length;
