@@ -395,10 +395,13 @@ const RESPALDO = (() => {
 	}
 	/** Otra fuente entregada da otro valor para lo mismo: se muestran las dos con su fecha, sin elegir en silencio. */
 	function discrepancia(fs, frases) {
+		// «Asistieron 1.850» en el Encuentro 2026 y «1.200» en el de 2024 no se contradicen: son dos ediciones. Tampoco una página consigo misma.
+		const edicion = (o) => new Set([...String(o || '').matchAll(/([\p{L}]+) ((?:19|20)\d\d)\b/gu)].filter((m) => !/^(DE|DEL|EN|DESDE|HASTA|Y|A|AL|ENTRE|IN|SINCE|OF|FROM|TO)$/.test(plano(m[1]))).map((m) => m[2]));
+		const otraCosa = (a, b) => { if (a.url && a.url === b.url) return true; const x = edicion(a.titulo + '. ' + a.texto), y = edicion(b.titulo + '. ' + b.texto); return x.size > 0 && y.size > 0 && ![...x].some((v) => y.has(v)); };
 		const F = [...new Set(FRAG.values())].filter(Boolean).map(fuente), base = (p) => p.suj.filter((t) => t.k === 'w' && t.c !== raiz('PERIODO') && t.c !== raiz('ANO')).map(clave).sort().join(' '), r = [];
 		const datos = F.flatMap((G) => G.os.flatMap((o) => o.props.filter((p) => p.v && base(p) && !p.opaca).map((p) => ({ G, o, p, b: base(p), ns: p.comp.flatMap((x) => x.ts).filter((t) => t.k === 'n'), resto: p.comp.flatMap((x) => x.ts).filter((t) => t.k === 'w').map(clave).sort().join(' ') }))));
 		for (const x of datos) for (const y of datos) {
-			if (x === y || x.G.f === y.G.f || !fs.includes(x.G.f) && !fs.includes(y.G.f) || x.b !== y.b || x.p.v !== y.p.v || x.p.mod !== y.p.mod || x.resto !== y.resto) continue;
+			if (x === y || x.G.f === y.G.f || otraCosa(x.G.f, y.G.f) || !fs.includes(x.G.f) && !fs.includes(y.G.f) || x.b !== y.b || x.p.v !== y.p.v || x.p.mod !== y.p.mod || x.resto !== y.resto) continue;
 			const fx = x.G.f.publicado || '', fy = y.G.f.publicado || ''; if (fx > fy || fx === fy && F.indexOf(x.G) > F.indexOf(y.G)) continue;
 			if (x.ns.length === 1 && y.ns.length === 1 && x.p.neg === y.p.neg && x.ns[0].u && x.ns[0].u === y.ns[0].u && x.ns[0].v !== y.ns[0].v) r.push({ x, y, n: true }); else if (!x.ns.length && !y.ns.length && x.p.neg !== y.p.neg) r.push({ x, y });
 		}
