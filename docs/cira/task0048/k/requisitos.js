@@ -63,6 +63,14 @@ function normalizarPedido(it, dicho) {
 	if (it.tipo === 'ambigua' && !st.pendiente && /\bOPERADORAS?\b/.test(dicho) && [...dicho.matchAll(FAMILIAS[0].re)].length && dicho.split(' ').length <= 12) { it.tipo = 'busqueda'; it.cambio = 'nueva'; it.actividad = 'operadoras'; it.exactos = ['operadora']; it.terminos = ['operador']; it.ambiguedad = {}; nota('pregunta innecesaria: operadoras con su titularidad'); }
 	quitaTarjetas(it, dicho, st, nota);
 	if (it.tipo !== 'busqueda') return;
+	// «¿Y si prefiero comprarla?»: si el modelo pide «vende» y a la vez retira la relación anterior, vale lo que pide.
+	if (Array.isArray(it.quitar) && it.cambio !== 'quitar') it.quitar = it.quitar.filter((q) => !((q === 'relacion' || q === 'sector') && it[q]));
+	// «Contratistas, no la operadora como tal»: las operadoras son un sector y ese sí se puede dejar fuera.
+	if (Array.isArray(it.excluir)) it.excluir = it.excluir.map((x) => (x && x.campo === 'actividad' && /^(LAS? |LOS )?(EMPRESAS? )?(OPERADORAS?|OPERADORES|PETROLERAS)( PETROLERAS?)?$/.test(quitaTildes(x.valor).trim()) ? { campo: 'sector', valor: 'OPERADORES' } : x));
+	// «Solo con trabajos» heredado o supuesto por el modelo en una frase que no habla de obras: no se filtra.
+	if (it.requiere_trabajos_documentados === true && st.busqueda && !st.busqueda.trabajos && ['anadir', 'sustituir', 'corregir'].includes(it.cambio) && !(it.lugares || []).some((l) => l && l.relacion === 'trabajos') && !hablaDeObras(dicho)) { it.requiere_trabajos_documentados = false; nota('trabajos documentados que nadie pidió: no se filtra'); }
+	// «Empresas de Anaco», sin oficio: las que son de allí.
+	if (!it.actividad && !it.sector) for (const l of it.lugares || []) if (l && l.relacion === 'sin_precisar' && new RegExp(`\\bEMPRESAS? DE(L ESTADO)? ${quitaTildes(l.texto).replace(/[^A-Z ]/g, '.')}\\b`).test(dicho)) l.relacion = 'sede';
 	// «¿Alguna ya hizo algo en X?»: lo que se pide es el lugar; «proyectos» no es un oficio que encontrar.
 	if (typeof it.actividad === 'string' && (it.lugares || []).length && !cliente && /^(ALGUN(OS)? )?(PROYECTOS?|TRABAJOS?|OBRAS?|ALGO|ACTIVIDAD(ES)?|EXPERIENCIAS?|CONTRATOS?)( (DOCUMENTAD|REALIZAD|EJECUTAD|HECH|REGISTRAD|PREVI)[AO]S?)?$/.test(quitaTildes(it.actividad).trim())) { it.actividad = null; it.exactos = []; it.terminos = []; it.cercanos = []; if (it.cambio !== 'nueva') it.cambio = 'nueva'; nota('trabajos en un lugar, sin oficio: manda el lugar'); }
 	// «Empresas del Estado que operen campos»: operadoras, dichas por lo que hacen.
