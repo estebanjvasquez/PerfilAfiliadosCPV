@@ -38,6 +38,8 @@ flowchart TD
 - **Turnos sin buscador.** Si no hay que buscar empresas, «Compilar» termina la respuesta y no se pasa por los nodos siguientes.
 - **Llamada colgada.** El modelo tiene 7 segundos. Si no contesta, la llamada se corta y se repite, hasta tres intentos. K2 esperaría hasta 30 s.
 - **Rechazo del servidor.** Si la petición se rechaza de inmediato (502, 503 o 504), la página la repite una vez.
+- **Quien abre la conversación para invertir** recibe la bienvenida y las opciones de K2. Si además pregunta algo concreto y hay una guía de la Cámara, se añade con su cita; si no, no se leen documentos. Con las frases más habituales no interviene el modelo.
+- **Fuera de alcance.** Un pedido ajeno (un poema, una receta) se rechaza y se ofrece buscar empresas. De un dato que no consta, se dice que no consta. Lo que el modelo sepa por su cuenta no se publica, tampoco definiciones técnicas: la adenda solo admite perfiles y fuentes declaradas.
 - **Fragmentos vecinos.** De las tres páginas que mejor responden se entregan también hasta cuatro secciones hermanas, para no contestar con media página.
 
 ## Variantes medidas
