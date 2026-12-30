@@ -28,6 +28,8 @@ if (R) cambia('Estado', 'return [{ json: { systemPrompt: prompt,', k('compuerta.
 if (R) for (const [de, a] of [[/, intro \(una frase de máximo 130 caracteres[^)]*\)/, ''], [/,\\"intro\\":\\"<frase>\\"/g, ''], [/ \(o intro en busqueda\)/, '']]) { if (!de.test(js.Estado)) throw new Error('Estado: cambió la petición de intro'); js.Estado = js.Estado.replace(de, a); }
 // ── Compilar ──
 cambia('Compilar', "'puntos', 'abierta', 'paso'];\n\tconst lista", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'consultar', 'comparar'];\n\tconst lista");
+// «Quita lo de Carabobo» con la lista mal formada ({"de": ["sede"]} o "sede"): se lee lo mismo que si viniera bien.
+cambia('Compilar', '\t\tquitar: lista(o.quitar),', "\t\tquitar: Array.isArray(o.quitar) ? o.quitar : typeof o.quitar === 'string' ? [o.quitar] : o.quitar && typeof o.quitar === 'object' ? Object.values(o.quitar).flat(2).filter((x) => typeof x === 'string') : [],");
 cambia('Compilar', '\t\tpuntos: lista(o.puntos),', "\t\tpuntos: lista(o.puntos),\n\t\tafirmaciones: lista(o.afirmaciones), falta: textos(o.falta), consultar: textos(o.consultar), comparar: o.comparar === true || Array.isArray(o.comparar) && o.comparar.length ? o.comparar : null,\n\t\t_otrosIlegible: o.otros != null && !Array.isArray(o.otros) && typeof o.otros !== 'string',");
 cambia('Compilar', "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k))", "for (const k of Object.keys(o)) if (!COMPACTAS.includes(k) && k !== '_otrosIlegible')");
 cambia('Compilar', "'puntos', 'abierta', 'paso'];\nfor (const k of Object.keys(it))", "'puntos', 'abierta', 'paso', 'afirmaciones', 'falta', 'consultar', 'comparar', '_otrosIlegible'];\nfor (const k of Object.keys(it))");
