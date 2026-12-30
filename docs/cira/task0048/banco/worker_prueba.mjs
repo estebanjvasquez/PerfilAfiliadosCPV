@@ -3,7 +3,8 @@
 // con red incluida). No mide la calidad del buscador. Lo publica y lo borra `nube.mjs`.
 import { servicios } from './servicios.mjs'; import { OPERADORAS_12, EXTRA_OPERADORAS, GENERAL } from './directorio.mjs'; import { Base, SINTETICOS } from './conocimiento.mjs'; import { gruposDe } from 'conocimiento-web';
 const base = new Base(SINTETICOS), limpio = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), hoy = () => [...base.docs.values()].filter((d) => d.estado === 'publicado' && !(d.vence && d.vence < base.hoy));
-const s = servicios({ empresas: [...OPERADORAS_12, ...EXTRA_OPERADORAS, ...GENERAL], modelo: () => { throw new Error('sin modelo'); } }), tic = (ms) => new Promise((r) => setTimeout(r, ms));
+// Con `--fuentes` (nube.mjs) sirve esas fichas del menú como aprobadas; sin la opción, ninguna.
+const s = servicios({ fuentes: typeof FUENTES_PANEL === 'undefined' ? [] : FUENTES_PANEL, empresas: [...OPERADORAS_12, ...EXTRA_OPERADORAS, ...GENERAL], modelo: () => { throw new Error('sin modelo'); } }), tic = (ms) => new Promise((r) => setTimeout(r, ms));
 // Entiende la pregunta con la función del Worker real (`gruposDe`: sinónimos, inglés) y selecciona como él: con sus pesos, hasta tres
 // fragmentos por documento y, si cubren menos de la mitad, los títulos. El índice de texto de PostgreSQL se imita por principio de palabra.
 const conocimiento = ({ consulta, previa, limite = 8 }) => { const r = conocimiento1({ consulta, previa, limite }); return r.fragmentos.length || !previa || gruposDe(consulta).length < 4 ? r : conocimiento1({ consulta: previa, previa: null, limite }); };

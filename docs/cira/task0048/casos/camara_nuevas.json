@@ -1,0 +1,18 @@
+{"version":"t48-camara-nuevas-1","nota":"Escritas después de cerrar los arreglos del 30/12/2026, para comprobar que no se ajustaron solo a casos/camara.json.","casos":[
+{"id":"Q-01","turnos":[{"m":"a que se dedica la camara","e":{"si":["represent|promoci|defensa"],"cita":"la-camara","contacto":true}}]},
+{"id":"Q-02","turnos":[{"m":"cuéntame un poco de la Cámara Petrolera","e":{"si":["hidrocarburos"],"cita":"la-camara","contacto":true}}]},
+{"id":"Q-03","turnos":[{"m":"¿Cómo se llamaba antes la Cámara?","e":{"si":["Suplidores de Bienes y Servicios"],"cita":"la-camara","contacto":true}}]},
+{"id":"Q-04","turnos":[{"m":"tengo una empresa de transporte y me gustaría ser miembro, ¿qué tengo que hacer?","e":{"si":["planilla"],"cita":"afiliacion","contacto":true}}]},
+{"id":"Q-05","turnos":[{"m":"me conviene afiliarme? que gano con eso","e":{"si":["comisiones|descuentos|representaci"],"no":["\\btienes descuentos"],"cita":"afiliacion","contacto":true}}]},
+{"id":"Q-06","turnos":[{"m":"¿Cada cuánto se paga la cuota de sostenimiento?","e":{"si":["bimestral|dos meses"],"cita":"afiliacion","contacto":true}}]},
+{"id":"Q-07","turnos":[{"m":"¿hay oficina de la cámara en Maturín?","e":{"si":["Monagas"],"cita":"capitulos","contacto":true}}]},
+{"id":"Q-08","turnos":[{"m":"pásame el correo de la cámara","e":{"no":["No encuentro"],"contacto":true}}]},
+{"id":"Q-09","turnos":[{"m":"¿Cuántos trabajadores tiene la Cámara?","e":{"si":["No encuentro|No puedo confirmar"],"contacto":true}}]},
+{"id":"Q-10","turnos":[{"m":"¿Qué es un separador trifásico y para qué se usa?","e":{"no":["agua|gravedad"],"objetivo":true}}]},
+{"id":"Q-11","turnos":[{"m":"defíneme viscosidad","e":{"no":["resistencia|fluir"],"objetivo":true}}]},
+{"id":"Q-12","turnos":[{"m":"cómo se calcula la presión hidrostática de un pozo","e":{"no":["0[.,]052|densidad|profundidad"],"objetivo":true}}]},
+{"id":"Q-13","turnos":[{"m":"Who can join the Chamber and what documents are needed?","e":{"si":["RIF"],"cita":"afiliacion","contacto":true}}]},
+{"id":"Q-14","turnos":[{"m":"¿Qué puedo hacer en esta página?","e":{"si":["empresas"]}}]},
+{"id":"Q-15","turnos":[{"m":"¿Qué es la cementación de pozos?","e":{"objetivo":true}},{"m":"ok y qué empresas hacen soldadura","e":{"empresas":true}},{"m":"¿y cómo entro yo en esa lista?","e":{"si":["planilla|afili"],"contacto":true}}]},
+{"id":"Q-16","turnos":[{"m":"necesito válvulas y el teléfono de la Cámara","e":{"si":["7941222"],"empresas":true}}]}
+]}

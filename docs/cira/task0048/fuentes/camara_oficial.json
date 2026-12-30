@@ -1,5 +1,5 @@
 {
- "nota": "Borrador para el menú CIRA → Fuentes de conocimiento. Resumido de la web oficial el 30/12/2026. No está cargado ni aprobado. Los id son provisionales: los asigna la base.",
+ "nota": "Borrador para el menú CIRA → Fuentes de conocimiento. Resumido de la web oficial el 30/12/2026. Cargado en staging como borrador el 30/12/2026 (id 5 a 8), sin responsable y sin aprobar. Los id de aquí son provisionales.",
  "version": "camara-1",
  "fuentes": [
   {
@@ -62,7 +62,7 @@
     },
     {
      "tema": "Beneficios",
-     "texto": "Las empresas afiliadas pueden participar en las comisiones de trabajo, aparecer en el Perfil de Afiliados e integrar la delegación de la Cámara en eventos internacionales. También tienen descuentos en eventos, cursos y talleres, espacios publicitarios en la revista Barriles y tarifas preferenciales en hoteles del país."
+     "texto": "Las empresas afiliadas pueden participar en las comisiones de trabajo, aparecer en el Perfil de Afiliados e integrar la delegación de la Cámara en eventos internacionales. Las empresas afiliadas también tienen descuentos en eventos, cursos y talleres, espacios publicitarios en la revista Barriles y tarifas preferenciales en hoteles del país."
     },
     {
      "tema": "Cómo afiliarse",
@@ -78,7 +78,7 @@
     },
     {
      "tema": "Cuotas",
-     "texto": "La afiliación tiene una cuota de inscripción y una cuota de sostenimiento bimestral. La página no publica los montos."
+     "texto": "La afiliación tiene una cuota de inscripción y una cuota de sostenimiento bimestral. La cuota de sostenimiento se paga cada dos meses. La web de la Cámara no publica los montos de las cuotas."
     }
    ]
   },

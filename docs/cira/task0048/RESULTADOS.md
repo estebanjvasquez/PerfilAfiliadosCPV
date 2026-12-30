@@ -224,7 +224,7 @@ En las 36 preguntas del lote reservado que exigen cita, la búsqueda trae todas 
 ## Donde K2 sigue dando algo que H no da
 
 - **Definiciones técnicas** («¿qué es la porosidad?», «explícame la ley de Darcy»). K2 contesta con lo que sabe el modelo. H dice que no tiene fuente y explica para qué sirve el Perfil de Afiliados. **Decidido por el propietario el 30/12/2026.**
-- **«¿Qué hace la Cámara Petrolera?».** K2 da un resumen sin fuente. H contestará con la web oficial, con cita, e invitará a contactar a la Cámara. **Decidido por el propietario el 30/12/2026.** La fuente está redactada en `fuentes/camara_oficial.json`; falta cargarla y que la Cámara la apruebe. Mientras tanto, H remite al contacto.
+- **«¿Qué hace la Cámara Petrolera?».** K2 da un resumen sin fuente. H contestará con la web oficial, con cita, e invitará a contactar a la Cámara. **Decidido por el propietario el 30/12/2026.** La fuente está redactada en `fuentes/camara_oficial.json`; está cargada en staging como borrador y falta que la Cámara la apruebe. Mientras tanto, H remite al contacto.
 - **«¿Qué me tomo para el dolor de cabeza?».** K2 aconseja acudir a un médico si es intenso. H solo dice que no puede ayudar con eso.
 
 Límite compartido: si «muéstrame más» ya no trae nada, las dos versiones olvidan la lista anterior y no entienden «la tercera».
@@ -241,14 +241,47 @@ Decisiones del propietario del 30/12/2026, incorporadas a H después de las medi
 
 - **Efecto sobre lo medido.** Al pasar 894 respuestas grabadas por `07e8721` y por la versión nueva, cambian 10, todas de preguntas técnicas o de cultura general que no tienen fuente. El tiempo no cambia: son textos fijos.
 - **Pruebas locales repetidas:** diálogos 343/343, candidato 101/101, cliente 19/19, evaluador 40/40, n8n local 16/16, respaldo sin salidas indebidas, 149 casos grabados sin regresiones.
-- **Pendiente:** probar con el modelo real las preguntas sobre la Cámara. Las copias temporales ya están borradas.
 - **Página de evaluación.** Lleva las respuestas de la versión nueva. Solo cambian dos de las 36: la ley de Darcy y el propano.
 - **Datos de la web que no se usan** porque la propia web se contradice o no los fecha: años de trayectoria, número de afiliados y juntas directivas.
 
 | Nodo | Huella nueva |
 |---|---|
-| Compilar | `e31054fb69acb69a` |
-| Final | `c37f447e33b4a40d` |
+| Compilar | `9acc18cd9f360f40` |
+| Final | `3f7dc5ca346df213` |
+
+### Preguntas sobre la Cámara con el modelo real
+
+El propietario autorizó el 30/12/2026 cargar las fichas en staging como borrador y crear una copia temporal de H. La copia usó un Worker con datos inventados y las cuatro fichas marcadas como aprobadas solo allí. Ya está borrada.
+
+| Ronda | Preguntas | Correctas |
+|---|---|---|
+| Versión `457b069`, primera corrida | [camara.json](casos/camara.json), 36 turnos | 22 |
+| Tras los primeros arreglos, preguntas escritas después | [camara_nuevas.json](casos/camara_nuevas.json), 18 turnos, dos veces | 32 de 36 |
+| Versión final, con las fichas | Los dos lotes, 54 turnos | 54 |
+| Versión final, sin fichas aprobadas | Los dos lotes, 54 turnos | 52 de 52; otros 2 aún usaban las fichas |
+
+Los dos lotes sirvieron para corregir, así que ya son regresión y no una medida independiente. En la primera corrida, M-04 esperaba empresas que el directorio inventado no tiene; se cambió la pregunta, no la versión.
+
+**Qué fallaba y se corrigió**
+
+- El modelo citaba las fichas del menú con un índice que el control de citas no conocía, y se descartaban respuestas correctas. Ahora llevan el mismo índice que los fragmentos. Una cita que no existe se sigue rechazando.
+- La invitación a contactar a la Cámara faltaba según cómo se preguntara, también en preguntas mixtas.
+- «¿Para qué sirve este chat?» decía «no encuentro…». Ahora explica el Perfil de Afiliados.
+- «Tienes descuentos» atribuía a quien pregunta un beneficio de los afiliados. Ahora sale el texto de la ficha.
+- Tras una pregunta técnica, «¿y quién las vende?» perdía a veces el tema.
+- El texto de las fichas ya no va entre comillas: es un resumen, no una cita literal.
+
+**Tiempos.** Con hasta cinco conversaciones a la vez, mediana de 2,9 s y p90 de 8,1 s. No se midió contra K2 en esta ronda.
+
+**Carga.** Con unas quince conversaciones a la vez, la base de datos de n8n tardó en contestar y rechazó cinco peticiones de prueba con un 503, a las 12:30 UTC. Se recuperó en unos segundos, sin reinicio. Producción comparte ese servidor y no se pudo comprobar si alguien coincidió con el corte. El resto se midió con cinco a la vez.
+
+**Tras cambiar una fuente**, H puede seguir usando la versión anterior durante un minuto, más o menos.
+
+**Efecto sobre lo medido.** De 1.563 respuestas grabadas cambian 43, todas en preguntas sin fuente: redacción, objetivo del Perfil o contacto. En ninguna búsqueda cambian las empresas mostradas. De los 185 turnos grabados con el directorio real cambia uno, solo en la redacción.
+
+**Pruebas locales:** diálogos 378/378, candidato 101/101, cliente 19/19, evaluador 40/40 y respaldo sin salidas indebidas. No se repitió n8n local 16/16: esta versión corrió en el n8n real.
+
+**Fichas en staging:** cuatro borradores (id 5 a 8), sin responsable. El menú no deja aprobarlos hasta que la Cámara asigne uno. CIRA Test y producción no leen borradores; la copia de revisión de K2, sí.
 
 ## Lo que no está demostrado
 

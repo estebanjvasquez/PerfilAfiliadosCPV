@@ -8,6 +8,7 @@ const FRAG = (() => {
 	// Las fichas manuales del panel también se citan: mismo trato que un fragmento de la web.
 	for (const f of est.fuentes || []) for (const p of f.puntos) pon(p.id, Object.freeze({ id: p.id, titulo: f.titulo, seccion: p.tema, texto: p.texto, url: ((f.enlaces || [])[0] || {}).url || null, publicado: null, comprobado: f.consultada, panel: true, ambito: f.ambito || 'general', borrador: f.estado !== 'aprobada' }));
 	for (const x of CONOC.fragmentos || []) { const f = Object.freeze({ ...x }); pon(f.id, f); if (f.ref && f.ref !== String(f.id)) pon(f.ref, f); }
+	for (const [ref, id] of Object.entries(CONOC.fichas || {})) if (m.get(id)) pon(ref, m.get(id));
 	return m;
 })();
 const HOY = pre.hoy || new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
@@ -413,7 +414,7 @@ const RESPALDO = (() => {
 /** Lo que falta se dice con palabras de la pregunta. Una cantidad que puso el usuario se nombra como suya; ninguna otra cifra sale de aquí. */
 function decirFalta(xs) {
 	const R = RESPALDO, enPregunta = new Set(R.contenido(R.leer(pre.chatInput)).filter((t) => t.k !== 'w').map((t) => t.c)), fuentes = new Set([...new Set(FRAG.values())].filter(Boolean).flatMap((f) => R.contenido(R.leer([f.titulo, f.texto].join('. '))).filter((t) => t.k !== 'w').map((t) => t.c)));
-	const ART = [[/^(costo|precio|monto|importe|valor|nombre|n[úu]mero|contenido|peso|punto|plazo|correo|tel[ée]fono|horario|impuesto|lugar|motivo|detalle)\b/i, 'el '], [/^(fecha|cantidad|definici[óo]n|explicaci[óo]n|vigencia|disponibilidad|confirmaci[óo]n|informaci[óo]n|reputaci[óo]n|calidad|cuota|tasa|lista|direcci[óo]n|duraci[óo]n|tarifa|sede)\b/i, 'la '], [/^(pasos|requisitos|beneficios|precios|detalles|temas|costos|nombres|datos)\b/i, 'los '], [/^(diferencias|ventajas|actividades|fechas|tarifas|condiciones)\b/i, 'las ']];
+	const ART = [[/^(costo|precio|monto|importe|valor|nombre|n[úu]mero|contenido|peso|punto|plazo|correo|tel[ée]fono|horario|impuesto|lugar|motivo|detalle|funcionamiento|significado|concepto|c[áa]lculo|a[ñn]o)\b/i, 'el '], [/^(fecha|cantidad|definici[óo]n|explicaci[óo]n|vigencia|disponibilidad|confirmaci[óo]n|informaci[óo]n|reputaci[óo]n|calidad|cuota|tasa|lista|direcci[óo]n|duraci[óo]n|tarifa|sede|ley)\b/i, 'la '], [/^(pasos|requisitos|beneficios|precios|detalles|temas|costos|nombres|datos)\b/i, 'los '], [/^(diferencias|ventajas|actividades|fechas|tarifas|condiciones)\b/i, 'las ']];
 	return textos(xs).map((x) => String(x).replace(/[<>{}]/g, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').split(/;|: |\. /)[0].trim().replace(/[.;:,]+$/, '').replace(/^\p{Lu}(?=\p{Ll}|\s)/u, (c) => c.toLowerCase())).filter((x) => x.length > 2).map((x) => {
 		const datos = R.leer(x).filter((t) => t.k === 'n' || t.k === 'd');
 		if (datos.some((t) => !enPregunta.has(t.c) && !fuentes.has(t.c) && t.c !== 'A' + HOY.slice(0, 4))) return EN_INGLES ? 'that information' : 'esa información';
@@ -422,6 +423,8 @@ function decirFalta(xs) {
 		if (mia && !/consultad|mencionas|you mention/i.test(x)) { const i = x.toLowerCase().indexOf(mia.raw.toLowerCase()); if (i >= 0) x = x.slice(0, i + mia.raw.length) + (EN_INGLES ? ' you mention' : ' que mencionas') + x.slice(i + mia.raw.length); }
 		if (!EN_INGLES) x = x.replace(/^(?:la )?vigencia de (la|el|los|las) /i, (_, a) => `si sigue${/s$/.test(a) ? 'n' : ''} vigente${/s$/.test(a) ? 's' : ''} ${a} `);
 		if (!EN_INGLES) for (const [re, a] of ART) if (re.test(x)) { x = a + x; break; }
+		// Sin artículo conocido, «No encuentro porosidad de una roca» no se entiende bien.
+		if (!EN_INGLES && !/^(el|la|los|las|lo|un|una|si|qu[ée]|c[óo]mo|cu[áa]l|cu[áa]les|cu[áa]nt[oa]s?|cu[áa]ndo|cada|qui[ée]n(es)?|d[óo]nde|por|para|a|en|de|con|es[aeo]s?|est[aeo]s?|sus?|tus?|otr[oa]s?|m[áa]s|ning[úu]n[a]?|alg[úu]n[a]?|informaci[óo]n|datos|afilia\p{L}*)(?!\p{L})/iu.test(x)) x = 'información sobre ' + x;
 		return x;
 	}).filter((x, i, l) => l.indexOf(x) === i).slice(0, 4);
 }
@@ -471,11 +474,13 @@ function documental(it) {
 		if (si) { const resto = texto.slice(si[0].length), ks = new Set(R.contenido(R.leer(resto)).flatMap((t) => [t.c, t.u].filter(Boolean))), neg = /\b(no|not|sin|nunca)\b/i.test(resto), qn = /\b(no|not|sin|nunca)\b/i.test(pre.chatInput), afirma = !/^no/i.test(si[1]), cubre = [...R.PREGUNTA].every((k) => ks.has(k)); if (!(cubre && !qn && afirma !== neg) || /\b(todos?|todas?|siempre|solo|all|always|only)\b/i.test(pre.chatInput)) texto = cuerpo; }
 		// La cita puede venir dentro de la frase («… de 8:00 a 16:00. (D3)»). Sin cita, se busca la fuente que la prueba: la comprobación es la misma.
 		const dentro = []; const saca = (t) => t.replace(/\s*[(\[]\s*(D\d{1,2}(?:\s*[,;y]\s*D\d{1,2})*)\s*[)\]]/g, (_, l) => { dentro.push(...l.match(/D\d+/g)); return ''; }).trim(); texto = saca(texto); cuerpo = saca(cuerpo);
-		const refs = [...new Set([...textos(p.refs).flatMap((r) => String(r).split(/\s*[,;]\s*/)).map((r) => r.replace(/^\[|\]$/g, '').trim()), ...dentro])]; let fs = [...new Set(refs.map((r) => FRAG.get(r)).filter(Boolean))];
+		const refs = [...new Set([...textos(p.refs).flatMap((r) => String(r).split(/\s*[,;]\s*/)).map((r) => r.replace(/^\[|\]$/g, '').trim()), ...dentro])]; let fs = [...new Set(refs.map((r) => FRAG.get(r) || FRAG.get(r.replace(/^D(?=\d+\.\d+$)/, ''))).filter(Boolean))];
 		if (texto && !refs.length) { const f = [...new Set(FRAG.values())].filter(Boolean).find((g) => R.comprueba(cuerpo, [g], previo)); if (f) fs = [f]; }
 		if (!texto || !fs.length) { malas.push(texto ? 'cita que no se entregó' : 'vacía'); continue; }
+		// «Tienes descuentos»: la fuente se lo reconoce a los afiliados, no a quien pregunta. Sale el pasaje.
+		const ajeno = /\b(tienes|recibes|obtienes|disfrutas|cuentas con|you (get|have|receive))\b/i.test(cuerpo) && fs.some((f) => /\bafiliad[ao]s?\b/i.test(f.texto)) && !/\b(soy|somos|estoy|estamos|ya) (una? )?(empresa )?(afiliad|miembro)/i.test(pre.chatInput);
 		const prueba = R.comprueba(cuerpo, fs, previo);
-		if (prueba) { previo = prueba.suj || previo; pon({ texto, fs: [...prueba] }); continue; }
+		if (prueba && !ajeno) { previo = prueba.suj || previo; pon({ texto, fs: [...prueba] }); continue; }
 		// «… que la primera, que se realizó en 1986»: si solo falla el inciso final, se publica lo demás.
 		const sinInciso = cuerpo.replace(/,\s*(?:que|la cual|el cual|which|\p{L}+(?:ad[oa]s?|id[oa]s?|ed)\s(?:en|el|in|on))\s[^,.;]+(?=[.;]?$)/iu, ''), pi = sinInciso !== cuerpo && R.comprueba(sinInciso, fs, previo);
 		if (pi) { previo = pi.suj || previo; pon({ texto: sinInciso, fs: [...pi] }); continue; }
@@ -490,7 +495,7 @@ function documental(it) {
 		const f = b.cita.F.f; if (hechas.has(f)) continue; hechas.add(f);
 		const os = citas.filter((c) => c.F.f === f).map((c) => c.o).sort((x, y) => x.i - y.i), corta = (t) => (t.length > 600 ? t.slice(0, 600).replace(/\s+\S*$/, '') + ' …' : t), frase = os.map((o, i) => (i && o.i > os[i - 1].i + 1 ? '(…) ' : '') + corta(o.o)).join(' ');
 		const vencida = os.some((o) => o.ts.some((t) => t.k === 'd' && /^[FR]\d/.test(t.c) && t.c.slice(1, 11) < HOY) && /\b(será|serán|abrirá|comenzará|iniciará|empezará|habrá)\b/i.test(o.o));
-		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, ambito: f.ambito, borrador: f.borrador } : {}) }], oraciones: os });
+		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : f.panel ? frase : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, ambito: f.ambito, borrador: f.borrador } : {}) }], oraciones: os });
 	}
 	for (const c of cuentas) salida.push({ literal: true, cuenta: true, texto: c.texto, refs: c.fs.map((f) => String(f.id)), fuentes: c.fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null })), oraciones: [] });
 	// «También recomienda X», sin sujeto, junto a la oración completa que ya dice X.

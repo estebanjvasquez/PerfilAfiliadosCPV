@@ -14,14 +14,14 @@ fuentes ni producción.
 | [FUENTES_Y_PERMISOS.md](FUENTES_Y_PERMISOS.md) | Qué puede leer y citar CIRA, y quién lo decide |
 | [DEMO.md](DEMO.md) | Conversación de siete turnos con datos inventados |
 | [referencias/manifiesto.json](referencias/manifiesto.json) | Versiones congeladas al empezar |
-| [fuentes/camara_oficial.json](fuentes/camara_oficial.json) | Borrador de la fuente sobre la Cámara, tomado de su web. Sin cargar ni aprobar |
+| [fuentes/camara_oficial.json](fuentes/camara_oficial.json) | Borrador de la fuente sobre la Cámara, tomado de su web. Cargado en staging como borrador; sin aprobar |
 | `casos/` | Lote reservado (66 casos, 72 turnos), segundo lote (25 casos, 29 turnos), casos críticos y documentos inventados |
 
 El código está en tres lugares:
 
 | Pieza | Rama | Commit |
 |---|---|---|
-| Flujo candidato, página y pruebas | `fix/sec-01-r4-01-role-editor-preserve`, esta carpeta | `457b069` (medido con el modelo real: `07e8721`) |
+| Flujo candidato, página y pruebas | `fix/sec-01-r4-01-role-editor-preserve`, esta carpeta | posterior a `457b069`, ver «Cambios posteriores a la entrega» (medido frente a K2: `07e8721`) |
 | Conector web y panel (Laravel) | `feat/t48-conector-web`, desde `4ded44a` | `a5bcc47` |
 | Consulta de fuentes y votos (Worker) | `feat/t48-conocimiento`, desde `86d8a46` | `813cb21` |
 
