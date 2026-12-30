@@ -7,7 +7,8 @@
     "code_deployed": false,
     "migration_executed": false,
     "review_base_sha": "59a225b",
-    "review_head_sha": "07e8721",
+    "review_head_sha": "457b069",
+    "measured_with_real_model_sha": "07e8721",
     "handoff_commit_sha": "the commit on fix/sec-01-r4-01-role-editor-preserve that adds this block",
     "related_heads": {
       "laravel": "feat/t48-conector-web a5bcc47",
@@ -15,7 +16,7 @@
     },
     "deliverables": "docs/cira/task0048/README.md",
     "tests": {
-      "dialogues_with_recorded_model_output": "330/330",
+      "dialogues_with_recorded_model_output": "343/343",
       "assembled_candidate": "101/101",
       "chat_client": "19/19",
       "local_n8n_2_30_4_and_browser": "16/16",

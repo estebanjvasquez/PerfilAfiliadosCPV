@@ -21,7 +21,7 @@ El código está en tres lugares:
 
 | Pieza | Rama | Commit |
 |---|---|---|
-| Flujo candidato, página y pruebas | `fix/sec-01-r4-01-role-editor-preserve`, esta carpeta | `07e8721` |
+| Flujo candidato, página y pruebas | `fix/sec-01-r4-01-role-editor-preserve`, esta carpeta | `457b069` (medido con el modelo real: `07e8721`) |
 | Conector web y panel (Laravel) | `feat/t48-conector-web`, desde `4ded44a` | `a5bcc47` |
 | Consulta de fuentes y votos (Worker) | `feat/t48-conocimiento`, desde `86d8a46` | `813cb21` |
 
