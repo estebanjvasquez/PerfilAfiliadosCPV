@@ -9,6 +9,9 @@ const NECESITA_DOC = (() => {
 	const porEmpresas = / (empresas?|companias?|proveedor\w*|contratistas?|fabricantes?|operadoras?|suplidor\w*|quien|quienes|companies|company|suppliers?|contractors?|who) /.test(m);
 	const EN = / (join|joining|member\w*|fees?|dues|costs?|prices?|much|register|registration|requirements?|benefits?|chamber|chapters?|board|president|events?|forum|fairs?|courses?|training|news|guides?|laws?|permits?|licens\w*|taxes|invest\w*|funds?|capital|partners?|opportunit\w*|schedule|dates?|deadlines?|when|why|mean\w*|definition) /;
 	const PREGUNTA = / (que (es|son|significa\w*|hace|hacen|debo|necesito|tengo|pasa|incluye\w*|beneficio|diferencia)|como|cuando|cuanto|cuanta|cuantos|cuantas|por que|para que sirve\w*|diferencia\w*|lo mismo|iguales|significa\w*|definicion|concepto|explica\w*|cuentame|hablame|informacion|puedo|podria|pueden|debe\w*|what (is|are|does|do)|how|can i|could i|do i|tell me|explain) /;
+	// Quien abre la conversación diciendo que quiere invertir, sin preguntar nada, recibe la bienvenida: no hay dato que buscar y leer solo la retrasa.
+	const INVERTIR = / (inver(s|t)\w*|inviert\w*|capital|fondos?|socios? local\w*|invest\w*|funds?|opportunit\w*|represent(acion|antes?)|partners?)(?= )/g;
+	if (!(st && (st.busqueda || st.orientacion || st.pendiente || documental || (st.tarjetas || []).length)) && !/[?¿]/.test(pre.chatInput) && !porEmpresas && !PREGUNTA.test(m) && n <= 28 && INVERTIR.test(m)) { const r = m.replace(INVERTIR, ' '); if (!TEMA.test(r) && !EN.test(r)) return false; }
 	if (TEMA.test(m) || EN.test(m)) return true;
 	// Palabras que también salen al buscar empresas: solo cuentan si no se piden empresas.
 	if (!porEmpresas && / (categorias?|oficinas?|horas?|abren?|abierto|atienden?|direccion|ubicad\w*|queda|quedan|estadistic\w*|cifras?|produccion nacional) /.test(m)) return true;
