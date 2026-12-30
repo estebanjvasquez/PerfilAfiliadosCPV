@@ -1,40 +1,57 @@
 {
   "task_0048_cira_intent_evidence_streaming": {
-      "task_id": "TASK-0048",
-      "title": "CIRA K2: intent, per-requirement evidence, Chamber sources and progressive delivery (isolated candidate)",
-      "source": "Issue #2 comments 8180473485, 8180657242 (addendum A-E) and 8181429392 (mandatory correction F-J)",
-      "status": "READY_FOR_REVIEW - SIN DEPLOY",
-      "code_deployed": false,
-      "migration_executed": false,
-      "review_base_sha": "74017d5",
-      "review_head_sha": "f925315a28265a4c50c2f69ec1771843371cc556",
-      "handoff_commit_sha": "the commit on fix/sec-01-r4-01-role-editor-preserve that adds this block",
-      "related_heads": {
-        "laravel": "feat/t48-conector-web a5bcc47",
-        "worker": "feat/t48-conocimiento 05d299a"
+    "task_id": "TASK-0048",
+    "title": "CIRA K2: intent, per-requirement evidence, Chamber sources and progressive delivery (isolated candidate)",
+    "source": "Issue #2 comments 8180473485, 8180657242, 8181429392, R1 8189108573 and owner directive K-N 8189329432",
+    "status": "READY_FOR_REVIEW - SIN DEPLOY (second delivery, R1 + K-N)",
+    "code_deployed": false,
+    "migration_executed": false,
+    "review_base_sha": "59a225b",
+    "review_head_sha": "07e8721",
+    "handoff_commit_sha": "the commit on fix/sec-01-r4-01-role-editor-preserve that adds this block",
+    "related_heads": {
+      "laravel": "feat/t48-conector-web a5bcc47",
+      "worker": "feat/t48-conocimiento 813cb21"
+    },
+    "deliverables": "docs/cira/task0048/README.md",
+    "tests": {
+      "dialogues_with_recorded_model_output": "330/330",
+      "assembled_candidate": "101/101",
+      "chat_client": "19/19",
+      "local_n8n_2_30_4_and_browser": "16/16",
+      "grader": "40/40",
+      "worker": "67/67 (813cb21)",
+      "laravel": "925 full (2cb3381); 83 related (a5bcc47)",
+      "directory_149_recorded": "H 144/146, K2 147/149, no regressions",
+      "live_final_series_h_vs_k2": {
+        "mixed_batches_10_conversations": "108 vs 37 of 110, 72/0, -1.30 s",
+        "browser_1_conversation": "70 vs 25 of 72, 46/0, -0.53 s",
+        "multi_turn_dialogues": "426 vs 206 of 444, 220/0",
+        "investor_openers": "145 vs 99 of 160, 47/1, -0.84 s",
+        "real_staging_directory_read_only": "130 vs 128 of 149, -1.07 s"
       },
-      "deliverables": "docs/cira/task0048/README.md",
-      "tests": {
-        "assembled_candidate": "101/101 (scripted model)",
-        "control_149_recorded": "REF 147, candidate 147, no regressions",
-        "client": "17/17",
-        "local_n8n_and_browser": "A 14/14, B 14/14",
-        "worker": "66/66 on disposable PostgreSQL",
-        "laravel": "925 at 2cb3381; 83 related at a5bcc47",
-        "chain": "7/7, not repeated after the last flow corrections",
-        "real_model_reserved_first_run": "REF 25/72, A 57/72, B 56/72",
-        "real_model_reserved_final": "A 68/72, B 68/72 (lot no longer blind)",
-        "real_model_critical_x3": "A 27/27, B 27/27, 6 concurrent",
-        "real_model_149_interpretation": "REF 175/179, A 176/179 (before the last three fixes)"
+      "blind_reserves_first_run": {
+        "r1": "183 vs 119 of 225",
+        "r2": "87 vs 50 of 117",
+        "r3": "93 vs 61 of 108",
+        "r4": "103 vs 71 of 124"
       },
-      "not_met": "latency targets: first useful content p50 4.7 s, final p50 5.6 s (A)",
-      "pending": [
-        "blind A/B comparison with evaluators",
-        "regression against the real directory",
-        "publication, migration and use of the official website: owner decisions"
+      "inconclusive": [
+        "orientation time",
+        "cold first query"
       ],
-      "database_mutations": "none on shared databases",
-      "temporary_resources": "n8n copies, tables, credential and test Worker created with owner authorization (chat, 2026-12-29) and deleted the same day"
+      "blind_human_evaluation": "pending"
+    },
+    "not_met": "initial 0.3-0.9 s first-content target; about 3-3.5 s whenever the model takes part",
+    "pending": [
+      "blind human evaluation (page prepared outside the repo)",
+      "editorial permission for the official website",
+      "publication and migration: not requested"
+    ],
+    "database_mutations": "none on shared databases",
+    "temporary_resources": "n8n copies, tables, credential and test Worker created with owner authorization (chat, 2026-12-29/30); deleted and verified on 2026-12-30",
+    "report_comment": "8218457036",
+    "chosen_variant": "H (two parallel readings, priority service tier); A-G discarded"
   },
   "task_0033_pre_uat_institutional_readiness": {
       "task_id": "TASK-0033",

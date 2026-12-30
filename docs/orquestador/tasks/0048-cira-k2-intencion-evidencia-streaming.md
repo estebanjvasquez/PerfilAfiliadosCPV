@@ -2,8 +2,8 @@
 
 | Campo | Registro |
 |---|---|
-| Estado | **CORRECTIONS_REQUIRED** · 2026-12-29 · R1 · Sin despliegue |
-| Entrega revisada | **READY_FOR_REVIEW** · 2026-12-29 · SIN DESPLIEGUE. Candidato y conector probados en aislamiento, también con el modelo real en copias temporales autorizadas por el propietario y ya borradas. Quedan la comparación a ciegas, la regresión con el directorio real y el objetivo de tiempo, que no se cumple. Entrega en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
+| Estado | **READY_FOR_REVIEW** · 2026-12-30 · R1 y K–N · SIN DESPLIEGUE. Variante **H** en `07e8721`, Worker `feat/t48-conocimiento` `813cb21`, Laravel `feat/t48-conector-web` `a5bcc47`. Frente a K2 con el modelo real: 322 de 330 aciertos contra 105, sin pérdidas, y −0,96 s; en preguntas que K2 también puede contestar, 81 ganados y ninguno perdido. Tiempo inconcluso en orientación y en la primera consulta en frío. Pendiente: evaluación a ciegas con personas. No se pide despliegue. [Resultados](../../cira/task0048/RESULTADOS.md). Informe en [Issue #2 · comentario 8218457036](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8218457036). |
+| Primera entrega, con correcciones pedidas en R1 | **CORRECTIONS_REQUIRED** · 2026-12-29 · SIN DESPLIEGUE. Candidato y conector probados en aislamiento, también con el modelo real en copias temporales autorizadas por el propietario y ya borradas. Quedan la comparación a ciegas, la regresión con el directorio real y el objetivo de tiempo, que no se cumple. Entrega en [`docs/cira/task0048/`](../../cira/task0048/README.md) |
 | Fuente | [Issue #2, comentario 8180473485](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180473485). Encargo de Esteban al orquestador en el chat del 29 de diciembre |
 | Ampliación obligatoria | [Adenda de Esteban del 29/12/2026 · Issue #2, comentario 8180657242](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8180657242). Leer también los apartados A–E al final de este archivo. Aplican a toda consulta y a la incorporación automática de la web oficial |
 | Coordinación | El orquestador coordina desarrollo, evidencias y revisión en Issue #2. Referenciar TASK-0048 en cada hito. El propietario conserva las decisiones de autorización |
@@ -12,7 +12,7 @@
 | Corrección obligatoria tras TASK-0047 | [Issue #2 · comentario 8181429392](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8181429392). Leer F–J antes de ejecutar. Sustituyen las referencias históricas de §2–3 y precisan los controles de integración y regresión |
 | Revisión del 29/12/2026 | [Informe de desarrollo](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8187656238) y [veredicto R1 en Issue #2](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8189108573). Correcciones obligatorias de respaldo documental, latencia y evaluación |
 | Directriz vigente del propietario · 29/12/2026 | [Issue #2 · comentario 8189329432](https://github.com/estebanjvasquez/PerfilAfiliadosCPV/issues/2#issuecomment-8189329432). Aplicar K–N junto con R1. Cada variante debe igualar o superar por separado la calidad y los tiempos de K2 publicado en staging. Sin preferencia por A o B. Se admiten más conexiones de IA. El coste solo desempata |
-| Siguiente paso | Confirmar en Issue #2 la referencia de staging y el plan de comparación por variante. Reproducir R1.1, instrumentar y corregir en aislamiento. Entregar la matriz de N y la evidencia de R1.2–R1.3. Sin despliegue |
+| Siguiente paso | Revisión del orquestador y evaluación a ciegas con personas. Página preparada fuera del repositorio. Sin despliegue |
 
 ### Revisión R1 del 29/12/2026
 
