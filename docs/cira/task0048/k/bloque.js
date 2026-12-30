@@ -16,10 +16,11 @@ function bloqueDocumental(d) {
 			if (duda.length) h += p(en ? 'I can\'t confirm ' + e(duda.join('; ')) + ' with the Chamber sources I can check.' : 'No puedo confirmar ' + e(duda.join('; ')) + ' con las fuentes de la Cámara que puedo consultar.');
 		}
 	}
-	if (d.contacto) h += p((en ? 'The Chamber can confirm it: ' : d.gestiona && d.falta[0] === 'cómo afiliarse' ? 'Escríbele o llámala para conocer los requisitos y los pasos: ' : 'La Cámara puede confirmártelo: ') + '<a href="https://camarapetrolera.org/" target="_blank" rel="noopener">camarapetrolera.org</a> · perfilafiliados@camarapetrolera.org · +58 212 7941222');
+	if (d.objetivo) h += p(e(objetivoPerfil(en)));
+	if (d.contacto || d.invita) h += p((d.invita ? (en ? 'For more information, contact the Chamber: ' : 'Para más información, contacta a la Cámara: ') : en ? 'The Chamber can confirm it: ' : d.gestiona && d.falta[0] === 'cómo afiliarse' ? 'Escríbele o llámala para conocer los requisitos y los pasos: ' : 'La Cámara puede confirmártelo: ') + '<a href="https://camarapetrolera.org/" target="_blank" rel="noopener">camarapetrolera.org</a> · perfilafiliados@camarapetrolera.org · +58 212 7941222');
 	if (orden.length) h += '<div style="font-size:12px;color:var(--color-text-secondary);margin:0 0 8px 0">' + (en ? 'Sources: ' : 'Fuentes: ') + orden.map((f, i) => '[' + (i + 1) + '] ' + (/^https:\/\//.test(f.url || '') ? '<a href="' + e(f.url) + '" target="_blank" rel="noopener">' + e(f.titulo) + '</a>' : e(f.titulo)) + (f.publicado ? ' (' + fecha(f.publicado) + ')' : '')).join(' · ') + '</div>';
 	// Fichas del panel: fecha de consulta y aviso, como en la orientación de K2.
 	const panel = orden.filter((f) => f.consultado !== undefined), fechas = panel.map((f) => f.consultado).filter(Boolean).sort();
-	if (panel.length) h += '<div style="font-size:12px;color:var(--color-text-secondary);margin:0 0 8px 0">' + (fechas.length ? 'Información consultada el ' + String(fechas[0]).slice(0, 10).split('-').reverse().join('/') + '. ' : '') + (panel.some((f) => f.borrador) ? 'BORRADOR pendiente de revisión por la Cámara. ' : '') + 'Es orientación general y no sustituye la asesoría legal.</div>';
+	if (panel.length) h += '<div style="font-size:12px;color:var(--color-text-secondary);margin:0 0 8px 0">' + (fechas.length ? 'Información consultada el ' + String(fechas[0]).slice(0, 10).split('-').reverse().join('/') + '. ' : '') + (panel.some((f) => f.borrador) ? 'BORRADOR pendiente de revisión por la Cámara. ' : '') + (panel.some((f) => /^(inversion|proveedores)$/.test(f.ambito)) ? 'Es orientación general y no sustituye la asesoría legal.' : '') + '</div>';
 	return '<div data-parte="documental">' + h + '</div>';
 }

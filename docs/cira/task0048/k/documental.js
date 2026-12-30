@@ -6,7 +6,7 @@ const CONOC = (() => { for (const n of ['Componer 2', 'Componer']) try { const j
 const FRAG = (() => {
 	const m = new Map(), pon = (k, f) => m.set(String(k), m.has(String(k)) && m.get(String(k)) !== f ? null : f);
 	// Las fichas manuales del panel también se citan: mismo trato que un fragmento de la web.
-	for (const f of est.fuentes || []) for (const p of f.puntos) pon(p.id, Object.freeze({ id: p.id, titulo: f.titulo, seccion: p.tema, texto: p.texto, url: ((f.enlaces || [])[0] || {}).url || null, publicado: null, comprobado: f.consultada, panel: true, borrador: f.estado !== 'aprobada' }));
+	for (const f of est.fuentes || []) for (const p of f.puntos) pon(p.id, Object.freeze({ id: p.id, titulo: f.titulo, seccion: p.tema, texto: p.texto, url: ((f.enlaces || [])[0] || {}).url || null, publicado: null, comprobado: f.consultada, panel: true, ambito: f.ambito || 'general', borrador: f.estado !== 'aprobada' }));
 	for (const x of CONOC.fragmentos || []) { const f = Object.freeze({ ...x }); pon(f.id, f); if (f.ref && f.ref !== String(f.id)) pon(f.ref, f); }
 	return m;
 })();
@@ -462,7 +462,7 @@ function documental(it) {
 	// Sin puntos, un texto de orientación solo conversa: lo que afirme de la Cámara o de sus documentos necesita cita.
 	if (libre && !puntos.length && it.tipo === 'orientacion') { const deja = String(it.respuesta).split(/(?<=[.!?])\s+/).filter((o) => propia(o) || /^¿/.test(o) || !/\b(c[áa]mara|gu[íi]a|afiliaci[óo]n|cuota|cursos?|foro|feria|cap[íi]tulos?|junta directiva|requisitos?|beneficios?)\b/i.test(o)); if (deja.length < String(it.respuesta).split(/(?<=[.!?])\s+/).length) { validacion.corregidos.push('orientación con datos sin cita'); it.respuesta = deja.join(' ') || null; } }
 	const pares = [...(Array.isArray(it.afirmaciones) ? it.afirmaciones : []), ...sueltas].map((x) => (Array.isArray(x) ? { texto: x[0], refs: x.length > 2 ? x.slice(1).flat() : x[1] } : x && typeof x === 'object' ? { texto: x.texto, refs: x.refs || x.fuentes } : null)).filter((x) => x && typeof x.texto === 'string');
-	const cuentas = [], buenas = [], malas = [], citas = [], pon = (o) => { const fs = o.fs; delete o.fs; buenas.push({ ...o, refs: fs.map((f) => String(f.id)), fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) })) }); };
+	const cuentas = [], buenas = [], malas = [], citas = [], pon = (o) => { const fs = o.fs; delete o.fs; buenas.push({ ...o, refs: fs.map((f) => String(f.id)), fuentes: fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, ambito: f.ambito, borrador: f.borrador } : {}) })) }); };
 	let previo = null;
 	for (const p of pares.slice(0, 12)) {
 		let texto = p.texto.replace(/https?:\/\/\S+/g, '').replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim();
@@ -490,7 +490,7 @@ function documental(it) {
 		const f = b.cita.F.f; if (hechas.has(f)) continue; hechas.add(f);
 		const os = citas.filter((c) => c.F.f === f).map((c) => c.o).sort((x, y) => x.i - y.i), corta = (t) => (t.length > 600 ? t.slice(0, 600).replace(/\s+\S*$/, '') + ' …' : t), frase = os.map((o, i) => (i && o.i > os[i - 1].i + 1 ? '(…) ' : '') + corta(o.o)).join(' ');
 		const vencida = os.some((o) => o.ts.some((t) => t.k === 'd' && /^[FR]\d/.test(t.c) && t.c.slice(1, 11) < HOY) && /\b(será|serán|abrirá|comenzará|iniciará|empezará|habrá)\b/i.test(o.o));
-		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, borrador: f.borrador } : {}) }], oraciones: os });
+		salida.push({ literal: true, texto: (EN_INGLES ? `From “${f.titulo}” (in Spanish): “${frase}”` : `Según «${f.titulo}»: «${frase}»`) + (vencida ? (EN_INGLES ? ' That date has passed.' : ' Esa fecha ya pasó.') : ''), refs: [String(f.id)], fuentes: [{ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null, ...(f.panel ? { consultado: f.comprobado || null, ambito: f.ambito, borrador: f.borrador } : {}) }], oraciones: os });
 	}
 	for (const c of cuentas) salida.push({ literal: true, cuenta: true, texto: c.texto, refs: c.fs.map((f) => String(f.id)), fuentes: c.fs.map((f) => ({ id: f.id, titulo: f.titulo, url: f.url, publicado: f.publicado || null })), oraciones: [] });
 	// «También recomienda X», sin sujeto, junto a la oración completa que ya dice X.

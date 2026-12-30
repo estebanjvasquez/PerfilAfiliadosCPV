@@ -14,6 +14,7 @@ fuentes ni producción.
 | [FUENTES_Y_PERMISOS.md](FUENTES_Y_PERMISOS.md) | Qué puede leer y citar CIRA, y quién lo decide |
 | [DEMO.md](DEMO.md) | Conversación de siete turnos con datos inventados |
 | [referencias/manifiesto.json](referencias/manifiesto.json) | Versiones congeladas al empezar |
+| [fuentes/camara_oficial.json](fuentes/camara_oficial.json) | Borrador de la fuente sobre la Cámara, tomado de su web. Sin cargar ni aprobar |
 | `casos/` | Lote reservado (66 casos, 72 turnos), segundo lote (25 casos, 29 turnos), casos críticos y documentos inventados |
 
 El código está en tres lugares:
@@ -68,6 +69,7 @@ node banco/navegador.mjs …                               # lo mismo, en la pá
 node pruebas/calificar.mjs CORRIDA --casos=…
 node pruebas/comparar.mjs CORRIDA --casos=… --salida=INFORME.md
 node pruebas/revision_ciega.mjs CORRIDA PAGINA CLAVE     # para evaluadores
+node pruebas/revision_en_linea.mjs PAGINA SALIDA CLAVE   # la misma página, para publicarla en línea
 node banco/nube.mjs borrar
 ```
 

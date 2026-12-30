@@ -39,7 +39,9 @@ flowchart TD
 - **Llamada colgada.** El modelo tiene 7 segundos. Si no contesta, la llamada se corta y se repite, hasta tres intentos. K2 esperaría hasta 30 s.
 - **Rechazo del servidor.** Si la petición se rechaza de inmediato (502, 503 o 504), la página la repite una vez.
 - **Quien abre la conversación para invertir** recibe la bienvenida y las opciones de K2. Si además pregunta algo concreto y hay una guía de la Cámara, se añade con su cita; si no, no se leen documentos. Con las frases más habituales no interviene el modelo.
-- **Fuera de alcance.** Un pedido ajeno (un poema, una receta) se rechaza y se ofrece buscar empresas. De un dato que no consta, se dice que no consta. Lo que el modelo sepa por su cuenta no se publica, tampoco definiciones técnicas: la adenda solo admite perfiles y fuentes declaradas.
+- **Fuera de alcance.** Un pedido ajeno (un poema, una receta) se rechaza y se ofrece buscar empresas. Lo que el modelo sepa por su cuenta no se publica.
+- **Pregunta técnica sin fuente.** No se da explicación técnica: se dice que no hay fuente y para qué sirve el Perfil de Afiliados. El texto está en `k/objetivo.js`. Decisión del propietario, 30/12/2026.
+- **Preguntas sobre la Cámara.** Se contestan con la web oficial, con cita, y terminan con la invitación a contactarla. El texto sale de las fuentes aprobadas del menú «Fuentes de conocimiento»; el borrador está en `fuentes/camara_oficial.json`. Sin fuente aprobada, solo se da el contacto.
 - **Fragmentos vecinos.** De las tres páginas que mejor responden se entregan también hasta cuatro secciones hermanas, para no contestar con media página.
 
 ## Variantes medidas

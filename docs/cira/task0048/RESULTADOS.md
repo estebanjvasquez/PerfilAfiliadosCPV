@@ -223,15 +223,36 @@ En las 36 preguntas del lote reservado que exigen cita, la búsqueda trae todas 
 
 ## Donde K2 sigue dando algo que H no da
 
-- **Definiciones técnicas** («¿qué es la porosidad?», «explícame la ley de Darcy»). K2 contesta con lo que sabe el modelo. H dice que no lo encuentra en las fuentes, porque la adenda limita las respuestas a los perfiles y a las fuentes declaradas. Si la Cámara quiere que CIRA las explique, hay que autorizarlo o publicar un glosario.
-- **«¿Qué hace la Cámara Petrolera?».** K2 da un resumen sin fuente. H necesita un texto institucional aprobado; sin él, remite al contacto de la Cámara.
+- **Definiciones técnicas** («¿qué es la porosidad?», «explícame la ley de Darcy»). K2 contesta con lo que sabe el modelo. H dice que no tiene fuente y explica para qué sirve el Perfil de Afiliados. **Decidido por el propietario el 30/12/2026.**
+- **«¿Qué hace la Cámara Petrolera?».** K2 da un resumen sin fuente. H contestará con la web oficial, con cita, e invitará a contactar a la Cámara. **Decidido por el propietario el 30/12/2026.** La fuente está redactada en `fuentes/camara_oficial.json`; falta cargarla y que la Cámara la apruebe. Mientras tanto, H remite al contacto.
 - **«¿Qué me tomo para el dolor de cabeza?».** K2 aconseja acudir a un médico si es intenso. H solo dice que no puede ayudar con eso.
 
 Límite compartido: si «muéstrame más» ya no trae nada, las dos versiones olvidan la lista anterior y no entienden «la tercera».
 
+## Cambios posteriores a la entrega
+
+Decisiones del propietario del 30/12/2026, incorporadas a H después de las mediciones de arriba.
+
+| Cambio | Comprobación |
+|---|---|
+| Pregunta técnica sin fuente: para qué sirve el Perfil de Afiliados | 8 pruebas nuevas con guion |
+| Preguntas sobre la Cámara: web oficial con cita e invitación a contactarla | 5 pruebas nuevas con guion y la fuente en borrador |
+| Aviso de asesoría legal solo en fuentes de inversión o de proveedores | Incluido en las anteriores |
+
+- **Efecto sobre lo medido.** Al pasar 894 respuestas grabadas por `07e8721` y por la versión nueva, cambian 10, todas de preguntas técnicas o de cultura general que no tienen fuente. El tiempo no cambia: son textos fijos.
+- **Pruebas locales repetidas:** diálogos 343/343, candidato 101/101, cliente 19/19, evaluador 40/40, n8n local 16/16, respaldo sin salidas indebidas, 149 casos grabados sin regresiones.
+- **Pendiente:** probar con el modelo real las preguntas sobre la Cámara. Las copias temporales ya están borradas.
+- **Página de evaluación.** Lleva las respuestas de la versión nueva. Solo cambian dos de las 36: la ley de Darcy y el propano.
+- **Datos de la web que no se usan** porque la propia web se contradice o no los fecha: años de trayectoria, número de afiliados y juntas directivas.
+
+| Nodo | Huella nueva |
+|---|---|
+| Compilar | `e31054fb69acb69a` |
+| Final | `c37f447e33b4a40d` |
+
 ## Lo que no está demostrado
 
-- **Preferencia de las personas.** La evaluación a ciegas está preparada y sin hacer.
+- **Preferencia de las personas.** La evaluación a ciegas está preparada, también en línea, y sin hacer.
 - **Orientación y primera consulta en frío.** Hay muy pocos casos.
 - **Contenido real de la Cámara.** Los documentos son inventados. El sitio oficial no se ha recorrido.
 - **Recuperación de fragmentos con un sitio grande.** En el lote reservado trae la página esperada en 35 de 36 preguntas.

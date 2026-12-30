@@ -1,0 +1,142 @@
+{
+ "nota": "Borrador para el menú CIRA → Fuentes de conocimiento. Resumido de la web oficial el 30/12/2026. No está cargado ni aprobado. Los id son provisionales: los asigna la base.",
+ "version": "camara-1",
+ "fuentes": [
+  {
+   "id": 101,
+   "titulo": "La Cámara Petrolera de Venezuela",
+   "ambito": "general",
+   "consultada": "2026-12-30",
+   "vence": "2027-03-30",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "La Cámara Petrolera de Venezuela agrupa y representa al sector productivo privado nacional de los hidrocarburos.",
+   "enlaces": [
+    {
+     "nombre": "Cámara Petrolera de Venezuela, página «La Cámara»",
+     "corto": "Web de la Cámara: La Cámara",
+     "url": "https://camarapetrolera.org/la-camara/"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Qué es",
+     "texto": "La Cámara Petrolera de Venezuela es la organización empresarial venezolana que agrupa y representa al sector productivo privado nacional de los hidrocarburos: petróleo, gas y petroquímica."
+    },
+    {
+     "tema": "Qué hace",
+     "texto": "La Cámara Petrolera de Venezuela se dedica al estudio, la promoción, la defensa y la protección de las actividades privadas relacionadas con los hidrocarburos."
+    },
+    {
+     "tema": "Visión",
+     "texto": "Su visión es ser la organización empresarial venezolana de referencia nacional e internacional en el sector de los hidrocarburos."
+    },
+    {
+     "tema": "Fundación",
+     "texto": "La Cámara Petrolera de Venezuela fue fundada el 24 de mayo de 1978. Al principio se llamó Cámara de Suplidores de Bienes y Servicios Petroleros."
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "titulo": "Afiliación a la Cámara Petrolera de Venezuela",
+   "ambito": "afiliacion",
+   "consultada": "2026-12-30",
+   "vence": "2027-03-30",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "",
+   "enlaces": [
+    {
+     "nombre": "Cámara Petrolera de Venezuela, página «Afiliación»",
+     "corto": "Web de la Cámara: Afiliación",
+     "url": "https://camarapetrolera.org/afiliacion/"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Servicios",
+     "texto": "La Cámara ofrece a sus afiliados representación institucional, información del sector y acceso a su Centro de Documentación, con datos históricos del negocio petrolero en Venezuela."
+    },
+    {
+     "tema": "Beneficios",
+     "texto": "Las empresas afiliadas pueden participar en las comisiones de trabajo, aparecer en el Perfil de Afiliados e integrar la delegación de la Cámara en eventos internacionales. También tienen descuentos en eventos, cursos y talleres, espacios publicitarios en la revista Barriles y tarifas preferenciales en hoteles del país."
+    },
+    {
+     "tema": "Cómo afiliarse",
+     "texto": "Para afiliarse, un representante de la empresa solicita por correo a la Cámara la planilla de inscripción."
+    },
+    {
+     "tema": "Requisitos",
+     "texto": "Para afiliarse se piden el formulario de afiliación, el acta constitutiva, copia del RIF, dos referencias bancarias, dos referencias de empresas afiliadas, una carta de motivación, la certificación de la empresa, el Código de Ética firmado y sellado, una breve presentación comercial y el comprobante de pago de la cuota de inscripción."
+    },
+    {
+     "tema": "Plazo",
+     "texto": "La solicitud de afiliación se somete a la Junta Directiva en un periodo de treinta días calendario."
+    },
+    {
+     "tema": "Cuotas",
+     "texto": "La afiliación tiene una cuota de inscripción y una cuota de sostenimiento bimestral. La página no publica los montos."
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "titulo": "Capítulos regionales de la Cámara Petrolera de Venezuela",
+   "ambito": "general",
+   "consultada": "2026-12-30",
+   "vence": "2027-03-30",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "",
+   "enlaces": [
+    {
+     "nombre": "Cámara Petrolera de Venezuela, página «Capítulos»",
+     "corto": "Web de la Cámara: Capítulos",
+     "url": "https://camarapetrolera.org/capitulos/"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Capítulos",
+     "texto": "La Cámara tiene su Sede Nacional en Caracas y cinco capítulos regionales: Anzoátegui, Carabobo, Falcón, Monagas y Zulia."
+    },
+    {
+     "tema": "Ubicación",
+     "texto": "El capítulo Anzoátegui tiene su oficina en Barcelona, el capítulo Monagas en Maturín y el capítulo Zulia en Maracaibo."
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "titulo": "Contacto de la Cámara Petrolera de Venezuela",
+   "ambito": "general",
+   "consultada": "2026-12-30",
+   "vence": "2027-03-30",
+   "responsable": "Pendiente de asignar por la Cámara",
+   "estado": "borrador",
+   "activa": true,
+   "resumen": "",
+   "enlaces": [
+    {
+     "nombre": "Cámara Petrolera de Venezuela, página «Contáctenos»",
+     "corto": "Web de la Cámara: Contáctenos",
+     "url": "https://camarapetrolera.org/contactenos/"
+    }
+   ],
+   "puntos": [
+    {
+     "tema": "Sede Nacional",
+     "texto": "La Sede Nacional está en la avenida Abraham Lincoln con calle Olimpo, Torre Domus, piso 3, oficina 3-A, Sabana Grande, Caracas."
+    },
+    {
+     "tema": "Teléfonos",
+     "texto": "Los teléfonos de la Sede Nacional son +58 212 7941222 y +58 212 7940283."
+    }
+   ]
+  }
+ ]
+}
